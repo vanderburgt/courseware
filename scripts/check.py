@@ -96,6 +96,9 @@ def check_courses(skill_names):
         for key in ("title", "language", "summary", "workshops"):
             if key not in c:
                 err(f"{rel}/course.toml: missing '{key}'")
+        for i, o in enumerate(c.get("outcomes", []), 1):
+            if not isinstance(o, dict) or not o.get("title") or set(o) - {"title", "text"}:
+                err(f"{rel}/course.toml: outcome {i} needs a title (and optionally a text), nothing else")
         if not (d / "workspace.md").is_file():
             err(f"{rel}: no workspace.md (the participant's AGENTS.md block)")
         for s in c.get("skills", {}).get("shared", []):

@@ -6,6 +6,33 @@ audience = "Journalisten en onderzoekers zonder programmeerervaring"
 # Order of the workshops on the course page; each is a folder in workshops/.
 workshops = ["prep", "setup"]
 
+# What participants can do at the end, shown with checkmarks on the course page under the summary.
+outcomes_heading = "Aan het eind van de workshop"
+
+[[outcomes]]
+title = "Je snapt hoe software werkt"
+text = "Frontend, backend, database, API's en Git: je kent de onderdelen en weet hoe ze samenwerken."
+
+[[outcomes]]
+title = "Je hebt je eigen server"
+text = "In een datacenter van Hetzner, beveiligd met een firewall en automatische updates."
+
+[[outcomes]]
+title = "Je werkt met een AI coding agent"
+text = "Jij beschrijft wat je wilt, Claude Code schrijft de code en zet je tool online."
+
+[[outcomes]]
+title = "Je code staat op GitHub"
+text = "In je eigen repositories, met de geschiedenis van elke wijziging."
+
+[[outcomes]]
+title = "Je eerste tool staat online"
+text = "Met een slotje (https) op je eigen domeinnaam."
+
+[[outcomes]]
+title = "Je kunt zelf verder"
+text = "De setup is van jou: na de cursus bouw je verder aan tools voor je eigen onderzoek."
+
 [skills]
 # Shared skills from skills/ that participants of this course get.
 # Course-specific skills live in this course's skills/ folder and are always included.

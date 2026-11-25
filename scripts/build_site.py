@@ -24,10 +24,13 @@ REPO = Path(__file__).resolve().parent.parent
 SITE_LANG = "nl"
 LABELS = {
     "nl": {"self-study": "Zelfstudie", "live": "Workshop", "courses": "Cursussen",
-           "course": "Cursus", "all": "Alle cursussen", "site": "Cursusmateriaal"},
+           "course": "Cursus", "all": "Alle cursussen", "site": "Cursusmateriaal", "outcomes": "Wat je bereikt"},
     "en": {"self-study": "Self-study", "live": "Workshop", "courses": "Courses",
-           "course": "Course", "all": "All courses", "site": "Course material"},
+           "course": "Course", "all": "All courses", "site": "Course material", "outcomes": "What you achieve"},
 }
+# A filled circle with a check that draws itself (pathLength 1 keeps the dash maths simple).
+CHECK = ('<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/>'
+         '<path pathLength="1" d="M7.2 12.4l3.1 3.1 6.5-6.6"/></svg>')
 INCLUDE = re.compile(r'<pre([^>]*?)\sdata-include="([^"]+)"([^>]*)>.*?</pre>', re.S)
 
 
@@ -58,8 +61,18 @@ def fill_includes(text, source):
     return INCLUDE.sub(repl, text)
 
 
-def page(lang, title, eyebrow, lead, items, back=None):
+def page(lang, title, eyebrow, lead, items, back=None, outcomes=None):
     esc = html.escape
+    goals = ""
+    if outcomes:
+        heading, entries = outcomes
+        lis = []
+        for i, o in enumerate(entries):
+            text = f"<span>{esc(o['text'])}</span>" if o.get("text") else ""
+            lis.append(f'<li style="--i:{i}">{CHECK}<span><b>{esc(o.get("title", ""))}</b>{text}</span></li>')
+        lis = "\n".join(lis)
+        goals = (f'<section class="outcomes" aria-labelledby="outcomes-h"><h2 id="outcomes-h">{esc(heading)}</h2>'
+                 f'<ul>\n{lis}\n</ul></section>')
     rows = "\n".join(
         f'<li><a href="{esc(href)}"><span class="num">{i}</span><span class="txt">'
         f'<span class="title">{esc(t)}</span>{f'<span class="meta">{meta}</span>' if meta else ""}'
@@ -75,10 +88,10 @@ def page(lang, title, eyebrow, lead, items, back=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;
+:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;--green:#16a34a;--on-green:#fff;
   --display:"JetBrains Mono",ui-monospace,Menlo,monospace;--body:"Inter","Helvetica Neue",Arial,sans-serif}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;color-scheme:dark}}}}
-:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;color-scheme:dark}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--on-green:#0a0a0a;color-scheme:dark}}}}
+:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--on-green:#0a0a0a;color-scheme:dark}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);-webkit-font-smoothing:antialiased;padding:0 16px 4rem}}
 .wrap{{max-width:760px;margin:0 auto}}
@@ -99,11 +112,26 @@ ol a:hover .title{{color:var(--blue)}}
 .chip.live{{border-color:var(--ochre);color:var(--ochre)}}
 .sum{{color:var(--fg)}}
 a:focus-visible{{outline:2px solid var(--blue);outline-offset:2px}}
+.outcomes{{margin:0 0 2.5rem;padding:1.4rem 1.5rem 1.6rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}}
+.outcomes h2{{margin:0 0 1.1rem;font:500 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}
+.outcomes ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1.1rem 1.8rem}}
+.outcomes li{{display:grid;grid-template-columns:28px 1fr;gap:.85rem;align-items:start}}
+.outcomes li > span{{display:flex;flex-direction:column;gap:.15rem;min-width:0}}
+.outcomes b{{font-weight:600;line-height:1.4;padding-top:.15rem}}
+.outcomes li span span{{color:var(--muted);font-size:.95rem;line-height:1.5}}
+.check{{width:28px;height:28px;flex:none}}
+.check circle{{fill:var(--green);transform-origin:center;animation:pop .35s cubic-bezier(.3,1.6,.6,1) backwards;animation-delay:calc(var(--i) * 110ms + 150ms)}}
+.check path{{fill:none;stroke:var(--on-green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:0;
+  animation:tick .4s ease-out backwards;animation-delay:calc(var(--i) * 110ms + 380ms)}}
+@keyframes pop{{from{{transform:scale(.4);opacity:0}}}}
+@keyframes tick{{from{{stroke-dashoffset:1.05}}}}
+@media (prefers-reduced-motion:reduce){{.check circle,.check path{{animation:none}}}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>{nav}<span class="eyebrow">{esc(eyebrow)}</span><h1>{esc(title)}</h1>{f'<p class="lead">{esc(lead)}</p>' if lead else ""}</header>
+{goals}
 <ol>
 {rows}
 </ol>
@@ -137,7 +165,9 @@ def build(out):
             items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", "")))
         (out / slug / "index.html").write_text(
             page(lang, course.get("title", slug), lab["course"], course.get("summary", ""), items,
-                 back=("../", lab["all"])), encoding="utf-8")
+                 back=("../", lab["all"]),
+                 outcomes=(course.get("outcomes_heading", lab["outcomes"]), course.get("outcomes", []))),
+            encoding="utf-8")
         course_items.append((f"{slug}/", course.get("title", slug), "", course.get("summary", "")))
     (out / "index.html").write_text(
         page(SITE_LANG, site_labels["courses"], site_labels["site"], "", course_items), encoding="utf-8")
