@@ -76,7 +76,7 @@ python3 scripts/build_site.py          # → dist/
 python3 -m http.server -d dist 8000    # look at it locally
 ```
 
-Deploy on Coolify: new resource from this repository, build pack **Dockerfile**, port **80**, a domain such as `https://cursus.<domain>`. Every push to `main` rebuilds the site. The site publishes only the `site/` folders and `server/cloud-init.yaml`. Instructor notes are not on the site, but anyone who can read the repository can read them.
+Deploy on Coolify: new resource from this repository, build pack **Dockerfile**, port **80**, a domain such as `https://cursus.<domain>`. While the repository is private, Coolify needs access: *Private Repository (with GitHub App)*, or *(with Deploy Key)* plus that key as a read-only deploy key on the repository. Pushes to `main` rebuild the site by themselves with the GitHub App, or with a webhook (the resource's *Webhooks* tab, added under the repository's *Settings › Webhooks*); without either, press *Redeploy* after a push. The site publishes only the `site/` folders and `server/cloud-init.yaml`. Instructor notes are not on the site, but anyone who can read the repository can read them.
 
 ## Visibility and safety
 
