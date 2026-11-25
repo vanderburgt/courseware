@@ -296,7 +296,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <li><a href="#stap3"><span class="n">Stap 3</span><span>De server aanmaken</span><span class="min">10 min</span></a></li>
       <li><a href="#stap4"><span class="n">Stap 4</span><span>Je domein naar je server</span><span class="min">10 min</span></a></li>
       <li><a href="#stap5"><span class="n">Stap 5</span><span>Inloggen op je server</span><span class="min">10 min</span></a></li>
-      <li><a href="#stap6"><span class="n">Stap 6</span><span>Claude Code aanmelden</span><span class="min">5 min</span></a></li>
+      <li><a href="#stap6"><span class="n">Stap 6</span><span>Inloggen bij Claude Code</span><span class="min">5 min</span></a></li>
       <li><a href="#stap7"><span class="n">Stap 7</span><span>Je agent richt de werkplek in</span><span class="min">15 min</span></a></li>
       <li><a href="#stap8"><span class="n">Stap 8</span><span>Je eerste app online</span><span class="min">20 min</span></a></li>
       <li><a href="#stap9"><span class="n">Stap 9</span><span>Afronden</span><span class="min">10 min</span></a></li>
@@ -384,7 +384,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <ol class="steps">
       <li><button type="button">Je laptop. Daarop open je alleen een terminal. Het echte werk gebeurt op de server.</button></li>
       <li><button type="button">Je server: een computer in een datacenter van Hetzner, die altijd aan staat.</button></li>
-      <li><button type="button">Een firewall laat maar drie deuren open: 22 voor ssh, 80 en 443 voor websites.</button></li>
+      <li><button type="button">Een firewall laat maar drie poorten open: 22 voor ssh, 80 en 443 voor websites.</button></li>
       <li><button type="button">Op de server draaien de AI coding agent, je projecten met Git, en Coolify, dat je apps online zet.</button></li>
       <li><button type="button">Vanaf je laptop log je met ssh in op de server. Daar geef je de agent opdrachten.</button></li>
       <li><button type="button">De agent bewaart je code op GitHub. Coolify haalt hem daar op en bouwt de app.</button></li>
@@ -440,7 +440,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <span class="num">3</span>
       <div class="body">
         <h4>De server aanmaken</h4>
-        <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Je huurt een virtuele server: een deel van een grote computer in het datacenter. De cloud config is een lijst instructies die de server bij de eerste start uitvoert: beveiliging aanzetten, gereedschap installeren en Coolify neerzetten.</div>
+        <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Je huurt een virtuele server: een deel van een grote computer in het datacenter. De cloud config is een lijst instructies die de server bij de eerste start uitvoert: beveiliging aanzetten, software installeren en Coolify installeren.</div>
         <ol>
           <li>Ga naar <b>Servers</b> › <b>Add Server</b>.</li>
           <li><b>Location</b>: Nuremberg of Falkenstein, in Duitsland.</li>
@@ -449,7 +449,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li><b>Networking</b>: Public IPv4 en IPv6 laten aanstaan.</li>
           <li><b>SSH keys</b>: je sleutel <b>laptop</b> is aangevinkt.</li>
           <li><b>Firewalls</b>: kies <b>werkplek</b>.</li>
-          <li><b>Backups</b>: aanraden. Hetzner bewaart dan elke dag een kopie van je server, voor 20% van de serverprijs extra.</li>
+          <li><b>Backups</b>: aanbevolen. Hetzner bewaart dan elke dag een kopie van je server, voor 20% van de serverprijs extra.</li>
           <li><b>Cloud config</b>: klik op Kopieer hieronder en plak alles in dit veld.</li>
           <li><b>Name</b>: werkplek. Klik op <b>Create &amp; Buy now</b>.</li>
         </ol>
@@ -458,10 +458,10 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <summary>Wat doet deze cloud config?</summary>
           <ul>
             <li>Maakt de gebruiker <code>dev</code> aan, voor jou en je agent. Je logt in met je sleutel, nooit met een wachtwoord.</li>
-            <li>Zet ook op de server zelf een firewall aan: alleen poort 22, 80 en 443.</li>
+            <li>Zet ook op de server zelf een firewall aan: alleen de poorten 22, 80 en 443 zijn open.</li>
             <li>Installeert elke dag beveiligingsupdates en herstart de server zo nodig om 4 uur 's nachts.</li>
-            <li>Installeert Git, de GitHub CLI, Node.js, Python-gereedschap (uv) en Claude Code.</li>
-            <li>Installeert Coolify, maakt het beheerdersaccount aan met een willekeurig wachtwoord en geeft je agent een sleutel. Het beheerscherm blijft dicht voor internet.</li>
+            <li>Installeert Git, de GitHub CLI, Node.js, Python-tools (uv) en Claude Code.</li>
+            <li>Installeert Coolify, maakt het beheerdersaccount aan met een willekeurig wachtwoord en geeft je agent toegang. Het beheerscherm is niet bereikbaar vanaf internet.</li>
             <li>Legt voor je agent klaar hoe hij straks je werkplek inricht.</li>
           </ul>
           <p>Je kunt de tekst ook <a href="../../server/cloud-init.yaml">los bekijken</a>.</p>
@@ -480,10 +480,10 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <div class="inline"><label>Je domeinnaam<input data-key="domain" autocomplete="off" spellcheck="false" placeholder="bijv. mijnonderzoek.nl"></label></div>
         <ol>
           <li>Log in bij <a href="https://www.transip.nl/cp/" target="_blank" rel="noopener">TransIP</a> › <b>Domeinen</b> › je domein › het tabblad <b>DNS</b>.</li>
-          <li>Verwijder de regels van het type <b>A</b> en <b>AAAA</b> met de naam <code>@</code>, <code>*</code> of <code>www</code>. Die wijzen nu naar een parkeerpagina van TransIP. Regels van het type MX en TXT (voor e-mail) laat je staan.</li>
-          <li>Voeg twee regels toe, allebei van het type <b>A</b>, met als waarde je IP-adres <span class="fill" data-fill="ip">JOUW-IP</span>. De ene met de naam <code>@</code>, de andere met de naam <code>*</code>. Kies de kortste TTL en sla op.</li>
+          <li>Verwijder de records van het type <b>A</b> en <b>AAAA</b> met de naam <code>@</code>, <code>*</code> of <code>www</code>. Die wijzen nu naar een parkeerpagina van TransIP. Records van het type MX en TXT (voor e-mail) laat je staan.</li>
+          <li>Voeg twee records toe, allebei van het type <b>A</b>, met als waarde je IP-adres <span class="fill" data-fill="ip">JOUW-IP</span>. De ene met de naam <code>@</code>, de andere met de naam <code>*</code>. Kies de kortste TTL en sla op.</li>
         </ol>
-        <div class="done-when"><b>Klaar als</b><span>er bij TransIP twee A-regels staan, <code>@</code> en <code>*</code>, met jouw IP-adres. Het kan een half uur duren voordat internet ze kent. Je agent controleert dat straks.</span></div>
+        <div class="done-when"><b>Klaar als</b><span>er bij TransIP twee A-records staan, <code>@</code> en <code>*</code>, met jouw IP-adres. Het kan tot een half uur duren voordat ze overal bekend zijn. Je agent controleert dat straks.</span></div>
       </div>
     </div>
 
@@ -505,8 +505,8 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <div id="stap6">
       <span class="num">6</span>
       <div class="body">
-        <h4>Claude Code aanmelden</h4>
-        <div class="theory"><strong>Theorie: AI coding agent (hoofdstuk 13)</strong>Claude Code draait op je server. Je meldt hem één keer aan met je Claude-account.</div>
+        <h4>Inloggen bij Claude Code</h4>
+        <div class="theory"><strong>Theorie: AI coding agent (hoofdstuk 13)</strong>Claude Code draait op je server. Je logt één keer in met je Claude-account.</div>
         <div class="cmd"><pre class="code">claude</pre><button class="cp" type="button">Kopieer</button></div>
         <ol>
           <li>Kies een kleurenschema (Enter is prima) en daarna <b>Claude account with subscription</b>.</li>
@@ -589,7 +589,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <div><dt>Inrichting MISLUKT</dt><dd>Roep de begeleider.</dd></div>
     <div><dt>De Claude-link werkt niet</dt><dd>De link liep over meerdere regels. Maak het venster breder en kopieer hem helemaal.</dd></div>
     <div><dt>De GitHub-code is verlopen</dt><dd>Vraag Claude om opnieuw te beginnen met inloggen bij GitHub.</dd></div>
-    <div><dt>Geen slotje of een certificaatfout</dt><dd>DNS is nog niet klaar (stap 4), of er staat nog een AAAA-regel bij TransIP. Wacht even en probeer het opnieuw.</dd></div>
+    <div><dt>Geen slotje of een certificaatfout</dt><dd>DNS is nog niet klaar (stap 4), of er staat nog een AAAA-record bij TransIP. Wacht even en probeer het opnieuw.</dd></div>
     <div><dt>Claude vraagt steeds toestemming</dt><dd>Dat hoort zo: zo houd jij de controle. Bij twijfel kies je No en vraag je wat de opdracht doet.</dd></div>
   </dl>
 </section>
@@ -606,7 +606,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
   <div class="prose">
     <ol start="2">
       <li>Typ daar <code>coolify-api admin</code>. Je ziet het e-mailadres en wachtwoord van je beheerdersaccount.</li>
-      <li>Open <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a> in je browser en log in. Zolang dit tweede venster ingelogd is, werkt het.</li>
+      <li>Open <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a> in je browser en log in. Zolang dit tweede venster open blijft, werkt het.</li>
     </ol>
   </div>
 </section>
