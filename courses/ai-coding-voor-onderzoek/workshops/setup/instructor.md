@@ -22,7 +22,7 @@ Participants have no technical background. They do six hands-on steps (SSH key, 
   - the first app comes up on `https://hallo.<domain>`.
 - [ ] After the dry run, set `COOLIFY_VERSION` in `server/cloud-init.yaml` to the version you tested. The admin and token step uses Coolify internals (`artisan tinker`), so a new Coolify version needs a new dry run.
 - [ ] CX23 orderable in Nuremberg and Falkenstein? Hetzner's cost-optimised types sell out now and then. Decide the fallback (another location, or a type with at least 4 GB).
-- [ ] Course site deployed and the link sent with the practical information.
+- [ ] Course site deployed with `SITE_KEY` set, and the link `https://<site>/ai-coding-voor-onderzoek/?toegang=<key>` sent with the practical information, plus the key itself as a fallback password (README, *Course site*).
 - [ ] Ask who has not finished Hetzner verification, the domain or the terminal test. They get the fallbacks below.
 
 ## On the day

@@ -6,16 +6,21 @@
   unique names, shared skills referenced by courses exist
 - scripts: executables are executable, bash scripts pass `bash -n`, Python compiles
 - site: builds, every data-include filled, every local src/href resolves
+- site access key (deploy/): with nginx installed, the real config with a test key: only the key
+  opens pages, files and images, the link sets the cookie, a missing or bad SITE_KEY locks everything
 - server/cloud-init.yaml: under Hetzner's 32 KiB, valid schema (when cloud-init is installed)
 - bin/courseware: replaces the cloud-init's placeholder AGENTS.md, reinstall keeps notes, uninstall,
   in a throwaway HOME
 """
+import http.client
 import os
 import re
+import socket
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
@@ -187,6 +192,113 @@ def check_cloud_init():
         warn("cloud-init not installed here: schema of server/cloud-init.yaml not checked")
 
 
+def check_site_gate():
+    nginx = os.environ.get("NGINX") or shutil.which("nginx") or next(
+        (p for p in ("/usr/sbin/nginx",) if os.access(p, os.X_OK)), None)
+    if not nginx:
+        warn("site gate: nginx is not installed here, so the access key was not tested")
+        return
+    tmp = Path(tempfile.mkdtemp(prefix="courseware-gate-"))
+    deploy = REPO / "deploy"
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    site = (deploy / "nginx.conf").read_text()
+    for a, b in (("/etc/nginx/site-key.conf", f"{tmp}/site-key.conf"), ("/etc/nginx/snippets/", f"{deploy}/"),
+                 ("/usr/share/nginx/gate", str(deploy)), ("/usr/share/nginx/html", f"{tmp}/dist"),
+                 ("listen 80;", f"listen 127.0.0.1:{port};")):
+        if a not in site:
+            err(f"site gate: deploy/nginx.conf no longer has '{a}'")
+        site = site.replace(a, b)
+    (tmp / "site.conf").write_text(site)
+    (tmp / "nginx.conf").write_text(
+        f"pid {tmp}/nginx.pid;\nevents {{}}\nhttp {{\n"
+        "  types { text/html html; image/png png; image/jpeg jpg; image/svg+xml svg; }\n"
+        "  default_type application/octet-stream;\n  access_log off;\n"
+        + "".join(f"  {d}_temp_path {tmp}/{d};\n" for d in ("client_body", "proxy", "fastcgi", "uwsgi", "scgi"))
+        + f"  include {tmp}/site.conf;\n}}\n")
+    proc = None
+
+    def stop():
+        if proc and proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=10)
+
+    def start(key):
+        nonlocal proc
+        stop()
+        env = dict(os.environ, SITE_KEY=key, SITE_KEY_CONF=f"{tmp}/site-key.conf")
+        r = subprocess.run(["sh", str(deploy / "40-site-key.sh")], env=env, capture_output=True, text=True)
+        if r.returncode:
+            err(f"site gate: 40-site-key.sh failed: {r.stderr.strip()}")
+            return False
+        proc = subprocess.Popen([nginx, "-p", str(tmp), "-c", str(tmp / "nginx.conf"), "-e", "stderr",
+                                 "-g", "daemon off;"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        for _ in range(50):
+            if proc.poll() is not None:
+                err(f"site gate: nginx did not start: {proc.stderr.read().strip()}")
+                return False
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                return True
+            except OSError:
+                time.sleep(0.1)
+        err("site gate: nginx did not listen")
+        return False
+
+    def get(path, cookie=None):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        c.request("GET", path, headers={"Cookie": f"toegang={cookie}"} if cookie is not None else {})
+        r = c.getresponse()
+        body = r.read()
+        c.close()
+        return r.status, r.headers, body
+
+    def expect(what, got, want):
+        if got != want:
+            err(f"site gate: {what}: got {got}, expected {want}")
+
+    key = "test-sleutel-42"
+    try:
+        build_site.build(tmp / "dist")
+        image = "/" + next(p for p in (tmp / "dist").rglob("*") if p.suffix in (".png", ".jpg")).relative_to(
+            tmp / "dist").as_posix()
+        paths = ["/", "/ai-coding-voor-onderzoek/setup/", "/server/cloud-init.yaml", image]
+        if start(key):
+            for path in paths:
+                status, headers, body = get(path)
+                expect(f"{path} without the key", status, 401)
+                if b"Cursusmateriaal" not in body:
+                    err(f"site gate: {path} without the key does not show the password page")
+                expect(f"{path} without the key, X-Robots-Tag", headers.get("X-Robots-Tag"), "noindex, nofollow")
+                expect(f"{path} with the key", get(path, key)[0], 200)
+                expect(f"{path} with a wrong cookie", get(path, "test-sleutel-43")[0], 401)
+                expect(f"{path} with the key in capitals (nginx maps ignore case)", get(path, key.upper())[0], 200)
+            status, headers, _ = get("/?toegang=" + key)
+            expect("the link", (status, headers.get("Location")), (302, "/"))
+            cookie = headers.get("Set-Cookie") or ""
+            if not (cookie.startswith(f"toegang={key};") and "HttpOnly" in cookie and "Secure" in cookie):
+                err(f"site gate: the link sets '{cookie}'")
+            status, headers, _ = get("/ai-coding-voor-onderzoek/prep/?toegang=%20TEST-Sleutel-42+")
+            expect("typed with capitals and spaces", (status, headers.get("Location")),
+                   (302, "/ai-coding-voor-onderzoek/prep/"))
+            expect("typed with capitals and spaces, cookie", (headers.get("Set-Cookie") or "").split(";")[0],
+                   f"toegang={key}")
+            expect("a wrong password", get("/?toegang=test-sleutel-43")[0], 401)
+            expect("the password page itself", get("/toegang.html", key)[0], 404)
+            expect("text files with the key", get("/server/cloud-init.yaml", key)[1].get("Content-Type"),
+                   "text/plain; charset=utf-8")
+            status, _, body = get("/robots.txt")
+            expect("robots.txt", (status, b"Disallow: /" in body), (200, True))
+        for bad in ("", "kort", 'een "sleutel"; }', "met spatie erin"):
+            if start(bad):
+                expect(f"SITE_KEY {bad!r}, the link", get(f"/?toegang={bad}".replace(" ", "+").replace('"', "%22"))[0], 401)
+                expect(f"SITE_KEY {bad!r}, an empty cookie", get("/", "")[0], 401)
+    finally:
+        stop()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def check_installer():
     home = Path(tempfile.mkdtemp(prefix="courseware-home-"))
     env = dict(os.environ, HOME=str(home), PATH=f"{home}/.local/bin:{os.environ.get('PATH', '')}")
@@ -239,6 +351,7 @@ def main():
     check_courses(names)
     check_scripts()
     check_site()
+    check_site_gate()
     check_cloud_init()
     check_installer()
     for w in warnings:

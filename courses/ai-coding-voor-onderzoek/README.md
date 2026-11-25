@@ -15,7 +15,7 @@ The order and the shared skills are set in `course.toml`.
 
 - Accounts: Hetzner Cloud, TransIP (domain), GitHub, Claude Pro.
 - A Hetzner CX23 (Ubuntu 24.04, 2 vCPU, 4 GB) set up by `server/cloud-init.yaml`: firewall, key-only SSH, automatic updates, Claude Code, git, gh, Node, uv, and Coolify closed to the internet with an API token ready for the agent.
-- `~/courseware` (this repository) and `courseware install ai-coding-for-research`, done by their agent after one sentence from them: the skills below plus `~/work/AGENTS.md`.
+- `~/courseware` (this repository) and `courseware install ai-coding-voor-onderzoek`, done by their agent after one sentence from them: the skills below plus `~/work/AGENTS.md`.
 - Apps at `https://<app>.<domain>`, a first app `hallo` online.
 
 Participants have no technical background. They do six hands-on steps; the agent does the rest. See `workshops/setup/instructor.md` for the design and the security model.

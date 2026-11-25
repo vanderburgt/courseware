@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install cloud-init (for the schema check)
-        run: sudo apt-get update -q && sudo apt-get install -y -q cloud-init
+      - name: Install cloud-init (schema check) and nginx (site access key test)
+        run: sudo apt-get update -q && sudo apt-get install -y -q cloud-init nginx
       - name: Check
         run: python3 scripts/check.py
