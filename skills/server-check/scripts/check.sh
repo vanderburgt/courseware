@@ -48,7 +48,7 @@ systemctl is-active --quiet unattended-upgrades && ok updates "unattended-upgrad
 
 # --- resources
 mem=$(free -m | awk '/^Mem:/{print $2}'); swap=$(free -m | awk '/^Swap:/{print $2}')
-[ "${mem:-0}" -ge 3500 ] && ok memory "${mem} MB, swap ${swap} MB" || warn memory "${mem} MB, swap ${swap} MB; 8 GB is comfortable, 4 GB the minimum"
+[ "${mem:-0}" -ge 3500 ] && ok memory "${mem} MB, swap ${swap} MB" || warn memory "${mem} MB, swap ${swap} MB; the course needs 4 GB"
 avail=$(df -Pm / | awk 'NR==2{print $4}')
 [ "${avail:-0}" -ge 10000 ] && ok disk "$((avail / 1024)) GB free" || warn disk "$((avail / 1024)) GB free on /"
 
@@ -62,16 +62,34 @@ if gh auth status >/dev/null 2>&1; then ok github "logged in as $(gh api user -q
 else warn github "not logged in (skill github-login)"; fi
 gn=$(git config --global user.name); ge=$(git config --global user.email)
 [ -n "$gn" ] && [ -n "$ge" ] && ok git-identity "$gn <$ge>" || warn git-identity "not set (skill github-login)"
-[ -f ~/.config/coolify/env ] && ok coolify-token "stored in ~/.config/coolify/env" || warn coolify-token "not set (participant runs: coolify-api login)"
 
 # --- coolify
 if [ -n "$SUDO" ]; then
   running=$($SUDO docker ps --format '{{.Names}}' 2>/dev/null | grep -c '^coolify')
   [ "${running:-0}" -ge 4 ] && ok coolify "$running coolify containers running" || fail coolify "only ${running:-0} coolify containers running"
-  $SUDO docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^coolify-proxy$' && ok proxy "coolify-proxy running" || warn proxy "coolify-proxy not running (Coolify: Servers > localhost > Proxy > Start)"
+  $SUDO docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^coolify-proxy$' && ok proxy "coolify-proxy running" || warn proxy "coolify-proxy not running (skill coolify: proxy/restart)"
+  if $SUDO iptables -S DOCKER-USER 2>/dev/null | grep -q -- '-j DROP'; then ok docker-guard "only 80 and 443 reach containers"
+  else fail docker-guard "Coolify's ports are not blocked on the server (sudo systemctl restart courseware-docker-guard)"; fi
+  signup=$(timeout 30 $SUDO docker exec coolify php artisan tinker --execute='echo "SIGNUP=" . (App\Models\InstanceSettings::find(0)->is_registration_enabled ? "open" : "closed") . PHP_EOL;' 2>/dev/null | sed -n 's/^SIGNUP=//p')
+  case $signup in
+    closed) ok coolify-signup "closed";;
+    open) fail coolify-signup "anyone who reaches the dashboard can make an account";;
+    *) warn coolify-signup "could not check";;
+  esac
 fi
 code=$(curl -s -o /dev/null -w '%{http_code}' -m 5 http://localhost:8000/api/health)
-[ "$code" = 200 ] && ok coolify-api "http://localhost:8000 answers" || fail coolify-api "http://localhost:8000/api/health gave $code"
+[ "$code" = 200 ] && ok coolify-local "http://localhost:8000 answers" || fail coolify-local "http://localhost:8000/api/health gave $code"
+if have coolify-api && v=$(coolify-api check 2>/dev/null); then ok coolify-token "API works (Coolify $v)"
+else warn coolify-token "the agent cannot use the Coolify API (skill coolify, 'Without a token')"; fi
+
+# --- domain
+domain=$(sed -n 's/^- Domein: *\([^ ]*\).*/\1/p' ~/work/AGENTS.md 2>/dev/null | head -1)
+if [ -z "$domain" ]; then warn domain "not filled in under Mijn werkplek in ~/work/AGENTS.md"
+else
+  got=$(getent ahostsv4 "test.$domain" 2>/dev/null | awk 'NR==1{print $1}')
+  if [ -n "$ip" ] && [ "$got" = "$ip" ]; then ok dns "*.$domain points to this server"
+  else warn dns "test.$domain gives '${got:-nothing}', expected $ip (DNS records at the registrar, or not yet propagated)"; fi
+fi
 
 echo
 echo "Not checkable from inside the server: the Hetzner firewall. From the laptop,"

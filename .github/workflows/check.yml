@@ -1,0 +1,14 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cloud-init (for the schema check)
+        run: sudo apt-get update -q && sudo apt-get install -y -q cloud-init
+      - name: Check
+        run: python3 scripts/check.py

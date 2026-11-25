@@ -7,7 +7,8 @@
 - scripts: executables are executable, bash scripts pass `bash -n`, Python compiles
 - site: builds, every data-include filled, every local src/href resolves
 - server/cloud-init.yaml: under Hetzner's 32 KiB, valid schema (when cloud-init is installed)
-- bin/courseware: install, reinstall, notes kept, uninstall, in a throwaway HOME
+- bin/courseware: replaces the cloud-init's placeholder AGENTS.md, reinstall keeps notes, uninstall,
+  in a throwaway HOME
 """
 import os
 import re
@@ -173,8 +174,11 @@ def check_cloud_init():
     f = REPO / "server" / "cloud-init.yaml"
     if f.stat().st_size > 32 * 1024:
         err("server/cloud-init.yaml: larger than Hetzner's 32 KiB user-data limit")
-    if not f.read_text(encoding="utf-8").startswith("#cloud-config\n"):
+    text = f.read_text(encoding="utf-8")
+    if not text.startswith("#cloud-config\n"):
         err("server/cloud-init.yaml: first line must be #cloud-config")
+    if "<!-- courseware:bootstrap" not in text:
+        err("server/cloud-init.yaml: the placeholder AGENTS.md lacks the marker bin/courseware replaces")
     if shutil.which("cloud-init"):
         r = subprocess.run(["cloud-init", "schema", "-c", str(f)], capture_output=True, text=True)
         if r.returncode:
@@ -197,11 +201,15 @@ def check_installer():
     try:
         for d in sorted((REPO / "courses").glob("*/course.toml")):
             course = d.parent.name
-            run("install", course, "--harness", "claude,agents,codex,hermes")
             agents = home / "work" / "AGENTS.md"
+            agents.parent.mkdir(parents=True, exist_ok=True)
+            agents.write_text("<!-- courseware:bootstrap - replaced -->\n# Workspace not set up yet\n")
+            run("install", course, "--harness", "claude,agents,codex,hermes")
             text = agents.read_text(encoding="utf-8") if agents.is_file() else ""
             if "<!-- courseware:begin" not in text or "{{" in text:
                 err(f"install {course}: AGENTS.md block missing or placeholders left")
+            if "courseware:bootstrap" in text:
+                err(f"install {course}: the cloud-init's placeholder AGENTS.md was not replaced")
             if (home / "work" / "CLAUDE.md").read_text() != "@AGENTS.md\n":
                 err(f"install {course}: CLAUDE.md should import AGENTS.md")
             c = tomllib.loads(d.read_text())

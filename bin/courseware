@@ -39,6 +39,7 @@ STATE_FILE = HOME / ".config" / "courseware" / "state.json"
 BIN_DIR = HOME / ".local" / "bin"
 BEGIN = "<!-- courseware:begin"
 END = "<!-- courseware:end -->"
+BOOTSTRAP = "<!-- courseware:bootstrap"
 SKILL_DIRS = {
     "claude": HOME / ".claude" / "skills",
     "agents": HOME / ".agents" / "skills",
@@ -165,8 +166,10 @@ def write_agents_md(course, skills, workspace):
     workspace.mkdir(parents=True, exist_ok=True)
     path = workspace / "AGENTS.md"
     block = render(course, skills, workspace)
-    if path.is_file():
-        old = path.read_text(encoding="utf-8")
+    old = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if old.startswith(BOOTSTRAP):
+        old = ""  # the placeholder the server setup wrote; the course replaces it
+    if old:
         if BEGIN in old and END in old:
             start, end = old.index(BEGIN), old.index(END) + len(END)
             new = old[:start] + block.rstrip("\n") + old[end:]

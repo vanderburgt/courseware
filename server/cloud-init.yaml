@@ -1,6 +1,6 @@
 #cloud-config
 # Courseware server: Ubuntu 24.04 on Hetzner Cloud.
-# Security basics, the tools a coding agent needs, and Coolify.
+# Security basics, the tools a coding agent needs, and Coolify, closed to the internet.
 # Source and explanation: https://github.com/vanderburgt/courseware/tree/main/server
 #
 # Setup takes about 10 minutes after the server boots.
@@ -32,8 +32,8 @@ packages:
 
 swap:
   filename: /swapfile
-  size: 2G
-  maxsize: 2G
+  size: 4G
+  maxsize: 4G
 
 # The participant works as `dev`, not as root. Passwordless sudo, so the
 # agent can install packages; every sudo still shows up as a permission prompt.
@@ -87,13 +87,13 @@ write_files:
       # Is the courseware setup of this server done? Shown at every login.
       S=/var/lib/courseware
       if [ -f "$S/ready" ]; then
-        echo "Werkplek klaar. Start je agent met:  cd ~/work && claude"
+        echo "Werkplek klaar. Start je agent met:  claude"
       elif [ -f "$S/failed" ]; then
         echo "Inrichting MISLUKT bij: $(cat "$S/failed"). Roep de begeleider."
         echo "Opnieuw proberen: sudo courseware-setup   Logboek: less /var/log/courseware-setup.log"
       elif [ -f "$S/step" ]; then
         echo "De server wordt nog ingericht, nu: $(cat "$S/step"). Totaal ongeveer 10 minuten."
-        echo "Meekijken: tail -f /var/log/courseware-setup.log   (stoppen met Ctrl+C)"
+        echo "Kijk zo nog eens met:  server-status"
       else
         echo "De inrichting is nog niet begonnen. Wacht een minuut en log opnieuw in."
       fi
@@ -106,6 +106,91 @@ write_files:
       /usr/local/bin/server-status
       echo
 
+  # Docker publishes container ports past ufw. This keeps every container
+  # port closed to the internet except Traefik's 80 and 443, also when the
+  # Hetzner firewall is missing or wrong. Coolify's 8000, 6001 and 6002 stay closed.
+  - path: /usr/local/sbin/courseware-docker-guard
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -eu
+      ext=$(ip -o -4 route show to default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit }}')
+      [ -n "$ext" ] || { echo "no default route"; exit 1; }
+      iptables -N DOCKER-USER 2>/dev/null || true
+      iptables -F DOCKER-USER
+      iptables -A DOCKER-USER -i "$ext" -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+      iptables -A DOCKER-USER -i "$ext" -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+      iptables -A DOCKER-USER -i "$ext" -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+      iptables -A DOCKER-USER -i "$ext" -p udp -m conntrack --ctorigdstport 443 -j RETURN
+      iptables -A DOCKER-USER -i "$ext" -j DROP
+      iptables -A DOCKER-USER -j RETURN
+
+  - path: /etc/systemd/system/courseware-docker-guard.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Courseware: from the internet only ports 80 and 443 reach Docker containers
+      After=docker.service
+      PartOf=docker.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/local/sbin/courseware-docker-guard
+
+      [Install]
+      WantedBy=multi-user.target docker.service
+
+  # Instructions for the participant's agent until the course is installed.
+  # `courseware install` replaces this file.
+  - path: /etc/courseware/bootstrap-AGENTS.md
+    permissions: "0644"
+    content: |
+      <!-- courseware:bootstrap - replaced by `courseware install` -->
+      # Workspace not set up yet
+
+      You are a coding agent on a course participant's new server. The participant has no technical background. Speak their language (Dutch unless they write in another one), in short plain sentences. Before each step, say in one sentence what you will do. When they have to do something, tell them exactly what and wait.
+
+      When they ask you to set up their workspace (for example "Richt mijn werkplek in voor de cursus ..."):
+
+      1. Run `server-status`. Go on only when it says `Werkplek klaar`. While the setup still runs, tell them and check again every 30 seconds.
+      2. GitHub login, unless `gh auth status` already succeeds. Run
+         `mkdir -p ~/.cache && nohup gh auth login --hostname github.com --git-protocol https --web </dev/null >~/.cache/gh-login.log 2>&1 &`,
+         wait 3 seconds and read the one-time code in `~/.cache/gh-login.log`. Tell them: open github.com/login/device on your laptop, type the code, click Continue and then Authorize. Check `gh auth status` every 10 seconds until it succeeds. The code expires after 15 minutes; then start this step again. Afterwards run `gh auth setup-git`.
+      3. Accept the invitation to the course repository if one is pending, then clone it:
+         `for id in $(gh api user/repository_invitations --jq '.[] | select(.repository.full_name == "vanderburgt/courseware") | .id'); do gh api -X PATCH "user/repository_invitations/$id"; done`
+         `gh repo clone vanderburgt/courseware ~/courseware`
+         If the repository cannot be found, they have no access yet. Tell them their GitHub username (`gh api user -q .login`) and ask them to give it to the instructor.
+      4. Read `~/courseware/INSTALL.md` and follow it for the course they named (`~/courseware/bin/courseware list` shows the courses).
+
+  # Claude Code: read-only commands the setup runs often need no approval, so the
+  # participant's permission prompts are about changes. Copied to ~dev/.claude.
+  - path: /etc/courseware/claude-settings.json
+    permissions: "0644"
+    content: |
+      {
+        "permissions": {
+          "allow": [
+            "Bash(server-status)",
+            "Bash(gh auth status)",
+            "Bash(gh api user -q:*)",
+            "Bash(cat ~/.cache/gh-login.log)",
+            "Bash(~/courseware/bin/courseware list)",
+            "Bash(courseware status)",
+            "Bash(~/courseware/skills/server-check/scripts/check.sh)",
+            "Bash(coolify-api check)",
+            "Bash(coolify-api GET:*)",
+            "Bash(coolify-api wait:*)",
+            "Bash(coolify-api deploy-log:*)",
+            "Bash(git status:*)",
+            "Bash(git log:*)",
+            "Bash(git diff:*)",
+            "Bash(getent ahostsv4:*)",
+            "Bash(curl -s http://169.254.169.254/hetzner/v1/metadata/public-ipv4)"
+          ]
+        }
+      }
+
   - path: /usr/local/sbin/courseware-setup
     permissions: "0755"
     content: |
@@ -115,23 +200,36 @@ write_files:
       # Log: /var/log/courseware-setup.log   State: /var/lib/courseware/{step,ready,failed}
       set -Eeuo pipefail
       USER_NAME=dev
+      HOME_DIR=/home/$USER_NAME
+      # The Coolify version tested in the last dry run; Coolify updates itself afterwards.
+      COOLIFY_VERSION=4.7.8
       STATE=/var/lib/courseware
       LOG=/var/log/courseware-setup.log
       mkdir -p "$STATE"
       rm -f "$STATE/failed" "$STATE/ready"
+      echo "Bezig; logboek: $LOG"
       exec >>"$LOG" 2>&1
       export HOME=/root DEBIAN_FRONTEND=noninteractive
       step() { echo; echo "== $(date -Is) $*"; echo "$*" >"$STATE/step"; }
       trap 'echo "!! failed during: $(cat "$STATE/step")"; cp "$STATE/step" "$STATE/failed"' ERR
+      as_dev() { sudo -iu "$USER_NAME" bash -c "$1"; }
 
-      step "SSH-sleutel voor $USER_NAME"
-      install -d -m 700 -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/.ssh"
+      step "Werkplek voor $USER_NAME"
+      install -d -m 700 -o "$USER_NAME" -g "$USER_NAME" "$HOME_DIR/.ssh"
       # The keys you chose at Hetzner, without Coolify's own key.
-      grep -v -i 'coolify' /root/.ssh/authorized_keys >"/home/$USER_NAME/.ssh/authorized_keys" || true
-      chown "$USER_NAME:$USER_NAME" "/home/$USER_NAME/.ssh/authorized_keys"
-      chmod 600 "/home/$USER_NAME/.ssh/authorized_keys"
-      [ -s "/home/$USER_NAME/.ssh/authorized_keys" ] || echo "!! no SSH key at Hetzner: $USER_NAME cannot log in"
-      install -d -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/work"
+      grep -v -i 'coolify' /root/.ssh/authorized_keys >"$HOME_DIR/.ssh/authorized_keys" || true
+      chown "$USER_NAME:$USER_NAME" "$HOME_DIR/.ssh/authorized_keys"
+      chmod 600 "$HOME_DIR/.ssh/authorized_keys"
+      [ -s "$HOME_DIR/.ssh/authorized_keys" ] || echo "!! no SSH key at Hetzner: $USER_NAME cannot log in"
+      as_dev 'mkdir -p ~/work ~/.config ~/.cache ~/.claude'
+      [ -e "$HOME_DIR/.claude/settings.json" ] ||
+        install -m 644 -o "$USER_NAME" -g "$USER_NAME" /etc/courseware/claude-settings.json "$HOME_DIR/.claude/settings.json"
+      if [ ! -e "$HOME_DIR/work/AGENTS.md" ]; then
+        install -m 644 -o "$USER_NAME" -g "$USER_NAME" /etc/courseware/bootstrap-AGENTS.md "$HOME_DIR/work/AGENTS.md"
+        as_dev 'echo "@AGENTS.md" > ~/work/CLAUDE.md'
+      fi
+      grep -q 'courseware: start in ~/work' "$HOME_DIR/.bashrc" ||
+        printf '\n# courseware: start in ~/work\ncase $- in *i*) cd ~/work 2>/dev/null ;; esac\n' >>"$HOME_DIR/.bashrc"
 
       step "SSH alleen met sleutel"
       sshd -t
@@ -161,11 +259,52 @@ write_files:
       apt-get install -y -q nodejs
 
       step "uv en Claude Code"
-      sudo -iu "$USER_NAME" bash -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
-      sudo -iu "$USER_NAME" bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
+      as_dev 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+      as_dev 'curl -fsSL https://claude.ai/install.sh | bash'
 
       step "Coolify"
-      curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
+      # The admin account is made here, with a random password, so nobody can
+      # claim it through the web page. The dashboard is never opened to the internet.
+      ADMIN_FILE=$STATE/coolify-admin
+      if [ ! -s "$ADMIN_FILE" ]; then
+        (umask 077; printf 'ADMIN_EMAIL=%q\nADMIN_PASSWORD=%q\n' werkplek@example.com \
+          "$(openssl rand -base64 24 | tr -d '/+=\n')Aa1!" >"$ADMIN_FILE")
+      fi
+      . "$ADMIN_FILE"
+      if ! docker inspect coolify >/dev/null 2>&1; then
+        curl -fsSL https://cdn.coollabs.io/coolify/install.sh |
+          ROOT_USERNAME=werkplek ROOT_USER_EMAIL="$ADMIN_EMAIL" ROOT_USER_PASSWORD="$ADMIN_PASSWORD" bash -s "$COOLIFY_VERSION"
+      fi
+      sed -i '/^ROOT_USER/d' /data/coolify/source/.env
+
+      step "Coolify afsluiten"
+      systemctl daemon-reload
+      systemctl enable courseware-docker-guard.service
+      systemctl restart courseware-docker-guard.service
+
+      step "Coolify-sleutel voor de agent"
+      ENV_FILE=$HOME_DIR/.config/coolify/env
+      if [ ! -s "$ENV_FILE" ]; then
+        tinker() { docker exec coolify php artisan tinker --execute="$1"; }
+        for _ in $(seq 1 60); do
+          tinker 'echo App\Models\User::find(0) ? "root-ok" : "no-root";' 2>/dev/null | grep -q root-ok && break
+          sleep 5
+        done
+        # API on (it is off by default), sign-up off, one token for the agent.
+        out=$(tinker '
+          $s = App\Models\InstanceSettings::find(0);
+          $s->is_api_enabled = true;
+          $s->is_registration_enabled = false;
+          $s->save();
+          $t = App\Models\User::find(0)->createToken("agent", ["root"], null, 0);
+          echo "TOKEN=" . $t->plainTextToken . PHP_EOL;')
+        token=$(printf '%s\n' "$out" | sed -n 's/^TOKEN=//p' | tail -1)
+        [ -n "$token" ] || { echo "$out"; false; }
+        as_dev 'mkdir -p ~/.config/coolify && chmod 700 ~/.config/coolify'
+        (umask 077; printf 'COOLIFY_URL=%q\nCOOLIFY_TOKEN=%q\nCOOLIFY_ADMIN_EMAIL=%q\nCOOLIFY_ADMIN_PASSWORD=%q\n' \
+          "http://localhost:8000" "$token" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" >"$ENV_FILE")
+        chown "$USER_NAME:$USER_NAME" "$ENV_FILE"
+      fi
 
       step "klaar"
       date -Is >"$STATE/ready"

@@ -13,12 +13,14 @@ The order and the shared skills are set in `course.toml`.
 
 ## What participants end up with
 
-- Accounts: Hetzner Cloud, TransIP (domain), GitHub, Claude Pro.
-- A Hetzner CX33 (Ubuntu 24.04) set up by `server/cloud-init.yaml`: firewall, key-only SSH, automatic updates, Claude Code, git, gh, Node, uv, Coolify.
-- `~/courseware` (this repository) and `courseware install ai-coding-for-research`: the skills below plus `~/work/AGENTS.md` for their agent.
-- Coolify at `https://coolify.<domain>`, apps at `https://<app>.<domain>`, a first app `hallo` online.
+- Accounts: Hetzner Cloud, TransIP (domain), GitHub (invited to this private repository), Claude Pro.
+- A Hetzner CX23 (Ubuntu 24.04, 2 vCPU, 4 GB) set up by `server/cloud-init.yaml`: firewall, key-only SSH, automatic updates, Claude Code, git, gh, Node, uv, and Coolify closed to the internet with an API token ready for the agent.
+- `~/courseware` (this repository) and `courseware install ai-coding-for-research`, done by their agent after one sentence from them: the skills below plus `~/work/AGENTS.md`.
+- Apps at `https://<app>.<domain>`, a first app `hallo` online.
 
-Monthly cost for a participant, as of November 2026: server about €8.50–9 plus VAT (CX33) and backups 20% of that, Claude Pro, a domain at a few euros per year. Check Hetzner's prices before quoting them; they rose in June 2026.
+Participants have no technical background. They do six hands-on steps; the agent does the rest. See `workshops/setup/instructor.md` for the design and the security model.
+
+Monthly cost for a participant, as of November 2026: CX23 about €5.50–6 plus VAT, backups 20% of that, Claude Pro, a domain at a few euros per year; together about €30. Check Hetzner's prices before quoting them; they rose in June 2026.
 
 ## Skills
 
@@ -27,7 +29,7 @@ Monthly cost for a participant, as of November 2026: server about €8.50–9 pl
 | courseware | shared | update course material, find tutorial content |
 | server-check | shared | check server security and tooling, explain it |
 | github-login | shared | agent-driven `gh` device login, git identity |
-| coolify | shared | deploy, logs, env vars, storage, basic auth via `coolify-api` |
+| coolify | shared | deploy keys, deploy after push, logs, env vars, storage, basic auth via `coolify-api` |
 | new-project | shared | new tool folder + private GitHub repo + AGENTS.md |
 | idea-brief | this course | turn the idea from the prep into a short brief |
 

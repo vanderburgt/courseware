@@ -282,12 +282,13 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <ul class="prose" style="margin:0;padding-left:1.2rem">
       <li>Je laptop, met de terminal: op een Mac het programma Terminal, op Windows PowerShell.</li>
       <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro.</li>
-      <li>Een plek voor wachtwoorden, liefst een wachtwoordmanager. Je maakt er vandaag een paar aan.</li>
+      <li>Je GitHub-gebruikersnaam staat bij de docent, zodat je toegang hebt tot de cursus.</li>
     </ul>
     <p>Werk de stappen op volgorde af. Elke stap eindigt met <b style="color:var(--green)">Klaar als</b>: zo weet je of je door kunt. Kom je vast te zitten, steek dan je hand op.</p>
+    <p>Het meeste werk doe je zelf in de eerste zes stappen. Daarna neemt je AI coding agent het over: jij geeft opdrachten en kijkt mee.</p>
   </div>
   <div>
-    <span class="label">Ongeveer drie uur, met pauze</span>
+    <span class="label">Ongeveer twee uur, met pauze</span>
     <ol class="toc">
       <li><a href="#overzicht"><span class="n">Overzicht</span><span>Hoe je werkplek eruitziet</span><span class="min">5 min</span></a></li>
       <li><a href="#stap1"><span class="n">Stap 1</span><span>Een sleutel voor je server</span><span class="min">10 min</span></a></li>
@@ -296,10 +297,9 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <li><a href="#stap4"><span class="n">Stap 4</span><span>Je domein naar je server</span><span class="min">10 min</span></a></li>
       <li><a href="#stap5"><span class="n">Stap 5</span><span>Inloggen op je server</span><span class="min">10 min</span></a></li>
       <li><a href="#stap6"><span class="n">Stap 6</span><span>Claude Code aanmelden</span><span class="min">5 min</span></a></li>
-      <li><a href="#stap7"><span class="n">Stap 7</span><span>Cursus en GitHub koppelen</span><span class="min">15 min</span></a></li>
-      <li><a href="#stap8"><span class="n">Stap 8</span><span>Coolify instellen</span><span class="min">35 min</span></a></li>
-      <li><a href="#stap9"><span class="n">Stap 9</span><span>Je eerste app online</span><span class="min">25 min</span></a></li>
-      <li><a href="#stap10"><span class="n">Stap 10</span><span>Afronden</span><span class="min">10 min</span></a></li>
+      <li><a href="#stap7"><span class="n">Stap 7</span><span>Je agent richt de werkplek in</span><span class="min">15 min</span></a></li>
+      <li><a href="#stap8"><span class="n">Stap 8</span><span>Je eerste app online</span><span class="min">20 min</span></a></li>
+      <li><a href="#stap9"><span class="n">Stap 9</span><span>Afronden</span><span class="min">10 min</span></a></li>
       <li><a href="#problemen"><span class="n">Naslag</span><span>Problemen oplossen</span><span class="min"></span></a></li>
     </ol>
   </div>
@@ -397,7 +397,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
 <div class="part" id="stappen">
   <span class="eyebrow">Stappen</span>
   <h2>Je werkplek inrichten</h2>
-  <p>Tien stappen. Bij elke stap staat welk deel van de voorbereiding erbij hoort.</p>
+  <p>Negen stappen. Bij elke stap staat welk deel van de voorbereiding erbij hoort.</p>
 </div>
 
 <section class="ch">
@@ -407,18 +407,18 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <span class="num">1</span>
       <div class="body">
         <h4>Een sleutel voor je server</h4>
-        <div class="theory"><strong>Theorie: inloggen met een sleutel</strong>Je logt op je server niet in met een wachtwoord, maar met een sleutelpaar. Het geheime deel blijft op je laptop, het openbare deel geef je aan Hetzner. Alleen wie het geheime deel heeft, komt binnen.</div>
+        <div class="theory"><strong>Theorie: inloggen met een sleutel</strong>Je logt op je server niet in met een wachtwoord, maar met een sleutel. Die bestaat uit twee delen. Het geheime deel blijft op je laptop, het openbare deel geef je aan Hetzner. Alleen wie het geheime deel heeft, komt binnen.</div>
         <ol>
           <li>Open de terminal. Mac: druk <kbd>Cmd</kbd>+<kbd>spatie</kbd>, typ Terminal en druk op Enter. Windows: open Start, typ PowerShell en open het.</li>
-          <li>Maak de sleutel:</li>
+          <li>Maak de sleutel. Plak deze regel en druk op Enter:</li>
         </ol>
         <div class="cmd"><pre class="code">ssh-keygen -t ed25519 -C "werkplek"</pre><button class="cp" type="button">Kopieer</button></div>
-        <p class="note">Druk op Enter bij de vraag waar de sleutel moet komen. Kies daarna een wachtwoordzin en onthoud hem; terwijl je typt zie je niets, dat hoort zo. Zegt de terminal dat er al een sleutel is? Typ dan <code>n</code> en gebruik die bestaande sleutel.</p>
+        <p class="note">De terminal stelt drie vragen. Druk drie keer op Enter, zonder iets te typen. Vraagt hij of hij iets mag overschrijven (Overwrite)? Typ dan <code>n</code> en Enter: je hebt al een sleutel, en die gebruik je.</p>
         <ol start="3">
-          <li>Laat het openbare deel zien en kopieer de hele regel, van <code>ssh-ed25519</code> tot <code>werkplek</code>:</li>
+          <li>Laat het openbare deel zien en kopieer de hele regel, van <code>ssh-ed25519</code> tot en met <code>werkplek</code>:</li>
         </ol>
         <div class="cmd"><pre class="code">cat ~/.ssh/id_ed25519.pub</pre><button class="cp" type="button">Kopieer</button></div>
-        <div class="done-when"><b>Klaar als</b><span>je een regel ziet die begint met <code>ssh-ed25519</code>.</span></div>
+        <div class="done-when"><b>Klaar als</b><span>je een regel ziet die begint met <code>ssh-ed25519</code>, en die hebt gekopieerd.</span></div>
       </div>
     </div>
 
@@ -445,12 +445,12 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li>Ga naar <b>Servers</b> › <b>Add Server</b>.</li>
           <li><b>Location</b>: Nuremberg of Falkenstein, in Duitsland.</li>
           <li><b>Image</b>: <b>Ubuntu 24.04</b>. Kies niet de app Coolify: de cloud config hieronder installeert Coolify zelf, met de beveiliging eromheen.</li>
-          <li><b>Type</b>: Shared vCPU, x86, <b>CX33</b> (4 vCPU, 8 GB geheugen). Is die er niet? Kies een ander type met 8 GB, of een andere locatie.</li>
+          <li><b>Type</b>: Shared vCPU, x86, <b>CX23</b> (2 vCPU, 4 GB geheugen). Is die er niet? Kies een andere locatie, of vraag de begeleider.</li>
           <li><b>Networking</b>: Public IPv4 en IPv6 laten aanstaan.</li>
           <li><b>SSH keys</b>: je sleutel <b>laptop</b> is aangevinkt.</li>
           <li><b>Firewalls</b>: kies <b>werkplek</b>.</li>
           <li><b>Backups</b>: aanraden. Hetzner bewaart dan elke dag een kopie van je server, voor 20% van de serverprijs extra.</li>
-          <li><b>Cloud config</b>: plak de hele tekst hieronder.</li>
+          <li><b>Cloud config</b>: klik op Kopieer hieronder en plak alles in dit veld.</li>
           <li><b>Name</b>: werkplek. Klik op <b>Create &amp; Buy now</b>.</li>
         </ol>
         <div class="cmd"><pre class="code tall" data-include="server/cloud-init.yaml"></pre><button class="cp" type="button">Kopieer</button></div>
@@ -460,11 +460,11 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
             <li>Maakt de gebruiker <code>dev</code> aan, voor jou en je agent. Je logt in met je sleutel, nooit met een wachtwoord.</li>
             <li>Zet ook op de server zelf een firewall aan: alleen poort 22, 80 en 443.</li>
             <li>Installeert elke dag beveiligingsupdates en herstart de server zo nodig om 4 uur 's nachts.</li>
-            <li>Geeft de server 2 GB extra werkgeheugen op schijf (swap).</li>
             <li>Installeert Git, de GitHub CLI, Node.js, Python-gereedschap (uv) en Claude Code.</li>
-            <li>Installeert Coolify. Het beheerscherm blijft dicht voor internet: de firewall laat poort 8000 niet door.</li>
+            <li>Installeert Coolify, maakt het beheerdersaccount aan met een willekeurig wachtwoord en geeft je agent een sleutel. Het beheerscherm blijft dicht voor internet.</li>
+            <li>Legt voor je agent klaar hoe hij straks je werkplek inricht.</li>
           </ul>
-          <p>Je kunt de tekst ook <a href="../../server/cloud-init.yaml">los downloaden</a>.</p>
+          <p>Je kunt de tekst ook <a href="../../server/cloud-init.yaml">los bekijken</a>.</p>
         </details>
         <p>Noteer het IPv4-adres van je nieuwe server:</p>
         <div class="inline"><label>IP-adres van je server<input data-key="ip" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="bijv. 203.0.113.42"></label></div>
@@ -476,18 +476,14 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <span class="num">4</span>
       <div class="body">
         <h4>Je domein naar je server</h4>
-        <div class="theory"><strong>Theorie: domeinnamen en DNS (hoofdstuk 9)</strong>In DNS leg je vast naar welk IP-adres je domeinnaam wijst. Met een sterretje (<code>*</code>) wijst ook elke naam ervoor, zoals hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span>, naar je server. Zo kan Coolify elke tool een eigen adres geven.</div>
+        <div class="theory"><strong>Theorie: domeinnamen en DNS (hoofdstuk 9)</strong>In DNS leg je vast naar welk IP-adres je domeinnaam wijst. Met een sterretje (<code>*</code>) wijst ook elke naam ervoor, zoals hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span>, naar je server. Zo kan elke tool een eigen adres krijgen.</div>
         <div class="inline"><label>Je domeinnaam<input data-key="domain" autocomplete="off" spellcheck="false" placeholder="bijv. mijnonderzoek.nl"></label></div>
         <ol>
           <li>Log in bij <a href="https://www.transip.nl/cp/" target="_blank" rel="noopener">TransIP</a> › <b>Domeinen</b> › je domein › het tabblad <b>DNS</b>.</li>
-          <li>Verwijder de records van het type <b>A</b> en <b>AAAA</b> met de naam <code>@</code>, <code>*</code> of <code>www</code>. Die wijzen nu naar een parkeerpagina van TransIP. Records voor e-mail (MX en TXT) laat je staan.</li>
-          <li>Voeg twee records toe, allebei van het type <b>A</b>, met als waarde je IP-adres <span class="fill" data-fill="ip">JOUW-IP</span>:
-            <br>naam <code>@</code> (het domein zelf) en naam <code>*</code> (alles ervoor). Kies de kortste TTL. Sla op.</li>
-          <li>Na een paar minuten controleer je in de terminal op je laptop of het werkt:</li>
+          <li>Verwijder de regels van het type <b>A</b> en <b>AAAA</b> met de naam <code>@</code>, <code>*</code> of <code>www</code>. Die wijzen nu naar een parkeerpagina van TransIP. Regels van het type MX en TXT (voor e-mail) laat je staan.</li>
+          <li>Voeg twee regels toe, allebei van het type <b>A</b>, met als waarde je IP-adres <span class="fill" data-fill="ip">JOUW-IP</span>. De ene met de naam <code>@</code>, de andere met de naam <code>*</code>. Kies de kortste TTL en sla op.</li>
         </ol>
-        <div class="cmd"><pre class="code">nslookup test.<span class="fill" data-fill="domain">jouwdomein.nl</span></pre><button class="cp" type="button">Kopieer</button></div>
-        <p class="note">Voeg geen AAAA-records (IPv6) toe. Eén adres is genoeg, en zo krijgt Coolify straks zonder problemen een certificaat voor het slotje in de browser.</p>
-        <div class="done-when"><b>Klaar als</b><span>nslookup je IP-adres laat zien. Dat kan een half uur duren. Ga gerust verder; in stap 8 heb je het nodig.</span></div>
+        <div class="done-when"><b>Klaar als</b><span>er bij TransIP twee A-regels staan, <code>@</code> en <code>*</code>, met jouw IP-adres. Het kan een half uur duren voordat internet ze kent. Je agent controleert dat straks.</span></div>
       </div>
     </div>
 
@@ -499,8 +495,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <div class="cmd"><pre class="code">ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span></pre><button class="cp" type="button">Kopieer</button></div>
         <ol>
           <li>De eerste keer vraagt ssh of je de server vertrouwt. Typ <code>yes</code> en druk op Enter.</li>
-          <li>Vul de wachtwoordzin van je sleutel in als daarom gevraagd wordt.</li>
-          <li>Onder de welkomsttekst staat hoe ver de server is. Staat er dat hij nog wordt ingericht, wacht dan even en typ:</li>
+          <li>Onder de welkomsttekst staat hoe ver de server is. Wordt hij nog ingericht? Wacht een paar minuten en typ dan:</li>
         </ol>
         <div class="cmd"><pre class="code">server-status</pre><button class="cp" type="button">Kopieer</button></div>
         <div class="done-when"><b>Klaar als</b><span>er <code>Werkplek klaar</code> staat.</span></div>
@@ -511,15 +506,14 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <span class="num">6</span>
       <div class="body">
         <h4>Claude Code aanmelden</h4>
-        <div class="theory"><strong>Theorie: AI coding agent (hoofdstuk 13)</strong>Claude Code draait op je server, in de map <code>~/work</code>: je werkplek. Je meldt hem één keer aan met je Claude-account.</div>
-        <div class="cmd"><pre class="code">cd ~/work &amp;&amp; claude</pre><button class="cp" type="button">Kopieer</button></div>
+        <div class="theory"><strong>Theorie: AI coding agent (hoofdstuk 13)</strong>Claude Code draait op je server. Je meldt hem één keer aan met je Claude-account.</div>
+        <div class="cmd"><pre class="code">claude</pre><button class="cp" type="button">Kopieer</button></div>
         <ol>
           <li>Kies een kleurenschema (Enter is prima) en daarna <b>Claude account with subscription</b>.</li>
-          <li>Claude laat een lange link zien. Selecteer hem met de muis en kopieer hem: op een Mac met <kbd>Cmd</kbd>+<kbd>C</kbd>, in PowerShell met <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> of de rechtermuisknop. Open hem in de browser op je laptop.</li>
+          <li>Claude laat een lange link zien. Selecteer hem met de muis en kopieer hem: op een Mac met <kbd>Cmd</kbd>+<kbd>C</kbd>, in PowerShell met de rechtermuisknop. Open hem in de browser op je laptop.</li>
           <li>Log in met je Claude Pro-account en klik op <b>Authorize</b>. Je krijgt een code. Plak die in de terminal en druk op Enter.</li>
           <li>Claude vraagt of je de map vertrouwt. Kies <b>Yes</b>.</li>
         </ol>
-        <p class="note">De cursus werkt ook met andere agents, zoals pi of Hermes. Vandaag gebruiken we Claude Code.</p>
         <div class="done-when"><b>Klaar als</b><span>je onderin een invoerveld ziet waarin je kunt typen.</span></div>
       </div>
     </div>
@@ -527,21 +521,20 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <div id="stap7">
       <span class="num">7</span>
       <div class="body">
-        <h4>Cursus en GitHub koppelen</h4>
-        <div class="theory"><strong>Theorie: Git, repository en commit (hoofdstuk 12)</strong>De cursus staat in een repository op GitHub. Je agent haalt hem op en installeert de skills: handleidingen voor taken die in deze cursus vaak terugkomen. Daarna koppelt hij je GitHub-account, zodat hij je code daar kan bewaren.</div>
-        <p>Kopieer deze opdracht, plak hem in Claude en druk op Enter:</p>
+        <h4>Je agent richt de werkplek in</h4>
+        <div class="theory"><strong>Theorie: het team wordt een AI coding agent (hoofdstuk 13)</strong>Vanaf hier doet je agent het technische werk. Hij haalt de cursus op van GitHub (hoofdstuk 12), installeert de skills (handleidingen voor taken die in deze cursus vaak terugkomen), koppelt je domein aan Coolify en controleert je server. Jij kijkt mee en doet alleen wat hij vraagt.</div>
+        <p>Typ of plak dit in Claude en druk op Enter:</p>
         <div class="prompt">
-<pre>Richt deze server in voor de cursus AI coding for research.
-Haal eerst de cursusrepository op met: git clone https://github.com/vanderburgt/courseware ~/courseware
-Lees daarna ~/courseware/INSTALL.md en volg die stap voor stap voor de cursus ai-coding-for-research.</pre>
-          <button class="cp" type="button">Kopieer de opdracht</button>
+<pre>Richt mijn werkplek in voor de cursus AI coding for research.</pre>
+          <button class="cp" type="button">Kopieer</button>
         </div>
+        <p>Claude vraagt je drie dingen:</p>
         <ol>
-          <li>Claude vraagt toestemming voor opdrachten die iets veranderen. Lees wat er staat en kies <b>Yes</b>.</li>
-          <li>Voor GitHub krijg je een code van acht tekens. Open <a href="https://github.com/login/device" target="_blank" rel="noopener">github.com/login/device</a> op je laptop, typ de code en klik op <b>Authorize</b>.</li>
-          <li>Claude vraagt je domeinnaam en controleert je server. Vraag gerust wat hij bedoelt als je iets niet begrijpt.</li>
-          <li>Aan het eind vraagt Claude je hem opnieuw te starten. Typ <code>/exit</code> en daarna <code>claude</code>.</li>
+          <li><b>Toestemming</b> voor opdrachten die iets veranderen. Kies <b>Yes</b>. Twijfel je, vraag dan wat de opdracht doet.</li>
+          <li><b>Een code voor GitHub</b> van acht tekens. Open <a href="https://github.com/login/device" target="_blank" rel="noopener">github.com/login/device</a> op je laptop, typ de code en klik op <b>Authorize</b>.</li>
+          <li><b>Je domeinnaam</b>: <span class="fill" data-fill="domain">jouwdomein.nl</span>.</li>
         </ol>
+        <p>Aan het eind vraagt Claude je hem opnieuw te starten. Typ <code>/exit</code> en daarna <code>claude</code>.</p>
         <div class="done-when"><b>Klaar als</b><span>Claude na de herstart op de vraag <i>Welke skills heb je voor deze cursus?</i> een lijst geeft met onder meer coolify, new-project en idea-brief.</span></div>
       </div>
     </div>
@@ -549,35 +542,9 @@ Lees daarna ~/courseware/INSTALL.md en volg die stap voor stap voor de cursus ai
     <div id="stap8">
       <span class="num">8</span>
       <div class="body">
-        <h4>Coolify instellen</h4>
-        <div class="theory"><strong>Theorie: webapplicaties (hoofdstuk 6 en 8)</strong>Coolify zet je tools online. Het haalt je code van GitHub, bouwt de app en maakt hem bereikbaar op je domein, met een slotje (https). Het beheerscherm staat bewust niet open op internet. Je opent het eerst via een tunnel door je ssh-verbinding.</div>
-        <p><b>8a. Tunnel.</b> Open een tweede terminalvenster op je laptop en typ:</p>
-        <div class="cmd"><pre class="code">ssh -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 dev@<span class="fill" data-fill="ip">JOUW-IP</span></pre><button class="cp" type="button">Kopieer</button></div>
-        <p class="note">Het venster blijft leeg. Dat klopt: de tunnel staat open zolang dit venster openstaat.</p>
-        <p><b>8b. Account.</b> Open <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a> in je browser. Registreer je met je naam, e-mailadres en een sterk wachtwoord. Bewaar het wachtwoord goed: dit wordt het beheerdersaccount. Volg daarna de introductie en kies als server <b>This Machine</b> (localhost).</p>
-        <p><b>8c. Een eigen adres voor Coolify.</b> Ga naar <b>Settings</b> en vul bij <b>Domain</b> (Instance's Domain) in:</p>
-        <div class="cmd"><pre class="code">https://coolify.<span class="fill" data-fill="domain">jouwdomein.nl</span></pre><button class="cp" type="button">Kopieer</button></div>
-        <p>Sla op. Open dat adres in een nieuw tabblad en log in. Het slotje kan een minuut op zich laten wachten. Werkt het nog niet, controleer dan stap 4 en werk zolang via de tunnel verder.</p>
-        <p><b>8d. Adressen voor je apps.</b> Ga naar <b>Servers</b> › <b>localhost</b>. Vul bij <b>Wildcard Domain</b> in:</p>
-        <div class="cmd"><pre class="code">https://<span class="fill" data-fill="domain">jouwdomein.nl</span></pre><button class="cp" type="button">Kopieer</button></div>
-        <p>Sla op. Kijk bij <b>Proxy</b> of die op <b>Running</b> staat. Zo niet: klik op <b>Start Proxy</b>. Sluit nu de tunnel: ga naar het tweede venster en druk op <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
-        <p><b>8e. GitHub koppelen.</b> Ga naar <b>Sources</b> › <b>+ Add</b> › <b>GitHub App</b>. Noem hem <b>werkplek</b> en kies <b>Register Now</b>. GitHub opent: maak de app aan en installeer hem op je account, voor <b>All repositories</b>. Terug in Coolify staat je GitHub-koppeling erbij.</p>
-        <p><b>8f. Een sleutel voor je agent.</b> Ga naar <b>Settings</b> en zet <b>API Access</b> aan als die uit staat. Ga naar <b>Keys &amp; Tokens</b> › <b>API Tokens</b>. Maak een token met de naam <b>agent</b> en vink <b>read</b>, <b>write</b>, <b>deploy</b> en <b>read:sensitive</b> aan. Kopieer het token: je ziet het maar één keer.</p>
-        <p><b>8g. Token bewaren op je server.</b> Log in het tweede venster opnieuw in op je server en typ:</p>
-        <div class="cmd"><pre class="code">ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span>
-coolify-api login</pre><button class="cp" type="button">Kopieer</button></div>
-        <p>Vul het adres <code>https://coolify.<span class="fill" data-fill="domain">jouwdomein.nl</span></code> in en plak het token.</p>
-        <div class="warn"><strong>Een token is een wachtwoord.</strong> Plak het nooit in de chat met je agent. Alles wat je daar typt, gaat naar de servers van de AI-aanbieder. Daarom bewaar je het in de terminal, buiten de chat.</div>
-        <div class="done-when"><b>Klaar als</b><span>Coolify opent op https://coolify.<span class="fill" data-fill="domain">jouwdomein.nl</span> met een slotje, en <code>coolify-api login</code> <code>Gelukt</code> zegt.</span></div>
-      </div>
-    </div>
-
-    <div id="stap9">
-      <span class="num">9</span>
-      <div class="body">
         <h4>Je eerste app online</h4>
-        <div class="theory"><strong>Theorie: het team wordt een AI coding agent (hoofdstuk 13)</strong>Nu doe je wat je de rest van de cursus doet: jij beschrijft wat je wilt, de agent bouwt het, jij controleert en stuurt bij.</div>
-        <p>Ga terug naar het venster met Claude en geef deze opdracht:</p>
+        <div class="theory"><strong>Theorie: webapplicaties (hoofdstuk 6 en 8)</strong>Nu doe je wat je de rest van de cursus doet: jij beschrijft wat je wilt, de agent bouwt het en zet het online. Coolify, het programma op je server dat apps online zet, haalt de code van GitHub, bouwt de app en maakt hem bereikbaar op je domein, met een slotje (https).</div>
+        <p>Geef Claude deze opdracht:</p>
         <div class="prompt">
 <pre>Maak een nieuw project "hallo": een eenvoudige webpagina met mijn naam, de datum van vandaag en één zin over waar ik onderzoek naar doe. Vraag me eerst naar die zin. Zet het project als privé repository op GitHub en zet het met Coolify online op https://hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span>, zonder wachtwoord. Leg bij elke stap kort uit wat je doet.</pre>
           <button class="cp" type="button">Kopieer de opdracht</button>
@@ -585,14 +552,14 @@ coolify-api login</pre><button class="cp" type="button">Kopieer</button></div>
         <ol>
           <li>Kijk mee en geef toestemming als Claude erom vraagt. Herken je de onderdelen uit de voorbereiding: repository, commit, push, server, domein?</li>
           <li>Open <b>https://hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span></b> in je browser.</li>
-          <li>Vraag Claude iets te veranderen, bijvoorbeeld een andere kleur. Let op: hij commit, pusht, en Coolify zet de nieuwe versie vanzelf online.</li>
+          <li>Vraag Claude iets te veranderen, bijvoorbeeld de kleur. Hij past de code aan, bewaart hem op GitHub en zet de nieuwe versie online.</li>
         </ol>
         <div class="done-when"><b>Klaar als</b><span>je pagina met een slotje op je eigen domein staat.</span></div>
       </div>
     </div>
 
-    <div id="stap10">
-      <span class="num">10</span>
+    <div id="stap9">
+      <span class="num">9</span>
       <div class="body">
         <h4>Afronden</h4>
         <div class="theory"><strong>Theorie: alles samen</strong>Je hebt nu een eigen server met firewall en automatische updates, een AI coding agent, GitHub voor je code en Coolify dat je tools online zet op je eigen domein.</div>
@@ -602,11 +569,11 @@ coolify-api login</pre><button class="cp" type="button">Kopieer</button></div>
           <button class="cp" type="button">Kopieer de opdracht</button>
         </div>
         <ul>
-          <li><b>Je verbinding valt weg?</b> Log opnieuw in en hervat je gesprek met <code>cd ~/work &amp;&amp; claude --continue</code>.</li>
+          <li><b>Je verbinding valt weg?</b> Log opnieuw in met <code>ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span></code> en hervat je gesprek met <code>claude --continue</code>.</li>
           <li><b>Kosten.</b> Je server kost geld zolang hij bestaat, ook als hij uit staat. Wil je stoppen, verwijder hem dan in Hetzner (Delete). Je code staat veilig op GitHub.</li>
           <li><b>Volgende keer</b> bouwen we je eigen tool. Neem je idee mee. Je kunt het alvast uitwerken met je agent: <i>Help me mijn idee uit te werken met de skill idea-brief.</i></li>
         </ul>
-        <div class="done-when"><b>Klaar als</b><span>server-check geen FAIL meer laat zien, en http://<span class="fill" data-fill="ip">JOUW-IP</span>:8000 in je browser <i>niet</i> laadt.</span></div>
+        <div class="done-when"><b>Klaar als</b><span>server-check geen problemen meer meldt, en http://<span class="fill" data-fill="ip">JOUW-IP</span>:8000 in je browser <i>niet</i> laadt.</span></div>
       </div>
     </div>
 
@@ -619,13 +586,30 @@ coolify-api login</pre><button class="cp" type="button">Kopieer</button></div>
     <div><dt>Permission denied (publickey)</dt><dd>De server maakt de gebruiker dev nog aan: wacht twee minuten. Blijft het? Dan was je sleutel niet gekozen bij het aanmaken van de server. Roep de begeleider.</dd></div>
     <div><dt>Connection timed out</dt><dd>De server start nog op, of het IP-adres klopt niet. Controleer het in Hetzner.</dd></div>
     <div><dt>REMOTE HOST IDENTIFICATION HAS CHANGED</dt><dd>Je hebt een nieuwe server met hetzelfde IP-adres. Typ op je laptop <code>ssh-keygen -R <span class="fill" data-fill="ip">JOUW-IP</span></code> en log opnieuw in.</dd></div>
-    <div><dt>Inrichting MISLUKT</dt><dd>Roep de begeleider. Opnieuw proberen kan met <code>sudo courseware-setup</code>.</dd></div>
+    <div><dt>Inrichting MISLUKT</dt><dd>Roep de begeleider.</dd></div>
     <div><dt>De Claude-link werkt niet</dt><dd>De link liep over meerdere regels. Maak het venster breder en kopieer hem helemaal.</dd></div>
     <div><dt>De GitHub-code is verlopen</dt><dd>Vraag Claude om opnieuw te beginnen met inloggen bij GitHub.</dd></div>
-    <div><dt>Geen slotje of een certificaatfout</dt><dd>DNS is nog niet klaar (stap 4), of er staat nog een AAAA-record bij TransIP. Wacht even en probeer het opnieuw.</dd></div>
-    <div><dt>address already in use (tunnel)</dt><dd>Er staat al een tunnel open in een ander venster. Gebruik die, of sluit hem met <kbd>Ctrl</kbd>+<kbd>C</kbd>.</dd></div>
-    <div><dt>Claude vraagt steeds toestemming</dt><dd>Dat hoort zo: zo houd jij de controle. Lees wat er staat. Bij twijfel kies je No en vraag je wat de opdracht doet.</dd></div>
+    <div><dt>Claude kan de cursus niet vinden</dt><dd>Je GitHub-account heeft nog geen toegang. Claude noemt je gebruikersnaam: geef die aan de begeleider.</dd></div>
+    <div><dt>Geen slotje of een certificaatfout</dt><dd>DNS is nog niet klaar (stap 4), of er staat nog een AAAA-regel bij TransIP. Wacht even en probeer het opnieuw.</dd></div>
+    <div><dt>Claude vraagt steeds toestemming</dt><dd>Dat hoort zo: zo houd jij de controle. Bij twijfel kies je No en vraag je wat de opdracht doet.</dd></div>
   </dl>
+</section>
+
+<section class="ch" id="coolify">
+  <div class="chhead"><span class="eyebrow">Als je wilt</span><h3>Coolify zelf bekijken</h3></div>
+  <div class="prose">
+    <p>Coolify heeft een beheerscherm waarin je ziet welke apps er draaien. Je hebt het niet nodig: je agent regelt alles. Het staat bewust niet open op internet. Je opent het via een tunnel door je ssh-verbinding.</p>
+    <ol>
+      <li>Open een tweede terminal op je laptop en log in met een tunnel:</li>
+    </ol>
+  </div>
+  <div class="cmd"><pre class="code">ssh -L 8000:localhost:8000 dev@<span class="fill" data-fill="ip">JOUW-IP</span></pre><button class="cp" type="button">Kopieer</button></div>
+  <div class="prose">
+    <ol start="2">
+      <li>Typ daar <code>coolify-api admin</code>. Je ziet het e-mailadres en wachtwoord van je beheerdersaccount.</li>
+      <li>Open <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a> in je browser en log in. Zolang dit tweede venster ingelogd is, werkt het.</li>
+    </ol>
+  </div>
 </section>
 
 <footer>Vragen? Stel ze aan je agent, of aan de begeleider.</footer>

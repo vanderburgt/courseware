@@ -38,8 +38,9 @@ Dockerfile, deploy/         nginx image serving dist/
 ## How a participant gets set up
 
 1. **Prep at home** (`workshops/prep`): how software works, and accounts at Hetzner, a domain registrar, GitHub and Claude.
-2. **Setup on the day** (`workshops/setup`), under supervision:
-   SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → Ubuntu 24.04 server with `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → the agent clones this repository and follows `INSTALL.md` (`courseware install <course>`, GitHub device login, server check) → Coolify admin registered through an SSH tunnel, dashboard on `https://coolify.<domain>`, wildcard domain, GitHub App, API token via `coolify-api login` → first app online.
+2. **Setup on the day** (`workshops/setup`), under supervision. The participant does: SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → CX23 with Ubuntu 24.04 and `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → one sentence: "Richt mijn werkplek in voor de cursus …". The agent then follows the placeholder `~/work/AGENTS.md` from the cloud-init: GitHub device login (the participant types a code), accept the invitation, clone this repository, `INSTALL.md` (`courseware install`, git identity, the participant's domain into Coolify, server check). Then the first app online.
+
+Coolify is never reachable from the internet: the cloud-init creates its admin account and an API token for the agent, which works on `http://localhost:8000`. Details in `server/README.md`.
 
 ## Harness support
 
@@ -79,4 +80,4 @@ Deploy on Coolify: new resource from this repository, build pack **Dockerfile**,
 
 ## Visibility
 
-Participants clone this repository on their own servers without being collaborators, so it has to be **public** for the workshop (or every participant's GitHub account must be invited). Do not put anything here that should not be public: participant data, credentials, private notes.
+The repository is private; participants get access by invitation (their agent accepts it). Invitations expire after seven days. Collaborators on a personal-account repository always get write access, so moving the repository to an organization and giving participants the Read role is safer (see the setup instructor notes). Even so, write as if it were public: no participant data, credentials or private notes.

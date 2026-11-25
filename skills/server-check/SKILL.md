@@ -11,7 +11,7 @@ Run the read-only check and explain the outcome:
 ~/courseware/skills/server-check/scripts/check.sh
 ```
 
-Each line is `OK`, `WARN` or `FAIL` with a short detail. Tell the participant in their language, without jargon, what is fine and what needs attention. Group the OK lines in one sentence; spend the words on WARN and FAIL.
+Each line is `OK`, `WARN` or `FAIL` with a short detail. Tell the participant in their language, without jargon, what is fine and what needs attention. They are not technical: "alles in orde" covers all OK lines; spend a sentence on each WARN and FAIL, and fix what the table below allows before bothering them.
 
 ## What to do with a WARN or FAIL
 
@@ -22,15 +22,16 @@ Each line is `OK`, `WARN` or `FAIL` with a short detail. Tell the participant in
 | ufw not active / extra ports | host firewall off or opened | do not change it yourself; explain and ask. The Hetzner firewall still protects the server |
 | ssh-passwords / ssh-root | SSH accepts passwords | ask, then restore `/etc/ssh/sshd_config.d/01-courseware.conf` from `~/courseware/server/cloud-init.yaml`, `sudo sshd -t`, `sudo systemctl restart ssh` |
 | updates | automatic security updates off | `sudo systemctl enable --now unattended-upgrades` after asking |
-| memory | less than ~4 GB | fine for following the course; builds may be slow. A bigger server type can be chosen at Hetzner (Rescale) |
+| memory | less than 4 GB | the course needs a CX23 (4 GB) or larger; a bigger type can be chosen at Hetzner (Rescale) |
 | tool not installed | a tool from the setup is missing | rerun the setup (above) or install just that tool after asking |
 | github / git-identity | not logged in | skill `github-login` |
-| coolify-token | no API token stored | the participant runs `coolify-api login` in a terminal on the server; never ask for the token in chat |
-| coolify / coolify-api | Coolify is down | `sudo docker ps -a --filter name=coolify` and the logs of the failing container; ask before restarting anything. Reinstall: `curl -fsSL https://cdn.coollabs.io/coolify/install.sh \| sudo bash` |
-| proxy | Traefik is not running, so no app is reachable | Coolify: Servers > localhost > Proxy > Start |
+| coolify / coolify-local | Coolify is down | `sudo docker ps -a --filter name=coolify` and the logs of the failing container; ask before restarting anything |
+| coolify-token | the API does not accept the stored token | skill `coolify`, section "Without a token" |
+| proxy | Traefik is not running, so no app is reachable | skill `coolify`: `POST /servers/<uuid>/proxy/restart` |
+| docker-guard | Coolify's ports are not blocked on the server | `sudo systemctl restart courseware-docker-guard`, then check again. The Hetzner firewall still protects the server meanwhile |
+| coolify-signup open | anyone reaching the dashboard can make an account | the dashboard is not public, so no emergency; tell the instructor (setup step "Coolify-sleutel" did not finish) |
+| domain / dns | domain unknown, or DNS does not point here yet | ask for the domain and fill in "Mijn werkplek"; for DNS, the participant checks the two A records (`@`, `*`) at their registrar. New records can take half an hour |
 
 ## The one thing the script cannot see
 
-The Hetzner Cloud firewall sits outside the server. Ask the participant to open `http://<server-ip>:8000` on their laptop: it must not load. If it loads, the firewall is not attached to the server or port 8000 is open in it. Then anyone could reach the Coolify login. Have them fix it in the Hetzner console (Firewalls > the firewall > Rules: only 22, 80, 443 and ICMP inbound; Resources: this server).
-
-Docker publishes container ports past ufw, so ufw alone does not protect Coolify's ports. The Hetzner firewall does.
+The Hetzner Cloud firewall sits outside the server. Ask the participant to open `http://<server-ip>:8000` on their laptop: it must not load. Two things keep it closed: the Hetzner firewall and the `docker-guard` rule on the server (Docker publishes container ports past ufw, so ufw alone would not). If it loads anyway, both are missing: tell the instructor.
