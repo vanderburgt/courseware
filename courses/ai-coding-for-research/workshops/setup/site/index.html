@@ -220,6 +220,12 @@ footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
 .draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s ease,opacity .2s}
 .draw.off{stroke-dashoffset:1;opacity:0;transform:none}
 @media (prefers-reduced-motion: reduce){[data-s],[data-u],.draw{transition:none}}
+/* Heads-up: a hatched frame for the one thing nobody may skip */
+.heads-up{max-width:680px;margin-top:1rem;padding:9px;border-radius:14px;background:repeating-linear-gradient(-45deg,var(--ochre) 0 7px,var(--ochre-soft) 7px 16px)}
+.heads-up > div{background:var(--panel);border-radius:7px;padding:1rem 1.2rem 1.1rem;display:flex;flex-direction:column;gap:.5rem}
+.heads-up .tag{align-self:flex-start;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--ochre);border-radius:4px;padding:.15rem .5rem;transform:rotate(-2deg)}
+.heads-up h4{font-size:1.15rem}
+.part .heads-up p,.heads-up p{margin:0;color:var(--fg);font-size:1rem}
 @media (max-width:760px){
   .hero,.intro,.duo,.screencast,.photos{grid-template-columns:1fr}
   .hero{padding-block:2rem 1rem}
@@ -527,7 +533,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <div class="theory"><strong>Theorie: het team wordt een AI coding agent (hoofdstuk 13)</strong>Vanaf hier doet je agent het technische werk. Hij haalt de cursus op van GitHub (hoofdstuk 12), installeert de skills (handleidingen voor taken die in deze cursus vaak terugkomen), koppelt je domein aan Coolify en controleert je server. Jij kijkt mee en doet alleen wat hij vraagt.</div>
         <p>Typ of plak dit in Claude en druk op Enter:</p>
         <div class="prompt">
-<pre>Stel mijn AI-setup in voor de cursus AI coding for research.</pre>
+<pre>Stel mijn AI-setup in voor de cursus AI coding voor onderzoek.</pre>
           <button class="cp" type="button">Kopieer</button>
         </div>
         <p>Claude vraagt je drie dingen:</p>

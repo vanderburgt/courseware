@@ -1,4 +1,4 @@
-# AI coding for research
+# AI coding voor onderzoek
 
 Journalists and researchers without programming experience build their own research tools with an AI coding agent: from idea to a web app on their own server, under their own domain name. Course language: Dutch.
 
@@ -6,8 +6,8 @@ Journalists and researchers without programming experience build their own resea
 
 | # | Folder | Title | Kind | Participant page |
 |---|---|---|---|---|
-| 1 | `workshops/prep` | Hoe software werkt | self-study at home, 2–2.5 h | `site/index.html` |
-| 2 | `workshops/setup` | Je eigen AI-setup | live, 3 h, under supervision | `site/index.html`, instructor notes in `instructor.md` |
+| 1 | `workshops/prep` | Hoe software werkt + voorbereidingen | self-study at home, 2–2.5 h | `site/index.html` |
+| 2 | `workshops/setup` | Je setup installeren + je eerste tool | live, 3 h, under supervision | `site/index.html`, instructor notes in `instructor.md` |
 
 The order and the shared skills are set in `course.toml`.
 

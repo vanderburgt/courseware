@@ -220,6 +220,12 @@ footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
 .draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s ease,opacity .2s}
 .draw.off{stroke-dashoffset:1;opacity:0;transform:none}
 @media (prefers-reduced-motion: reduce){[data-s],[data-u],.draw{transition:none}}
+/* Heads-up: a hatched frame for the one thing nobody may skip */
+.heads-up{max-width:680px;margin-top:1rem;padding:9px;border-radius:14px;background:repeating-linear-gradient(-45deg,var(--ochre) 0 7px,var(--ochre-soft) 7px 16px)}
+.heads-up > div{background:var(--panel);border-radius:7px;padding:1rem 1.2rem 1.1rem;display:flex;flex-direction:column;gap:.5rem}
+.heads-up .tag{align-self:flex-start;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--ochre);border-radius:4px;padding:.15rem .5rem;transform:rotate(-2deg)}
+.heads-up h4{font-size:1.15rem}
+.part .heads-up p,.heads-up p{margin:0;color:var(--fg);font-size:1rem}
 @media (max-width:760px){
   .hero,.intro,.duo,.screencast,.photos{grid-template-columns:1fr}
   .hero{padding-block:2rem 1rem}
@@ -244,7 +250,7 @@ footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
   <div>
     <span class="eyebrow">Voorbereiding op de workshop</span>
     <h1>Hoe software werkt</h1>
-    <p class="lead">In de workshop maak je met AI een tool voor je eigen onderzoek. Deze voorbereiding legt stap voor stap uit hoe software in elkaar zit, zodat je straks begrijpt wat er gebouwd wordt. Aan het eind regel je alles voor je eigen AI-setup.</p>
+    <p class="lead">In de workshop maak je met AI een tool voor je eigen onderzoek. Deze voorbereiding legt stap voor stap uit hoe software in elkaar zit, zodat je straks begrijpt wat er gebouwd wordt. Ook maak je alvast de nodige accounts aan zodat we op de dag van de workshop direct kunnen gáán.</p>
   </div>
 </header>
 
@@ -1001,6 +1007,14 @@ footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
   <span class="eyebrow">Opdrachten</span>
   <h2>Voorbereiden voor de workshop</h2>
   <p>Om in de workshop meteen te kunnen beginnen, regel je vooraf een paar dingen. Zo bouw je meteen je eigen AI-setup op, waarmee je na de workshop zelfstandig verder kunt bouwen. Dat kost wel wat: samen ongeveer 30 euro voor een maand. Is dat te veel, of kom je ergens niet uit? Mail me dan even.</p>
+  <div class="heads-up" role="note">
+    <div>
+      <span class="tag">Belangrijk</span>
+      <h4>Bewaar je inloggegevens goed</h4>
+      <p>Hieronder maak je accounts aan bij Hetzner, TransIP, GitHub en Claude. Op de workshopdag log je bij alle vier in, en een vergeten wachtwoord kost dan veel tijd. Sla je gebruikersnaam of e-mailadres en je wachtwoord daarom meteen op, het liefst in een wachtwoordmanager zoals Bitwarden, 1Password of de app Wachtwoorden op je Mac of iPhone.</p>
+      <p>Neem ook je telefoon mee voor de codes van tweestapsverificatie, en zorg dat je op je laptop bij je e-mail kunt.</p>
+    </div>
+  </div>
 </div>
 
 <section class="ch">

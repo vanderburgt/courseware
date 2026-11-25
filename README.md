@@ -33,7 +33,7 @@ Dockerfile, deploy/         nginx image serving dist/
 
 | Course | Workshops |
 |---|---|
-| [AI coding for research](courses/ai-coding-for-research/) | prep (self-study), setup (live) |
+| [AI coding voor onderzoek](courses/ai-coding-for-research/) | prep (self-study), setup (live) |
 
 ## How a participant gets set up
 
