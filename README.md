@@ -1,0 +1,82 @@
+# courseware
+
+Course material, agent skills and tools for our courses on building research tools with AI coding agents. One repository for all courses: each course has workshops with their own training material (tutorial pages, exercises, instructor notes), and skills are either shared between courses or belong to one course.
+
+The same repository serves two audiences:
+
+- **Participants' agents** clone it on the participant's own server and install one course: its skills and the instructions for the participant's workspace. This works for Claude Code and for other harnesses (pi, Hermes, Codex) through the open formats [AGENTS.md](https://agents.md) and [Agent Skills](https://agentskills.io).
+- **The public course site** is built from it: one static site with every course's tutorial pages, deployed with Coolify from the `Dockerfile`.
+
+## Layout
+
+```
+courses/<course>/
+  course.toml               title, language, summary, workshop order, shared skills to include
+  README.md                 overview for instructors
+  workspace.md              becomes the course block of ~/work/AGENTS.md on a participant's server
+  workspace-notes.md        written once below it ("Mijn werkplek"), then the participant's
+  skills/<skill>/SKILL.md   skills only this course uses
+  workshops/<workshop>/
+    workshop.toml           title, kind (self-study | live), duration, summary
+    site/                   published: index.html and its assets
+    *.md                    not published: instructor notes, exercises in progress
+skills/<skill>/             shared skills (Agent Skills format: SKILL.md + scripts/ + bin/)
+server/cloud-init.yaml      the participant server setup (Hetzner, Ubuntu 24.04, Coolify)
+bin/courseware              installs a course for the harnesses on a participant's server
+INSTALL.md                  what a participant's agent follows to install a course
+scripts/build_site.py       builds dist/ (the public site)
+scripts/check.py            checks manifests, skills, pages, links, cloud-init and the installer
+Dockerfile, deploy/         nginx image serving dist/
+```
+
+## Courses
+
+| Course | Workshops |
+|---|---|
+| [AI coding for research](courses/ai-coding-for-research/) | prep (self-study), setup (live) |
+
+## How a participant gets set up
+
+1. **Prep at home** (`workshops/prep`): how software works, and accounts at Hetzner, a domain registrar, GitHub and Claude.
+2. **Setup on the day** (`workshops/setup`), under supervision:
+   SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → Ubuntu 24.04 server with `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → the agent clones this repository and follows `INSTALL.md` (`courseware install <course>`, GitHub device login, server check) → Coolify admin registered through an SSH tunnel, dashboard on `https://coolify.<domain>`, wildcard domain, GitHub App, API token via `coolify-api login` → first app online.
+
+## Harness support
+
+`courseware install <course>` (see `bin/courseware --help`):
+
+| Harness | Skills | Workspace instructions |
+|---|---|---|
+| Claude Code | `~/.claude/skills/<name>` | `~/work/CLAUDE.md` imports `@AGENTS.md` |
+| pi | `~/.agents/skills/<name>` | walks up from its directory to `~/work/AGENTS.md` |
+| Codex | `~/.agents/skills/<name>` | `~/.codex/AGENTS.md` links to `~/work/AGENTS.md` |
+| Hermes | `~/.hermes/skills/<name>` | reads `AGENTS.md` in the directory it starts in |
+| Others reading Agent Skills | `~/.agents/skills` | `AGENTS.md` |
+
+Codex and Hermes do not look above a project's git root, so each project's own `AGENTS.md` (made by the `new-project` skill) points back to `~/work/AGENTS.md`. Skills are symlinks into the checkout, so `courseware update` (a `git pull`) updates them in place; restart the agent afterwards.
+
+## Writing material
+
+- **New course**: `courses/<slug>/` with `course.toml`, `workspace.md`, `README.md`, and its workshops. Slugs are lowercase with hyphens.
+- **New workshop**: `courses/<course>/workshops/<slug>/` with `workshop.toml` and `site/index.html`; add the slug to `workshops` in `course.toml`. A page is self-contained HTML; assets go next to it in `site/`. To show a file from the repository on a page without copying it, use `<pre data-include="path/from/repo/root"></pre>`; the build fills it in.
+- **New skill**: `skills/<name>/SKILL.md` (shared, then list it under `[skills] shared` in each course that wants it) or `courses/<course>/skills/<name>/SKILL.md` (course-only). Frontmatter `name` equals the folder name; `description` is one line saying what it does and when to use it. Executables in a skill's `bin/` land on the participant's PATH.
+- Course pages and participant-facing text in the course language; repository docs and skill instructions in English (agents follow them; skills tell the agent to talk to the participant in the course language).
+
+Run the checks before committing:
+
+```bash
+python3 scripts/check.py
+```
+
+## Course site
+
+```bash
+python3 scripts/build_site.py          # → dist/
+python3 -m http.server -d dist 8000    # look at it locally
+```
+
+Deploy on Coolify: new resource from this repository, build pack **Dockerfile**, port **80**, a domain such as `https://cursus.<domain>`. Every push to `main` rebuilds the site. The site publishes only the `site/` folders and `server/cloud-init.yaml`. Instructor notes are not on the site, but anyone who can read the repository can read them.
+
+## Visibility
+
+Participants clone this repository on their own servers without being collaborators, so it has to be **public** for the workshop (or every participant's GitHub account must be invited). Do not put anything here that should not be public: participant data, credentials, private notes.

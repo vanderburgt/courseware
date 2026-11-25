@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoe software werkt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column with wide diagrams that build up step by step, grouped in parts */
+:root{
+  --bg:#fafafa;--panel:#ffffff;--fg:#171717;--muted:#666666;--line:#e5e5e5;--line-strong:#a3a3a3;
+  --blue:#2563eb;--blue-soft:#eff4ff;--ochre:#c2410c;--ochre-soft:#fff3eb;--green:#16a34a;
+  --accent:#171717;--accent-soft:#f0f0f0;--on-accent:#ffffff;--chip:#f2f2f2;
+  --term-bg:#151c2a;--term-fg:#d6dfec;--term-green:#82d9a6;--term-blue:#9cc0ff;--term-ochre:#f0c27a;--term-muted:#8793a8;
+  --bezel:#1c222c;--alu:#c7ccd4;--alu-dark:#9aa1ad;
+  --display:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;
+  --accent:#ededed;--accent-soft:#222222;--on-accent:#0a0a0a;--chip:#1f1f1f;
+  --term-bg:#090d14;--bezel:#06080c;--alu:#6f7887;--alu-dark:#525a68;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;
+  --accent:#ededed;--accent-soft:#222222;--on-accent:#0a0a0a;--chip:#1f1f1f;
+  --term-bg:#090d14;--bezel:#06080c;--alu:#6f7887;--alu-dark:#525a68;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0;font-weight:500;letter-spacing:-.02em}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.8rem,4.6vw,2.5rem);letter-spacing:-.035em}
+h3{font-size:clamp(1.35rem,3.2vw,1.65rem);letter-spacing:-.03em}
+h4{font-family:var(--sans);font-size:1.02rem;font-weight:600;letter-spacing:0}
+p{margin:0}
+a{color:var(--blue)}
+code{font-family:var(--mono);font-size:.9em}
+.eyebrow{font-family:var(--sans);font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chhead .eyebrow{font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);align-self:flex-start;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:.05rem .45rem}
+.hero{display:grid;grid-template-columns:minmax(0,680px);gap:2.5rem;align-items:center;padding-block:3.5rem 2.5rem}
+.hero > div{min-width:0;display:flex;flex-direction:column;gap:1.1rem}
+.hero .lead{font-size:1.15rem;color:var(--muted)}
+.heroart{width:100%;height:auto;max-width:100%}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;padding-block:1rem 2rem}
+.intro > div{min-width:0;display:flex;flex-direction:column;gap:.9rem}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc a{display:grid;grid-template-columns:5.6rem 1fr auto;gap:.5rem;padding:.6rem 0;text-decoration:none;color:var(--fg);font-family:var(--sans);font-size:1rem}
+.toc a:hover span:nth-child(2){color:var(--blue)}
+.toc .n{font-family:var(--sans);font-size:.88rem;color:var(--muted);padding-top:.15rem}
+.toc .min{font-family:var(--sans);font-size:.88rem;color:var(--muted)}
+.part{padding-block:3.5rem 1rem;display:flex;flex-direction:column;gap:.6rem;border-top:1px solid var(--line);margin-top:2.5rem;scroll-margin-top:1rem}
+.part p{max-width:680px;color:var(--muted);font-size:1.1rem}
+section.ch{padding-block:2.5rem 1rem;display:flex;flex-direction:column;gap:1.3rem;scroll-margin-top:1rem}
+section.ch + section.ch{border-top:1px solid var(--line)}
+.chhead{display:flex;flex-direction:column;gap:.4rem}
+.prose{max-width:680px;display:flex;flex-direction:column;gap:1rem}
+.prose ol,.prose ul{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem}
+figure{margin:0}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.fig figcaption{font-size:.95rem;color:var(--muted)}
+.canvas{overflow-x:auto}
+.canvas svg{display:block;width:100%;min-width:600px;height:auto}
+.ctrl{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.ctrl button{font:500 .95rem var(--sans);padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);cursor:pointer}
+.ctrl button.next{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;padding:.55rem 1.2rem;box-shadow:none}
+.ctrl button.next::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--green);margin-right:.5rem;vertical-align:.05rem}
+.ctrl button.next:disabled::before{display:none}
+.ctrl button.next:not(:disabled):hover{filter:brightness(1.08)}
+.ctrl button.next.hint{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--green) 0%,transparent)}}
+.ctrl button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.ctrl button.next:disabled{background:transparent;color:var(--muted);border-color:var(--line-strong);opacity:1}
+.ctrl .count{font-family:var(--sans);font-size:.88rem;color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;counter-reset:st}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1.8rem 1fr;gap:.6rem;align-items:start;width:100%;padding:.4rem .5rem;border-radius:8px;cursor:pointer;color:var(--muted);font-size:.97rem;line-height:1.5}
+.steps button::before{counter-increment:st;content:counter(st);font-family:var(--sans);font-size:.8rem;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);margin-top:.05rem}
+.steps button.done{color:var(--fg)}
+.steps button.now{color:var(--fg);background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--green)}
+.steps button.now::before{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.steps button::before{font-family:var(--mono) !important}
+.steps button:focus-visible{outline:2px solid var(--blue)}
+.steps .ref{grid-column:2;font-family:var(--mono);font-size:.8rem;color:var(--ochre);white-space:nowrap}
+.remember{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.label{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.remember p{font-family:var(--mono);font-weight:500;font-size:1.05rem;line-height:1.45;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.cards.web{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.cards > div{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.25rem;font-size:.95rem}
+.cards strong{font-family:var(--sans);font-weight:600;font-size:1rem}
+.cards span{color:var(--muted)}
+.cards.big > div{padding:1.1rem 1.2rem;gap:.5rem}
+.cards.big span{color:var(--fg)}
+.cards .src{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.duo > div{min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.duo h4 span{font-family:var(--mono);font-size:.75rem;font-weight:400;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-left:.4rem}
+.browser{border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--panel)}
+.browser .chrome{background:var(--line);padding:.45rem .6rem;display:flex;align-items:center;gap:.4rem}
+.browser .chrome i{width:.6rem;height:.6rem;border-radius:50%;background:var(--line-strong);display:block}
+.browser .url{flex:1;min-width:0;background:var(--bg);border-radius:999px;padding:.1rem .7rem;font-family:var(--mono);font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser .page{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.browser .page h5{font-family:var(--display);font-weight:500;font-size:1.15rem;margin:0}
+.todo{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;font-size:.95rem}
+.todo b{width:1rem;height:1rem;border:1.5px solid var(--line-strong);border-radius:4px;display:grid;place-items:center;font-size:.7rem;color:var(--panel)}
+.todo.done b{background:var(--green);border-color:var(--green)}
+.todo.done span{text-decoration:line-through;color:var(--muted)}
+.addrow{display:flex;gap:.5rem}
+.addrow span{flex:1;border:1px solid var(--line-strong);border-radius:8px;padding:.35rem .6rem;color:var(--muted);font-size:.9rem;background:var(--bg)}
+.addrow em{font-style:normal;background:var(--ochre-soft);border:1px solid var(--ochre);border-radius:8px;padding:.35rem .8rem;font-weight:600;font-size:.9rem}
+.code{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:1rem;font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;margin:0}
+.code .k{color:var(--term-blue)}.code .v{color:var(--term-ochre)}.code .m{color:var(--term-muted)}.code .g{color:var(--term-green)}
+.screencast{display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:start}
+.screencast > *{min-width:0}
+.tw{background:var(--term-bg);border-radius:12px;overflow:hidden}
+.tw .bar{display:flex;gap:.4rem;padding:.55rem .8rem;background:rgba(127,140,160,.18)}
+.tw .bar i{width:.6rem;height:.6rem;border-radius:50%;background:var(--term-muted);display:block}
+.tw .bar span{font-family:var(--mono);font-size:.75rem;color:var(--term-muted);margin-left:.4rem}
+.tw .body{padding:.9rem 1rem;font-family:var(--mono);font-size:.8rem;line-height:1.55;color:var(--term-fg);display:flex;flex-direction:column;gap:.45rem;min-height:30rem}
+.tw .body div{white-space:pre-wrap}
+.tw .you{color:var(--term-fg)}.tw .you::before{content:"> ";color:var(--term-green)}
+.tw .ag{color:var(--term-blue)}.tw .ok{color:var(--term-green)}.tw .ask{color:var(--term-ochre)}.tw .dim{color:var(--term-muted)}
+.tw .box{border:1px solid var(--term-ochre);border-radius:6px;padding:.4rem .6rem}
+.tw [data-s].off{transform:none}
+.assign{display:flex;flex-direction:column;gap:1rem}
+.assign > div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.2rem 1.3rem;display:grid;grid-template-columns:3rem 1fr;gap:1rem}
+.assign .num{font-family:var(--mono);font-size:1.6rem;font-weight:500;line-height:1;color:var(--fg)}
+.assign .body{min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.assign .theory{background:var(--blue-soft);border-radius:8px;padding:.6rem .8rem;font-size:.95rem}
+.assign .theory strong{font-family:var(--sans);font-size:.85rem;font-weight:600;color:var(--blue);display:block}
+.assign ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.3rem}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.2rem 2rem;margin:0}
+.gloss div{display:flex;flex-direction:column;padding:.6rem 0;border-bottom:1px solid var(--line);min-width:0}
+.gloss dt{font-family:var(--sans);font-weight:600}
+.gloss dd{margin:0;color:var(--muted);font-size:.95rem}
+.prompt{background:var(--term-bg);color:var(--term-fg);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem}
+.prompt pre{margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:.85rem;line-height:1.6;max-height:26rem;overflow:auto}
+.prompt button{align-self:flex-start;font:600 .95rem var(--body);padding:.5rem 1.1rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.webcard{flex-direction:row !important;gap:.75rem !important;align-items:flex-start}
+.webcard > div{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.logo{flex:none;width:30px;height:30px;display:grid;place-items:center}
+.logo svg{width:26px;height:26px;display:block}
+.logo .mono{fill:var(--fg)}
+.logo .ic{fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.watch{max-width:680px;display:flex;gap:.9rem;align-items:center;text-decoration:none;color:var(--fg);border:1px dashed var(--line-strong);border-radius:6px;padding:.75rem 1rem}
+.watch:hover{border-style:solid;border-color:var(--accent)}
+.watch{padding:.6rem;border-style:solid !important;border-color:var(--line) !important;background:var(--panel)}
+.watch:hover{border-color:var(--line-strong) !important}
+.poster{flex:none;width:176px;aspect-ratio:16/9;border-radius:6px;background:#111;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:.5rem .6rem}
+.poster i{font-style:normal;font-family:var(--mono);font-size:.62rem;line-height:1.25;opacity:.85}
+.poster b{font-family:var(--mono);font-size:.72rem;font-weight:600;line-height:1.2;padding-right:2.6rem}
+.poster em{position:absolute;right:.4rem;bottom:.4rem;font-style:normal;font-family:var(--mono);font-size:.62rem;background:rgba(0,0,0,.75);padding:0 .3rem;border-radius:3px}
+.poster .pb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:26px;border-radius:7px;background:#ff0033;display:grid;place-items:center}
+.poster .pb svg{width:11px;height:12px;fill:#fff;margin-left:2px}
+.poster.p1{background:linear-gradient(135deg,#1e293b,#0f172a)}.poster.p2{background:linear-gradient(135deg,#27272a,#111)}.poster.p3{background:linear-gradient(135deg,#14322a,#0b1a16)}.poster.p4{background:linear-gradient(135deg,#2b1d3a,#120c1a)}
+@media (max-width:520px){.watch{flex-direction:column;align-items:stretch}.poster{width:100%}}
+.watch .wt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.watch .wt small{font-family:var(--sans);font-size:.85rem;color:var(--muted)}
+.watch .wt b{font-weight:600}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.photos > div{min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.photos .photo img{aspect-ratio:4/3;object-fit:cover}
+.photos.four{grid-template-columns:1fr 1fr}
+.photos.four .photo img{aspect-ratio:3/2}
+.logo img{width:26px;height:26px;display:block;object-fit:contain}
+.shot{display:block;border:1px solid var(--line);border-radius:4px;overflow:hidden;line-height:0;margin-bottom:.4rem}
+.shot img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;object-position:top left}
+.gloss dd a{font-family:var(--sans);font-size:.85rem;margin-right:.6rem;white-space:nowrap}
+.gloss dd .lk{display:block;margin-top:.15rem}
+@media (min-width:960px){
+  .fig.stepper{display:grid;grid-template-columns:minmax(250px,290px) minmax(0,1fr);grid-template-areas:"ctrl vis" "steps vis";grid-template-rows:auto 1fr;column-gap:1.8rem;row-gap:1rem;align-items:start;
+    width:min(1200px,calc(100vw - 32px));margin-inline:calc((100% - min(1200px,calc(100vw - 32px))) / 2);padding:1.4rem}
+  .fig.stepper .canvas{grid-area:vis;align-self:center}
+  .fig.stepper .canvas svg{min-width:0}
+  .fig.stepper .ctrl{grid-area:ctrl}
+  .fig.stepper .steps{grid-area:steps}
+}
+.cards.one{grid-template-columns:1fr}
+.shot.idea svg{width:100%;height:auto;display:block;aspect-ratio:16/9}
+.idbg{fill:var(--bg)}.idwin{fill:var(--panel);stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 4}
+.idln{stroke:var(--line);stroke-width:1}.iddot{fill:var(--line)}.idbar{fill:var(--line)}.idbar.s{opacity:.7}
+.idbox{fill:none;stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 4}.idq{fill:var(--muted);font:500 34px var(--mono)}
+footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
+/* SVG */
+.box{fill:var(--panel);stroke:var(--line-strong);stroke-width:1.5}
+.box.b{fill:var(--blue-soft);stroke:var(--blue)}
+.box.o{fill:var(--ochre-soft);stroke:var(--ochre)}
+.box.dash{fill:none;stroke-dasharray:6 6}
+.glow{fill:none;stroke:var(--ochre);stroke-width:3}
+.bar{fill:var(--line)}
+.term{fill:var(--term-bg)}
+.field{fill:var(--bg);stroke:var(--line-strong)}
+.dot{fill:var(--blue)}
+.bezel{fill:var(--bezel)}.alu{fill:var(--alu)}.alud{fill:var(--alu-dark)}.screen{fill:var(--panel)}
+.pf0{fill:var(--fg)}.pf1{fill:var(--blue)}.pf2{fill:var(--green)}.pf3{fill:var(--ochre)}.pf4{fill:var(--line-strong)}
+.photo{border-radius:10px;overflow:hidden;line-height:0}
+.photo svg,.photo img{width:100%;height:auto;display:block}
+.cursor{fill:var(--fg);stroke:var(--panel);stroke-width:1.5}
+.t{fill:var(--fg);font-family:var(--sans);font-weight:600;font-size:17px}
+.t.sm{font-size:15px}
+.s{fill:var(--muted);font-family:var(--body);font-size:13px}
+.s.fg{fill:var(--fg);font-size:14px}
+.c{fill:var(--fg);font-family:var(--mono);font-size:13px}
+.c.x{font-size:12px}
+.mut{fill:var(--muted)}.oc{fill:var(--ochre)}.bl{fill:var(--blue)}.inv{fill:var(--panel)}
+.termtxt{fill:var(--term-fg)}.termok{fill:var(--term-green)}
+.ln{stroke:var(--line-strong);stroke-width:2;fill:none}
+.ln.thin{stroke-width:1}
+.ln.b{stroke:var(--blue)}.ln.o{stroke:var(--ochre)}.ln.dash{stroke-dasharray:5 6}
+.ahp{fill:var(--line-strong)}.ahb{fill:var(--blue)}.aho{fill:var(--ochre)}
+[data-s],[data-u]{transition:opacity .45s ease,transform .45s ease}
+.off{opacity:0;transform:translateY(8px)}
+.draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s ease,opacity .2s}
+.draw.off{stroke-dashoffset:1;opacity:0;transform:none}
+@media (prefers-reduced-motion: reduce){[data-s],[data-u],.draw{transition:none}}
+@media (max-width:760px){
+  .hero,.intro,.duo,.screencast,.photos{grid-template-columns:1fr}
+  .hero{padding-block:2rem 1rem}
+  .assign > div{grid-template-columns:1fr}
+  .tw .body{min-height:0}
+  body{font-size:16px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <span class="eyebrow">Voorbereiding op de workshop</span>
+    <h1>Hoe software werkt</h1>
+    <p class="lead">In de workshop maak je met AI een tool voor je eigen onderzoek. Deze voorbereiding legt stap voor stap uit hoe software in elkaar zit, zodat je straks begrijpt wat er gebouwd wordt. Aan het eind richt je je eigen werkplek in.</p>
+  </div>
+</header>
+
+<div class="intro">
+  <div>
+    <h4>Waarom deze voorbereiding</h4>
+    <p>De tools die we bouwen zijn software: programma's die op computers draaien. Software maken was lang werk voor getrainde programmeurs. Je moet nadenken over wat nodig is en hoe het in elkaar zit, code schrijven, testen en het online zetten. Vaak werken daar meerdere mensen aan.</p>
+    <p>Met AI kun je software maken door in gewone taal te beschrijven wat je wilt. In de workshop richten we daarvoor een werkplek in en leer je welke tekst je typt om de tool te krijgen die je wilt. Programmeren hoef je niet te kunnen, maar het helpt enorm als je weet uit welke onderdelen software bestaat.</p>
+    <p>Klik bij elke tekening door de stappen. Je hoeft niets uit je hoofd te leren.</p>
+  </div>
+  <div>
+    <span class="label">Twee tot tweeënhalf uur</span>
+    <ol class="toc">
+      <li><a href="#deel1"><span class="n">Deel 1</span><span>Hoe werkt software?</span><span class="min">25 min</span></a></li>
+      <li><a href="#deel2"><span class="n">Deel 2</span><span>Wat is een webapplicatie?</span><span class="min">30 min</span></a></li>
+      <li><a href="#deel3"><span class="n">Deel 3</span><span>API's</span><span class="min">10 min</span></a></li>
+      <li><a href="#deel4"><span class="n">Deel 4</span><span>Hoe software wordt gemaakt</span><span class="min">20 min</span></a></li>
+      <li><a href="#deel5"><span class="n">Deel 5</span><span>Wat kun je ermee maken?</span><span class="min">10 min</span></a></li>
+      <li><a href="#opdrachten"><span class="n">Opdrachten</span><span>Voorbereiden voor de workshop</span><span class="min">30 min</span></a></li>
+      <li><a href="#test"><span class="n">Tot slot</span><span>Test jezelf met Claude</span><span class="min">20 min</span></a></li>
+    </ol>
+  </div>
+</div>
+
+<!-- DEEL 1 -->
+<div class="part" id="deel1">
+  <span class="eyebrow">Deel 1</span>
+  <h2>Hoe werkt software?</h2>
+  <p>Van de computer zelf tot de apps die erop draaien en de verbinding met andere computers.</p>
+</div>
+
+<section class="ch" id="h1">
+  <div class="chhead"><span class="eyebrow">1</span><h3>De computer</h3></div>
+  <div class="prose">
+    <p>Elke computer bestaat uit lagen. Onderaan zit de hardware: de onderdelen die je kunt aanraken. Daarop draait het besturingssysteem, zoals macOS, Windows of Linux. Dat regelt de hardware, zodat apps dat niet zelf hoeven te doen. Bovenop draaien de applicaties die je dagelijks gebruikt.</p>
+    <p>Via het netwerk praat een computer met andere computers. Bijna alles wat je op een computer doet, werkt tegenwoordig samen met computers ergens anders.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 380" role="img" aria-label="De lagen van een computer en het netwerk">
+      <g data-s="1">
+        <rect class="box" x="40" y="250" width="400" height="110" rx="10"/>
+        <text class="t" x="56" y="276">Hardware</text>
+        <rect class="box b" x="56" y="290" width="118" height="56" rx="8"/><text class="t sm" x="115" y="323" text-anchor="middle">Processor</text>
+        <rect class="box b" x="181" y="290" width="118" height="56" rx="8"/><text class="t sm" x="240" y="323" text-anchor="middle">Geheugen</text>
+        <rect class="box b" x="306" y="290" width="118" height="56" rx="8"/><text class="t sm" x="365" y="323" text-anchor="middle">Opslag</text>
+      </g>
+      <g data-s="2">
+        <rect class="box" x="40" y="184" width="400" height="54" rx="10"/>
+        <text class="t" x="56" y="208">Besturingssysteem</text>
+        <text class="s" x="56" y="227">macOS, Windows of Linux</text>
+      </g>
+      <g data-s="3">
+        <text class="s" x="40" y="104">Applicaties</text>
+        <rect class="box o" x="40" y="118" width="128" height="54" rx="10"/><text class="t sm" x="104" y="150" text-anchor="middle">Browser</text>
+        <rect class="box o" x="176" y="118" width="128" height="54" rx="10"/><text class="t sm" x="240" y="150" text-anchor="middle">Word</text>
+        <rect class="box o" x="312" y="118" width="128" height="54" rx="10"/><text class="t sm" x="376" y="150" text-anchor="middle">Spotify</text>
+      </g>
+      <g data-s="4">
+        <path class="ln b draw" pathLength="1" d="M440,300 C500,300 500,200 540,200"/>
+        <text class="c x bl" x="456" y="262">netwerk</text>
+        <ellipse class="box b" cx="630" cy="200" rx="90" ry="46"/>
+        <text class="t" x="630" y="206" text-anchor="middle">Internet</text>
+        <path class="ln" d="M650,155 L690,104"/>
+        <path class="ln" d="M650,245 L690,292"/>
+        <rect class="box" x="620" y="44" width="160" height="58" rx="10"/><text class="t sm" x="700" y="78" text-anchor="middle">Andere computer</text>
+        <rect class="box" x="620" y="294" width="160" height="58" rx="10"/><text class="t sm" x="700" y="328" text-anchor="middle">Server</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Hardware: de onderdelen die je kunt aanraken.</button></li>
+      <li><button type="button">Het besturingssysteem regelt de hardware voor alles wat erop draait.</button></li>
+      <li><button type="button">Applicaties, of apps, draaien bovenop het besturingssysteem.</button></li>
+      <li><button type="button">Via het netwerk is je computer verbonden met andere computers, over de hele wereld.</button></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="ch" id="h2">
+  <div class="chhead"><span class="eyebrow">2</span><h3>Rekenen, opslaan en ordenen</h3></div>
+  <div class="prose">
+    <p>Een computer doet in de kern drie dingen. Hij rekent: de processor voert instructies uit, miljarden per seconde. Hij slaat op: bestanden in mappen blijven bewaard, ook als de stroom eraf gaat. En met een database ordent hij grote hoeveelheden gegevens, zodat je ze snel terugvindt.</p>
+    <p>Elke app combineert die drie. Hij haalt gegevens op, rekent ermee en slaat het resultaat weer op.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 330" role="img" aria-label="Rekenen, opslag en database">
+      <g data-s="1">
+        <rect class="box" x="20" y="30" width="230" height="200" rx="12"/>
+        <text class="t" x="36" y="58">Rekenen</text>
+        <path class="ln" d="M110,70 v8 M125,70 v8 M140,70 v8 M155,70 v8 M110,158 v8 M125,158 v8 M140,158 v8 M155,158 v8 M87,93 h8 M87,108 h8 M87,123 h8 M87,138 h8 M175,93 h8 M175,108 h8 M175,123 h8 M175,138 h8"/>
+        <rect class="box b" x="95" y="78" width="80" height="80" rx="8"/>
+        <text class="c bl" x="135" y="123" text-anchor="middle">CPU</text>
+        <text class="s" x="36" y="194">de processor voert instructies uit,</text>
+        <text class="s" x="36" y="212">miljarden per seconde</text>
+      </g>
+      <g data-s="2">
+        <rect class="box" x="285" y="30" width="230" height="200" rx="12"/>
+        <text class="t" x="301" y="58">Opslag</text>
+        <path class="box o" d="M320,80 h30 l10,10 v50 h-40 z"/><path class="box o" d="M380,80 h30 l10,10 v50 h-40 z"/><path class="box o" d="M440,80 h30 l10,10 v50 h-40 z"/>
+        <text class="c x mut" x="340" y="160" text-anchor="middle">foto</text><text class="c x mut" x="400" y="160" text-anchor="middle">tekst</text><text class="c x mut" x="460" y="160" text-anchor="middle">data</text>
+        <text class="s" x="301" y="194">bestanden in mappen, bewaard</text>
+        <text class="s" x="301" y="212">als de stroom eraf gaat</text>
+      </g>
+      <g data-s="3">
+        <rect class="box" x="550" y="30" width="230" height="200" rx="12"/>
+        <text class="t" x="566" y="58">Database</text>
+        <rect class="bar" x="580" y="78" width="170" height="22"/>
+        <rect class="box" x="580" y="78" width="170" height="88" style="fill:none"/>
+        <path class="ln thin" d="M580,122 h170 M580,144 h170 M637,78 v88 M694,78 v88"/>
+        <text class="s" x="566" y="194">gegevens geordend in tabellen,</text>
+        <text class="s" x="566" y="212">snel te doorzoeken</text>
+      </g>
+      <g data-s="4">
+        <path class="ln b" d="M400,234 C400,268 165,268 165,240" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="282" y="280" text-anchor="middle">ophalen</text>
+        <path class="ln o" d="M110,234 C110,316 665,316 665,240" marker-end="url(#aho)"/>
+        <text class="c x oc" x="400" y="312" text-anchor="middle">resultaat opslaan</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Rekenen (compute): de processor voert instructies uit.</button></li>
+      <li><button type="button">Opslag (storage): bestanden blijven bewaard.</button></li>
+      <li><button type="button">Database: gegevens geordend in tabellen.</button></li>
+      <li><button type="button">Een app haalt gegevens op, rekent ermee en slaat het resultaat weer op.</button></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="ch" id="h3">
+  <div class="chhead"><span class="eyebrow">3</span><h3>Applicaties en code</h3></div>
+  <div class="prose">
+    <p>Een applicatie bestaat uit code: instructies voor de computer, opgeschreven als tekst. Die tekst schrijf je in een programmeertaal, zoals Python of JavaScript. Een programmeertaal is technische taal, maar wel leesbaar voor mensen.</p>
+    <p>Niemand begint bij nul. Het meeste bestaat al: de computer, het besturingssysteem, de programmeertaal en duizenden packages. Een package is een stukje software dat iemand anders al een keer heeft gemaakt, bijvoorbeeld om een kaart te tekenen of een webpagina op te halen. Wat jouw tool uniek maakt, is een laag nieuwe code bovenop. Die laag laat je in de workshop schrijven door een AI coding agent.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 400" role="img" aria-label="Wat al bestaat en wat de AI coding agent toevoegt">
+      <g data-s="1">
+        <rect class="box b" x="40" y="320" width="440" height="60" rx="10"/>
+        <text class="t sm" x="56" y="346">Computer en besturingssysteem</text>
+        <text class="s" x="56" y="366">de basis uit hoofdstuk 1</text>
+        <text class="c x mut" x="466" y="346" text-anchor="end">bestaat al</text>
+      </g>
+      <g data-s="2">
+        <rect class="box b" x="40" y="250" width="440" height="60" rx="10"/>
+        <text class="t sm" x="56" y="276">Programmeertaal</text>
+        <text class="s" x="56" y="296">Python, JavaScript: de taal van de instructies</text>
+        <text class="c x mut" x="466" y="276" text-anchor="end">bestaat al</text>
+      </g>
+      <g data-s="3">
+        <rect class="box b" x="40" y="180" width="440" height="60" rx="10"/>
+        <text class="t sm" x="56" y="206">Packages</text>
+        <text class="s" x="56" y="226">software van anderen: kaarten, grafieken, inloggen</text>
+        <text class="c x mut" x="466" y="206" text-anchor="end">bestaat al</text>
+      </g>
+      <g data-s="4">
+        <rect class="box o" x="40" y="90" width="440" height="80" rx="10"/>
+        <text class="t" x="56" y="120">Jouw code</text>
+        <text class="s" x="56" y="142">wat jouw tool uniek maakt</text>
+        <text class="c x oc" x="466" y="120" text-anchor="end">nieuw</text>
+      </g>
+      <g data-s="5">
+        <rect class="box" x="560" y="10" width="220" height="60" rx="10"/>
+        <text class="t sm" x="576" y="36">Jij</text>
+        <text class="s" x="576" y="56">beschrijft wat je wilt</text>
+        <path class="ln" d="M670,70 L670,96" marker-end="url(#ah)"/>
+        <rect class="box b" x="560" y="100" width="220" height="60" rx="10"/>
+        <text class="t sm" x="576" y="126">AI coding agent</text>
+        <text class="s" x="576" y="146">schrijft de code</text>
+        <path class="ln b draw" pathLength="1" d="M556,130 L486,130" marker-end="url(#ahb)"/>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">De computer en het besturingssysteem: bestaan al.</button></li>
+      <li><button type="button">De programmeertaal: bestaat al.</button></li>
+      <li><button type="button">Packages, software van anderen: bestaan al.</button></li>
+      <li><button type="button">Jouw code: de dunne laag die nieuw is.</button></li>
+      <li><button type="button">Jij beschrijft wat je wilt, de AI coding agent schrijft die nieuwe laag.</button></li>
+    </ol>
+  </figure>
+  <div class="prose">
+    <h4>De terminal</h4>
+    <p>Meestal bedien je een computer met de muis: je klikt op mappen en knoppen. Je kunt een computer ook opdrachten geven door tekst te typen. Dat doe je in de terminal, een venster met alleen tekst. Je typt een opdracht, drukt op Enter en de computer antwoordt. Programmeurs werken veel in de terminal, en de AI coding agent ook. Daarom zie je hem in de workshop vaak.</p>
+  </div>
+  <figure class="fig">
+    <div class="canvas"><svg viewBox="0 0 800 230" role="img" aria-label="Dezelfde map bekijken met de muis en in de terminal">
+      <rect class="box" x="20" y="20" width="370" height="190" rx="10"/>
+      <path class="bar" d="M30,20 h350 a10,10 0 0 1 10,10 v18 h-370 v-18 a10,10 0 0 1 10,-10 z"/>
+      <text class="c x" x="36" y="39">Met de muis</text>
+      <path class="box o" d="M60,80 h28 l8,8 h44 v52 h-80 z"/><text class="s fg" x="100" y="164" text-anchor="middle">foto's</text>
+      <path class="box o" d="M165,80 h28 l8,8 h44 v52 h-80 z"/><text class="s fg" x="205" y="164" text-anchor="middle">onderzoek</text>
+      <path class="box o" d="M270,80 h28 l8,8 h44 v52 h-80 z"/><text class="s fg" x="310" y="164" text-anchor="middle">notities</text>
+      <path class="cursor" d="M220,118 l0,26 l7,-6 l5,11 l5,-2 l-5,-11 l9,0 z"/>
+      <rect class="term" x="410" y="20" width="370" height="190" rx="10"/>
+      <text class="c x" x="426" y="39" style="fill:var(--term-muted)">Met tekst: de terminal</text>
+      <text class="c termtxt" x="426" y="80">$ ls</text>
+      <text class="c termok" x="426" y="104">foto's   onderzoek   notities</text>
+      <text class="c termtxt" x="426" y="136">$ cd onderzoek</text>
+      <text class="c termtxt" x="426" y="168">$</text>
+    </svg></div>
+    <figcaption>Twee manieren om dezelfde map te bekijken. In de terminal betekent <code>ls</code> "laat zien wat hier staat" en <code>cd</code> "ga naar deze map". Die commando's hoef je niet te kennen.</figcaption>
+  </figure>
+  <a class="watch" href="https://www.youtube.com/watch?v=eL_eDBUg5MA" target="_blank" rel="noopener"><span class="poster p2"><i>iPhone Mac Guide</i><span class="pb"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0,0 L10,6 L0,12 Z"/></svg></span><b>Terminal on Mac</b><em>2:36</em></span><span class="wt"><small>Optioneel: zie de terminal in actie</small><b>How to Use Terminal on Mac</b><small>iPhone Mac Guide, 3 minuten, Engels</small></span></a>
+</section>
+
+<section class="ch" id="h4">
+  <div class="chhead"><span class="eyebrow">4</span><h3>Het netwerk</h3></div>
+  <div class="prose">
+    <p>Het internet is een netwerk van netwerken dat computers over de hele wereld verbindt. Als je een website opent, stuurt jouw computer een request (verzoek) naar een andere computer: een server. De server stuurt een response (antwoord) terug. De vragende kant heet de client.</p>
+    <p>Dat heen en weer van request en response is de basis van bijna alles op internet, van een webpagina tot een bericht in een chat-app.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 290" role="img" aria-label="Request en response tussen client en server">
+      <g data-s="1">
+        <rect class="box" x="30" y="90" width="190" height="110" rx="10"/>
+        <text class="t" x="46" y="124">Jouw computer</text>
+        <text class="s" x="46" y="146">de client: vraagt iets</text>
+      </g>
+      <g data-s="2">
+        <path class="ln" d="M220,145 L290,145"/>
+        <ellipse class="box b" cx="400" cy="145" rx="110" ry="58"/>
+        <text class="t" x="400" y="142" text-anchor="middle">Internet</text>
+        <text class="s" x="400" y="162" text-anchor="middle">netwerk van netwerken</text>
+      </g>
+      <g data-s="3">
+        <path class="ln" d="M510,145 L580,145"/>
+        <rect class="box" x="580" y="90" width="190" height="110" rx="10"/>
+        <text class="t" x="596" y="124">Server</text>
+        <text class="s" x="596" y="146">een computer die</text>
+        <text class="s" x="596" y="164">antwoord geeft</text>
+      </g>
+      <g data-s="4">
+        <path class="ln b draw" pathLength="1" d="M125,86 C200,20 600,20 675,86" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="400" y="28" text-anchor="middle">request: mag ik deze pagina?</text>
+      </g>
+      <g data-s="5">
+        <path class="ln o draw" pathLength="1" d="M675,204 C600,270 200,270 125,204" marker-end="url(#aho)"/>
+        <text class="c x oc" x="400" y="278" text-anchor="middle">response: hier is de pagina</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Jouw computer is de client.</button></li>
+      <li><button type="button">Het internet verbindt computers met elkaar.</button></li>
+      <li><button type="button">Aan de andere kant staat een server.</button></li>
+      <li><button type="button">De client stuurt een request.</button></li>
+      <li><button type="button">De server stuurt een response terug.</button></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="ch" id="h5">
+  <div class="chhead"><span class="eyebrow">Voorbeeld</span><h3>Een to-do-app op je laptop</h3></div>
+  <div class="prose">
+    <p>Oké, nu een voorbeeld van hoe een app werkt. Neem een simpele app voor een takenlijst die op je laptop draait. Volg wat er gebeurt als je een nieuwe taak toevoegt. Let op: alles gebeurt lokaal, op die ene laptop.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 396" role="img" aria-label="Een taak toevoegen in een to-do-app die helemaal op je laptop draait">
+      <rect class="bezel" x="100" y="4" width="600" height="338" rx="16"/>
+      <rect class="screen" x="112" y="16" width="576" height="314" rx="4"/>
+      <circle class="alud" cx="400" cy="10" r="2.5"/>
+      <path class="alu" d="M64,344 H736 V352 Q736,364 718,366 H82 Q64,364 64,352 Z"/>
+      <rect class="alud" x="100" y="341" width="600" height="4"/>
+      <path class="alud" d="M350,345 H450 V348 Q450,352 443,352 H357 Q350,352 350,348 Z"/>
+      <text class="c x mut" x="400" y="388" text-anchor="middle">jouw laptop: alles gebeurt hier, lokaal</text>
+      <rect class="box" x="126" y="34" width="200" height="270" rx="10"/>
+      <text class="t sm" x="142" y="62">To-do</text>
+      <rect class="box" x="142" y="76" width="168" height="28" rx="6"/><text class="s fg" x="152" y="95">Boodschappen doen</text>
+      <rect class="box" x="142" y="110" width="168" height="28" rx="6"/><text class="s fg" x="152" y="129">Artikel nalezen</text>
+      <g data-s="6"><rect class="box o" x="142" y="144" width="168" height="28" rx="6"/><text class="s fg" x="152" y="163">Bron bellen</text></g>
+      <rect class="field" x="142" y="214" width="168" height="30" rx="6"/>
+      <text class="s" x="152" y="234" data-u="1">Nieuwe taak...</text>
+      <text class="s fg" x="152" y="234" data-s="2">Bron bellen|</text>
+      <rect class="box o" x="142" y="256" width="96" height="30" rx="6"/><text class="t sm" x="190" y="276" text-anchor="middle">Opslaan</text>
+      <rect class="glow" x="138" y="252" width="104" height="38" rx="8" data-s="3" data-u="3"/>
+      <path class="cursor" d="M212,268 l0,26 l7,-6 l5,11 l5,-2 l-5,-11 l9,0 z" data-s="3" data-u="3"/>
+      <g data-s="4">
+        <path class="ln b draw" pathLength="1" d="M326,150 L366,150" marker-end="url(#ahb)"/>
+        <rect class="box b" x="370" y="110" width="140" height="100" rx="10"/>
+        <text class="t sm" x="384" y="140">Code</text>
+        <text class="s" x="384" y="162">verwerkt de taak</text>
+      </g>
+      <g data-s="5">
+        <path class="ln b draw" pathLength="1" d="M510,150 L536,150" marker-end="url(#ahb)"/>
+        <rect class="box o" x="540" y="110" width="134" height="100" rx="10"/>
+        <text class="t sm" x="554" y="140">Opslag</text>
+        <text class="s" x="554" y="162">een bestand op</text>
+        <text class="s" x="554" y="180">de laptop</text>
+      </g>
+      <g data-s="6">
+        <path class="ln o" d="M536,190 L514,190" marker-end="url(#aho)"/>
+        <path class="ln o" d="M366,190 L330,190" marker-end="url(#aho)"/>
+        <text class="s oc" x="440" y="238" text-anchor="middle">ophalen en tonen</text>
+      </g>
+      <g data-s="7">
+        <text class="t sm" x="370" y="56">Alles op één laptop</text>
+        <text class="s" x="370" y="76">Op je telefoon of bij een collega</text>
+        <text class="s" x="370" y="92">zie je deze lijst niet.</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">De app op je laptop toont je takenlijst.</button></li>
+      <li><button type="button">Je typt een nieuwe taak: Bron bellen.</button></li>
+      <li><button type="button">Je klikt op Opslaan.</button></li>
+      <li><button type="button">De code verwerkt de taak: is er iets ingevuld, en hoe moet het worden bewaard?</button></li>
+      <li><button type="button">De taak wordt opgeslagen in een bestand op de laptop.</button></li>
+      <li><button type="button">De code haalt de lijst op en toont hem, met de nieuwe taak erbij.</button></li>
+      <li><button type="button">Alles gebeurde lokaal, op één computer. Dat is precies wat een webapp anders doet.</button></li>
+    </ol>
+  </figure>
+  <div class="remember"><span class="label">Onthoud</span><p>Software is code die rekent, opslaat en ophaalt, bovenop lagen die al bestaan.</p></div>
+</section>
+
+<!-- DEEL 2 -->
+<div class="part" id="deel2">
+  <span class="eyebrow">Deel 2</span>
+  <h2>Wat is een webapplicatie?</h2>
+  <p>Een applicatie die je via je browser gebruikt, en die op een computer ergens anders draait.</p>
+</div>
+
+<section class="ch" id="h6">
+  <div class="chhead"><span class="eyebrow">5</span><h3>Apps in je browser</h3></div>
+  <div class="prose">
+    <p>Een webapplicatie, of webapp, werkt zoals een gewone app. Het verschil: hij draait niet op je eigen computer maar op een server, en je gebruikt hem via je browser. Je hoeft niets te installeren en je ziet overal dezelfde gegevens.</p>
+    <p>Je gebruikt er elke dag een heleboel, in heel verschillende vormen:</p>
+  </div>
+  <div class="cards web">
+    <div class="webcard"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#6D4AFF" d="m15.24 8.998 3.656-3.073v15.81H2.482C1.11 21.735 0 20.609 0 19.223V6.944l7.58 6.38a2.186 2.186 0 0 0 2.871-.042l4.792-4.284h-.003zm-5.456 3.538 1.809-1.616a2.438 2.438 0 0 1-1.178-.533L.905 2.395A.552.552 0 0 0 0 2.826v2.811l8.226 6.923a1.186 1.186 0 0 0 1.558-.024zM23.871 2.463a.551.551 0 0 0-.776-.068l-3.199 2.688v16.653h1.623c1.371 0 2.481-1.127 2.481-2.513V2.824a.551.551 0 0 0-.129-.36z"/></svg></span><div><strong>Proton Mail</strong><span>versleuteld e-mailen vanuit je browser</span></div></div>
+    <div class="webcard"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mono" d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l-.564.031c-.485.029-.727.164-.727.436 0 .135.053.33.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801.111-.947-.07-.084-.305-.22-.812-.24l-.201-.021c-.052 0-.098-.015-.145-.051-.045-.031-.067-.076-.067-.129v-.427l.061-.045c1.247-.008 4.043 0 4.043 0l.059.045v.436c0 .121-.059.178-.193.178-.646.03-.782.095-1.023.439-.12.186-.375.589-.646 1.039l-2.301 4.273-.065.135 2.792 5.712.17.048 4.396-10.438c.154-.422.129-.722-.064-.895-.197-.172-.346-.273-.857-.295l-.42-.016c-.061 0-.105-.014-.152-.045-.043-.029-.072-.075-.072-.119v-.436l.059-.045h4.961l.041.045v.437c0 .119-.074.18-.209.18-.648.03-1.127.18-1.443.421-.314.255-.557.616-.736 1.067 0 0-4.043 9.258-5.426 12.339-.525 1.007-1.053.917-1.503-.031-.571-1.171-1.773-3.786-2.646-5.71l.053-.036z"/></svg></span><div><strong>Wikipedia</strong><span>een encyclopedie die iedereen kan bewerken</span></div></div>
+    <div class="webcard"><span class="logo"><img src="img/logo-triodos.png" alt=""></span><div><strong>Triodos Bank</strong><span>internetbankieren: je rekening bekijken en betalen</span></div></div>
+    <div class="webcard"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M14.727 6.727H14V0H4.91c-.905 0-1.637.732-1.637 1.636v20.728c0 .904.732 1.636 1.636 1.636h14.182c.904 0 1.636-.732 1.636-1.636V6.727h-6zm-.545 10.455H7.09v-1.364h7.09v1.364zm2.727-3.273H7.091v-1.364h9.818v1.364zm0-3.273H7.091V9.273h9.818v1.363zM14.727 6h6l-6-6v6z"/></svg></span><div><strong>Google Docs</strong><span>met anderen in één document schrijven</span></div></div>
+    <div class="webcard"><span class="logo"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg></span><div><strong>Buienradar</strong><span>weerdata als bewegend beeld</span></div></div>
+    <div class="webcard"><span class="logo"><img src="img/logo-delpher.png" alt=""></span><div><strong>Delpher</strong><span>miljoenen gedigitaliseerde kranten doorzoeken</span></div></div>
+    <div class="webcard"><span class="logo"><img src="img/logo-cbs.png" alt=""></span><div><strong>CBS StatLine</strong><span>statistieken opvragen en downloaden</span></div></div>
+  </div>
+</section>
+
+<section class="ch" id="h7">
+  <div class="chhead"><span class="eyebrow">6</span><h3>Frontend en backend</h3></div>
+  <div class="prose">
+    <p>Nu dezelfde to-do-app, maar als webapp. De stappen zijn precies hetzelfde: typen, verwerken, opslaan, tonen. Het verschil is wáár ze gebeuren. Ze zijn verdeeld over twee computers die via internet met elkaar praten.</p>
+    <p>De frontend is wat je ziet: de webpagina in je browser, op je eigen laptop. De backend is de code en de database op een server in een datacenter. Die zie je nooit, je merkt alleen het resultaat.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 370" role="img" aria-label="Een taak toevoegen in een webapp: frontend in de browser, backend op een server">
+      <rect class="bezel" x="10" y="70" width="312" height="176" rx="10"/>
+      <rect class="screen" x="18" y="78" width="296" height="160" rx="3"/>
+      <circle class="alud" cx="166" cy="74" r="2"/>
+      <path class="alu" d="M0,248 H332 V253 Q332,260 320,262 H12 Q0,260 0,253 Z"/>
+      <rect class="alud" x="10" y="245" width="312" height="3"/>
+      <path class="alud" d="M136,248 H196 V250 Q196,253 192,253 H140 Q136,253 136,250 Z"/>
+      <text class="c x mut" x="166" y="286" text-anchor="middle">jouw laptop</text>
+      <rect class="bar" x="18" y="78" width="296" height="20"/>
+      <rect class="field" x="60" y="82" width="200" height="12" rx="6"/>
+      <text class="c x mut" x="70" y="92" style="font-size:10px">mijntakenlijst.nl</text>
+      <text class="t sm" x="30" y="116" style="font-size:13px">Frontend</text><text class="s" x="100" y="116" style="font-size:11px">in de browser</text>
+      <rect class="box" x="30" y="124" width="272" height="20" rx="4"/><text class="s fg" x="38" y="138" style="font-size:12px">Boodschappen doen</text>
+      <rect class="box" x="30" y="148" width="272" height="20" rx="4"/><text class="s fg" x="38" y="162" style="font-size:12px">Artikel nalezen</text>
+      <g data-s="6"><rect class="box o" x="30" y="172" width="272" height="20" rx="4"/><text class="s fg" x="38" y="186" style="font-size:12px">Bron bellen</text></g>
+      <rect class="field" x="30" y="204" width="196" height="24" rx="4"/>
+      <text class="s" x="38" y="220" data-u="1" style="font-size:12px">Nieuwe taak...</text>
+      <text class="s fg" x="38" y="220" data-s="2" style="font-size:12px">Bron bellen|</text>
+      <rect class="box o" x="232" y="204" width="70" height="24" rx="4"/><text class="s fg" x="267" y="220" text-anchor="middle" style="font-weight:600;font-size:12px">Opslaan</text>
+      <path class="cursor" d="M276,216 l0,22 l6,-5 l5,9 l4,-2 l-5,-9 l8,0 z" data-s="2" data-u="2"/>
+      <ellipse class="box b" cx="400" cy="160" rx="58" ry="34"/>
+      <text class="t sm" x="400" y="165" text-anchor="middle">Internet</text>
+      <rect class="box dash" x="480" y="20" width="300" height="320" rx="14"/>
+      <text class="t" x="496" y="46">Datacenter</text>
+      <rect class="box" x="500" y="60" width="260" height="262" rx="10"/>
+      <text class="t sm" x="516" y="86">Server</text>
+      <text class="s" x="580" y="86">backend</text>
+      <circle class="dot" cx="736" cy="80" r="3"/><circle class="dot" cx="726" cy="80" r="3"/>
+      <rect class="box b" x="516" y="104" width="228" height="76" rx="8"/>
+      <text class="t sm" x="532" y="132">Code</text>
+      <text class="s" x="532" y="154">verwerkt de taak</text>
+      <path class="box o" d="M530,214 L530,282 A100,12 0 0 0 730,282 L730,214"/>
+      <ellipse class="box o" cx="630" cy="214" rx="100" ry="12"/>
+      <text class="t sm" x="630" y="252" text-anchor="middle">Database</text>
+      <text class="s" x="630" y="272" text-anchor="middle">slaat de taak op</text>
+      <g data-s="3">
+        <path class="ln b draw" pathLength="1" d="M324,148 L342,148" marker-end="url(#ahb)"/>
+        <path class="ln b draw" pathLength="1" d="M458,148 L512,148" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="400" y="112" text-anchor="middle">request</text>
+      </g>
+      <rect class="glow" x="512" y="100" width="236" height="84" rx="10" data-s="4" data-u="4"/>
+      <g data-s="5">
+        <path class="ln b" d="M630,180 L630,198" marker-end="url(#ahb)"/>
+      </g>
+      <rect class="glow" x="520" y="196" width="220" height="104" rx="10" data-s="5" data-u="5"/>
+      <g data-s="6">
+        <path class="ln o draw" pathLength="1" d="M512,174 L462,174" marker-end="url(#aho)"/>
+        <path class="ln o draw" pathLength="1" d="M342,174 L326,174" marker-end="url(#aho)"/>
+        <text class="c x oc" x="400" y="216" text-anchor="middle">response</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Dezelfde app, nu verdeeld: de frontend draait in je browser op je laptop, de backend op een server in een datacenter.</button></li>
+      <li><button type="button">Je typt een taak en klikt op Opslaan, in de browser.</button></li>
+      <li><button type="button">De browser stuurt een request via internet naar de server.</button></li>
+      <li><button type="button">De code op de server verwerkt de taak, net als in de app op je laptop.</button></li>
+      <li><button type="button">De taak wordt opgeslagen in de database, op de server.</button></li>
+      <li><button type="button">De server stuurt een response terug. De browser toont de nieuwe lijst, op elk apparaat.</button></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="ch" id="h8">
+  <div class="chhead"><span class="eyebrow">7</span><h3>Data</h3></div>
+  <div class="prose">
+    <p>Data is het hart van een webapp, en van je onderzoek. Een computer kan pas goed met gegevens werken als ze een vaste structuur hebben. Een losse value (waarde) zegt weinig. Geef je die value een naam en zet je er andere velden naast, dan heb je een record. Veel records samen vormen een tabel. Een database bewaart tabellen en weet hoe ze samenhangen.</p>
+    <p>In een webapp zit de database aan de achterkant, in de backend. Alles wat blijft bestaan, staat daar.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 430" role="img" aria-label="Van losse value naar record, tabel en een database met gekoppelde tabellen">
+      <g data-s="1">
+        <rect class="box" x="20" y="40" width="150" height="72" rx="10"/>
+        <text class="s" x="36" y="64">een value</text>
+        <text class="c" x="36" y="92">Boodschappen</text>
+      </g>
+      <g data-s="2">
+        <path class="ln" d="M170,76 L196,76" marker-end="url(#ah)"/>
+        <rect class="box" x="200" y="40" width="230" height="110" rx="10"/>
+        <text class="s" x="216" y="64">een record: velden met een naam</text>
+        <text class="c x bl" x="216" y="90">taak</text><text class="c x" x="270" y="90">Boodschappen</text>
+        <text class="c x bl" x="216" y="112">klaar</text><text class="c x" x="270" y="112">nee</text>
+        <text class="c x bl" x="216" y="134">datum</text><text class="c x" x="270" y="134">25 nov</text>
+      </g>
+      <g data-s="3">
+        <path class="ln" d="M430,95 L456,95" marker-end="url(#ah)"/>
+        <rect class="box" x="460" y="40" width="320" height="150" rx="10"/>
+        <text class="s" x="476" y="64">een tabel: veel records</text>
+        <rect class="bar" x="470" y="76" width="300" height="24"/>
+        <text class="c x bl" x="478" y="93">taak</text><text class="c x bl" x="620" y="93">klaar</text><text class="c x bl" x="690" y="93">datum</text>
+        <text class="c x" x="478" y="120">Boodschappen</text><text class="c x" x="620" y="120">nee</text><text class="c x" x="690" y="120">25 nov</text>
+        <text class="c x" x="478" y="144">Artikel nalezen</text><text class="c x" x="620" y="144">ja</text><text class="c x" x="690" y="144">24 nov</text>
+        <text class="c x" x="478" y="168">Bron bellen</text><text class="c x" x="620" y="168">nee</text><text class="c x" x="690" y="168">26 nov</text>
+      </g>
+      <g data-s="4">
+        <rect class="box o" x="20" y="214" width="760" height="204" rx="12"/>
+        <text class="t sm" x="36" y="240">Een database: meerdere tabellen die naar elkaar verwijzen</text>
+        <rect class="box" x="50" y="256" width="220" height="104" rx="8"/>
+        <text class="t sm" x="64" y="278">gebruikers</text>
+        <rect class="bar" x="56" y="288" width="208" height="22"/>
+        <text class="c x bl" x="66" y="304">id</text><text class="c x bl" x="110" y="304">naam</text>
+        <text class="c x" x="66" y="328">1</text><text class="c x" x="110" y="328">Sanne</text>
+        <text class="c x" x="66" y="350">2</text><text class="c x" x="110" y="350">Joris</text>
+        <rect class="box" x="420" y="256" width="340" height="128" rx="8"/>
+        <text class="t sm" x="434" y="278">taken</text>
+        <rect class="bar" x="426" y="288" width="328" height="22"/>
+        <text class="c x bl" x="436" y="304">gebruiker</text><text class="c x bl" x="528" y="304">taak</text><text class="c x bl" x="688" y="304">klaar</text>
+        <text class="c x oc" x="436" y="328">1</text><text class="c x" x="528" y="328">Boodschappen</text><text class="c x" x="688" y="328">nee</text>
+        <text class="c x oc" x="436" y="350">2</text><text class="c x" x="528" y="350">Artikel nalezen</text><text class="c x" x="688" y="350">ja</text>
+        <text class="c x oc" x="436" y="372">1</text><text class="c x" x="528" y="372">Bron bellen</text><text class="c x" x="688" y="372">nee</text>
+        <path class="ln o thin" d="M430,324 L276,324" marker-end="url(#aho)"/>
+        <path class="ln o thin" d="M430,346 L276,346" marker-end="url(#aho)"/>
+        <path class="ln o thin" d="M430,368 C360,368 340,330 276,326" marker-end="url(#aho)"/>
+        <text class="s" x="50" y="402">Het nummer in de kolom gebruiker verwijst naar een id in de tabel gebruikers. Zo weet de database van wie elke taak is.</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Een losse value: zonder context zegt die weinig.</button></li>
+      <li><button type="button">Een record: dezelfde value met een naam en andere velden ernaast.</button></li>
+      <li><button type="button">Een tabel: veel records met dezelfde velden. Elke rij een record, elke kolom een veld.</button></li>
+      <li><button type="button">Een database: meerdere tabellen die naar elkaar verwijzen. Elke taak hoort bij een gebruiker.</button></li>
+    </ol>
+  </figure>
+  <a class="watch" href="https://www.youtube.com/watch?v=fXIuZ-nQctQ" target="_blank" rel="noopener"><span class="poster p3"><i>Cody Baldwin</i><span class="pb"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0,0 L10,6 L0,12 Z"/></svg></span><b>What is a Database?</b><em>2:12</em></span><span class="wt"><small>Optioneel: korte uitleg over databases</small><b>What is a Database?</b><small>Cody Baldwin, 2 minuten, Engels</small></span></a>
+</section>
+
+<section class="ch" id="h9">
+  <div class="chhead"><span class="eyebrow">8</span><h3>In de cloud</h3></div>
+  <div class="prose">
+    <p>Een webapp draait meestal in de cloud. Dat klinkt vaag, maar het betekent: op servers in een datacenter, die altijd aan staan en verbonden zijn met internet. Zo'n server huur je bij een hostingprovider. Daardoor kun je de app vanaf elk apparaat gebruiken en zie je overal dezelfde gegevens.</p>
+  </div>
+  <figure class="fig">
+    <div class="photos">
+      <div><div class="photo"><img src="img/building.jpg" alt="Luchtfoto van een groot, raamloos datacentergebouw met op het dak tientallen koelinstallaties" loading="lazy"></div></div>
+      <div><div class="photo"><img src="img/datacenter.jpg" alt="Een gang in een datacenter met aan beide kanten rijen zwarte serverkasten vol kabels" loading="lazy"></div></div>
+    </div>
+    <figcaption>Een datacenter van buiten en van binnen. Een groot gebouw zonder ramen, met op het dak de koeling. Binnen lange rijen kasten vol servers, dag en nacht aan. Jouw server wordt er straks één van. Foto rechts: Brett Sayles, Pexels.</figcaption>
+  </figure>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 340" role="img" aria-label="Een webapp op een server in een datacenter, bereikbaar via internet">
+      <g data-s="1">
+        <rect class="box dash" x="480" y="20" width="300" height="300" rx="14"/>
+        <text class="t" x="496" y="48">Datacenter</text>
+        <rect class="box" x="510" y="64" width="240" height="212" rx="10"/>
+        <text class="t sm" x="526" y="90">Server</text>
+        <rect class="box b" x="526" y="104" width="208" height="44" rx="8"/><text class="t sm" x="542" y="131">Frontend</text>
+        <rect class="box" x="526" y="156" width="208" height="44" rx="8"/><text class="t sm" x="542" y="183">Backend</text>
+        <rect class="box o" x="526" y="208" width="208" height="44" rx="8"/><text class="t sm" x="542" y="235">Database</text>
+      </g>
+      <g data-s="2">
+        <rect class="box" x="20" y="40" width="180" height="80" rx="10"/><text class="t sm" x="36" y="70">Laptop</text><text class="s" x="36" y="92">browser</text>
+        <rect class="box" x="20" y="200" width="180" height="80" rx="10"/><text class="t sm" x="36" y="230">Telefoon</text><text class="s" x="36" y="252">browser</text>
+        <ellipse class="box b" cx="340" cy="160" rx="80" ry="46"/>
+        <text class="t" x="340" y="166" text-anchor="middle">Internet</text>
+        <path class="ln" d="M200,90 L276,134"/><path class="ln" d="M200,240 L276,188"/><path class="ln" d="M420,160 L506,160"/>
+      </g>
+      <g data-s="3">
+        <text class="s" x="496" y="304">gehuurd bij een hostingprovider</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">De server in het datacenter levert de frontend aan je browser en draait de backend en de database.</button></li>
+      <li><button type="button">Je bereikt de app via internet, vanaf elk apparaat met een browser. Je takenlijst is overal hetzelfde.</button></li>
+      <li><button type="button">De server huur je bij een hostingprovider, zoals Hetzner.</button></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="ch" id="h9b">
+  <div class="chhead"><span class="eyebrow">9</span><h3>Domeinnamen en DNS</h3></div>
+  <div class="prose">
+    <p>Computers op internet vinden elkaar via een nummer: het IP-adres, bijvoorbeeld 203.0.113.42. Voor mensen zijn die nummers lastig te onthouden. Daarom bestaan domeinnamen, zoals mijntakenlijst.nl.</p>
+    <p>DNS, het domain name system, werkt als het telefoonboek van internet. Typ je een domeinnaam in, dan zoekt je browser eerst in DNS op welk nummer erbij hoort. Daarna maakt hij verbinding met de server op dat nummer. Een domeinnaam huur je per jaar bij een registrar. Daar leg je ook vast naar welk nummer je naam verwijst.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 320" role="img" aria-label="DNS zoekt bij een domeinnaam het IP-adres van de server">
+      <g data-s="1">
+        <rect class="box" x="20" y="110" width="200" height="90" rx="10"/>
+        <text class="t sm" x="36" y="136">Je browser</text>
+        <rect class="field" x="36" y="150" width="168" height="28" rx="14"/>
+        <text class="c x" x="50" y="169">mijntakenlijst.nl</text>
+      </g>
+      <g data-s="2">
+        <rect class="box b" x="290" y="20" width="270" height="180" rx="10"/>
+        <text class="t" x="306" y="48">DNS</text>
+        <text class="s" x="306" y="68">het telefoonboek van internet</text>
+        <text class="c x" x="306" y="104">mijntakenlijst.nl</text><text class="c x" x="450" y="104">203.0.113.42</text>
+        <text class="c x mut" x="306" y="130">voorbeeld.nl</text><text class="c x mut" x="450" y="130">198.51.100.7</text>
+        <text class="c x mut" x="306" y="156">nieuwssite.nl</text><text class="c x mut" x="450" y="156">192.0.2.15</text>
+        <path class="ln b" d="M222,128 L286,104" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="120" y="98" text-anchor="middle">welk nummer?</text>
+      </g>
+      <g data-s="3">
+        <rect class="glow" x="298" y="88" width="254" height="24" rx="4"/>
+        <path class="ln o" d="M286,160 L224,176" marker-end="url(#aho)"/>
+        <text class="c x oc" x="230" y="226">203.0.113.42</text>
+      </g>
+      <g data-s="4">
+        <rect class="box" x="610" y="110" width="170" height="90" rx="10"/>
+        <text class="t sm" x="626" y="138">Server</text>
+        <text class="c x" x="626" y="160">203.0.113.42</text>
+        <path class="ln b draw" pathLength="1" d="M120,204 C120,270 695,270 695,204" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="420" y="268" text-anchor="middle">verbinding met de server</text>
+      </g>
+      <g data-s="5">
+        <text class="s fg" x="400" y="306" text-anchor="middle">Bij je registrar leg je vast welk nummer bij jouw naam hoort: een DNS-record.</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Je typt een domeinnaam in je browser.</button></li>
+      <li><button type="button">De browser vraagt aan DNS welk nummer bij die naam hoort.</button></li>
+      <li><button type="button">DNS geeft het IP-adres terug.</button></li>
+      <li><button type="button">De browser maakt verbinding met de server op dat adres.</button></li>
+      <li><button type="button">Wie de domeinnaam huurt, bepaalt naar welk nummer hij verwijst.</button></li>
+    </ol>
+  </figure>
+  <div class="remember"><span class="label">Onthoud</span><p>Een webapp is frontend, backend en database, op een server die je via een domeinnaam bereikt.</p></div>
+</section>
+
+<!-- DEEL 3 -->
+<div class="part" id="deel3">
+  <span class="eyebrow">Deel 3</span>
+  <h2>API's</h2>
+  <p>Hoe programma's met elkaar praten, zonder webpagina's en knoppen.</p>
+</div>
+
+<section class="ch" id="h10">
+  <div class="chhead"><span class="eyebrow">10</span><h3>UI en API</h3></div>
+  <div class="prose">
+    <p>Een webapp heeft vaak twee ingangen. De UI is de ingang voor mensen: webpagina's, knoppen en formulieren. Een API is de ingang voor programma's: een vaste manier om een request te sturen en een response te krijgen, zonder opmaak. API staat voor application programming interface.</p>
+    <p>Via API's kun je webapps aan elkaar koppelen. Jouw tool kan bijvoorbeeld een weerdienst om de temperatuur vragen, of een kaartdienst om de plek van een adres. Zo hoef je niet alles zelf te bouwen.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 96 800 240" role="img" aria-label="Een backend met een UI voor mensen en een API voor programma's">
+      <g data-s="1">
+        <rect class="box" x="300" y="110" width="200" height="120" rx="10"/>
+        <text class="t" x="316" y="142">Backend</text>
+        <text class="s" x="316" y="164">logica en data</text>
+      </g>
+      <g data-s="2">
+        <rect class="box b" x="20" y="110" width="200" height="120" rx="10"/>
+        <text class="t" x="36" y="142">UI</text>
+        <text class="s" x="36" y="164">webpagina's en knoppen,</text>
+        <text class="s" x="36" y="182">voor mensen</text>
+        <path class="ln b" d="M224,170 L296,170" marker-start="url(#ahb)" marker-end="url(#ahb)"/>
+        <rect class="box" x="20" y="270" width="200" height="56" rx="10"/>
+        <text class="t sm" x="36" y="303">Jij, in de browser</text>
+        <path class="ln" d="M120,266 L120,234" marker-end="url(#ah)"/>
+      </g>
+      <g data-s="3">
+        <rect class="box o" x="580" y="110" width="200" height="120" rx="10"/>
+        <text class="t" x="596" y="142">API</text>
+        <text class="s" x="596" y="164">vaste requests en</text>
+        <text class="s" x="596" y="182">responses, voor</text>
+        <text class="s" x="596" y="200">programma's</text>
+        <path class="ln o" d="M504,170 L576,170" marker-start="url(#aho)" marker-end="url(#aho)"/>
+        <rect class="box" x="580" y="270" width="200" height="56" rx="10"/>
+        <text class="t sm" x="596" y="303">Een ander programma</text>
+        <path class="ln" d="M680,266 L680,234" marker-end="url(#ah)"/>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">De backend bevat de logica en de data.</button></li>
+      <li><button type="button">De UI is de ingang voor mensen.</button></li>
+      <li><button type="button">De API is de ingang voor programma's, bijvoorbeeld jouw tool.</button></li>
+    </ol>
+  </figure>
+  <div class="prose"><h4>Dezelfde data, twee ingangen</h4><p>Links zie je de takenlijst zoals een mens hem ziet, rechts zoals een programma hem via de API opvraagt.</p></div>
+  <div class="duo">
+    <div>
+      <h4>UI <span>voor mensen</span></h4>
+      <div class="browser">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">https://mijntakenlijst.nl</span></div>
+        <div class="page">
+          <h5>Mijn taken</h5>
+          <div class="todo"><b></b><span>Boodschappen doen</span></div>
+          <div class="todo done"><b>✓</b><span>Artikel nalezen</span></div>
+          <div class="todo"><b></b><span>Bron bellen</span></div>
+          <div class="addrow"><span>Nieuwe taak...</span><em>Opslaan</em></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4>API <span>voor programma's</span></h4>
+<pre class="code"><span class="m">request</span>
+<span class="k">GET</span> https://mijntakenlijst.nl/api/taken
+
+<span class="m">response</span>
+[
+  {<span class="k">"taak"</span>: <span class="v">"Boodschappen doen"</span>, <span class="k">"klaar"</span>: <span class="v">false</span>},
+  {<span class="k">"taak"</span>: <span class="v">"Artikel nalezen"</span>,   <span class="k">"klaar"</span>: <span class="v">true</span>},
+  {<span class="k">"taak"</span>: <span class="v">"Bron bellen"</span>,       <span class="k">"klaar"</span>: <span class="v">false</span>}
+]</pre>
+    </div>
+  </div>
+  <div class="prose"><h4>Een echte API</h4><p>PDOK, een dienst van de overheid, heeft een API die bij een adres de plek op de kaart geeft. Je stuurt een adres, je krijgt coördinaten terug. Dit is een ingekorte response.</p></div>
+<pre class="code"><span class="m">request</span>
+<span class="k">GET</span> https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Domplein Utrecht
+
+<span class="m">response (ingekort)</span>
+{<span class="k">"weergavenaam"</span>: <span class="v">"Domplein, Utrecht"</span>,
+ <span class="k">"centroide_ll"</span>: <span class="v">"POINT(5.1213 52.0908)"</span>}</pre>
+  <div class="prose"><h4>Meer voorbeelden van API's</h4></div>
+  <div class="cards">
+    <div><strong>Weer</strong><span>actuele metingen en verwachtingen, bijvoorbeeld van het KNMI</span></div>
+    <div><strong>Kaarten</strong><span>kaartbeelden om je eigen kaart op te bouwen, zoals OpenStreetMap</span></div>
+    <div><strong>Overheidsdata</strong><span>datasets van overheden opvragen, via data.overheid.nl</span></div>
+    <div><strong>AI-modellen</strong><span>tekst laten samenvatten of indelen door een taalmodel</span></div>
+  </div>
+  <div class="remember"><span class="label">Onthoud</span><p>Een UI is voor mensen, een API is voor programma's. Vaak gaat het om dezelfde data.</p></div>
+  <a class="watch" href="https://www.youtube.com/watch?v=bxuYDT-BWaI" target="_blank" rel="noopener"><span class="poster p4"><i>Aced</i><span class="pb"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0,0 L10,6 L0,12 Z"/></svg></span><b>APIs Explained</b><em>4 min</em></span><span class="wt"><small>Optioneel: API's in vier minuten</small><b>APIs Explained (in 4 Minutes)</b><small>Aced, 4 minuten, Engels</small></span></a>
+</section>
+
+<!-- DEEL 4 -->
+<div class="part" id="deel4">
+  <span class="eyebrow">Deel 4</span>
+  <h2>Hoe software wordt gemaakt</h2>
+  <p>Van een team van mensen naar een AI coding agent, met jou aan het roer.</p>
+</div>
+
+<section class="ch" id="h11">
+  <div class="chhead"><span class="eyebrow">11</span><h3>Software maken met een team</h3></div>
+  <div class="prose">
+    <p>Tot een paar jaar geleden werd vrijwel alle software door mensen geschreven, regel voor regel. Ook een eenvoudige tool zoals de to-do-app werd gemaakt door een team. Een product owner bepaalde wat er gebouwd moest worden. Ontwerpers bedachten hoe het eruit moest zien, ontwikkelaars schreven de frontend en de backend en testers zochten naar fouten.</p>
+    <p>Al die mensen werken aan hetzelfde project. Elk teamlid voegt steeds kleine stukjes code toe. Dat toevoegen heet committen. Om te voorkomen dat ze elkaars werk overschrijven, gebruiken ze Git.</p>
+  </div>
+  <figure class="fig">
+    <div class="photos four">
+      <div class="photo"><img src="img/dev1.jpg" alt="Een ontwikkelaar achter een computer met code op het scherm" loading="lazy"></div>
+      <div class="photo"><img src="img/dev2.jpg" alt="Een ontwikkelaar werkt op een laptop naast een groot beeldscherm" loading="lazy"></div>
+      <div class="photo"><img src="img/dev3.jpg" alt="Een ontwikkelaar aan het werk achter een computer" loading="lazy"></div>
+      <div class="photo"><img src="img/dev4.jpg" alt="Een ontwikkelaar achter een beeldscherm met code" loading="lazy"></div>
+    </div>
+    <figcaption>Software maken was lang werk voor teams van ontwikkelaars. Elk teamlid schrijft aan een eigen stuk van dezelfde software. Foto's: ThisisEngineering, Mimi Thian, Compagnons en Christina @ wocintechchat.com, Unsplash.</figcaption>
+  </figure>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 400" role="img" aria-label="Een ontwikkelteam dat code toevoegt aan één repository"><g data-s="1"><circle class="pf0" cx="400" cy="46" r="15"/><path class="pf0" d="M374,90 Q374,66 400,66 Q426,66 426,90 Z"/><text class="t sm" x="400" y="124" text-anchor="middle">Product owner</text><text class="s" x="400" y="142" text-anchor="middle">bepaalt wat er gebouwd wordt</text></g><g data-s="2"><path class="ln dash" d="M300,140 L150,150"/><path class="ln dash" d="M500,140 L650,150"/><text class="s" x="225" y="134" text-anchor="middle">wensen</text><text class="s" x="575" y="134" text-anchor="middle">wensen</text><circle class="pf1" cx="110" cy="174" r="15"/><path class="pf1" d="M84,218 Q84,194 110,194 Q136,194 136,218 Z"/><text class="t sm" x="110" y="240" text-anchor="middle">Frontend-ontwikkelaar</text><text class="s" x="110" y="258" text-anchor="middle">de webpagina</text><circle class="pf2" cx="110" cy="304" r="15"/><path class="pf2" d="M84,348 Q84,324 110,324 Q136,324 136,348 Z"/><text class="t sm" x="110" y="370" text-anchor="middle">Backend-ontwikkelaar</text><text class="s" x="110" y="388" text-anchor="middle">code en database</text></g><g data-s="3"><circle class="pf3" cx="690" cy="174" r="15"/><path class="pf3" d="M664,218 Q664,194 690,194 Q716,194 716,218 Z"/><text class="t sm" x="690" y="240" text-anchor="middle">Tester</text><text class="s" x="690" y="258" text-anchor="middle">zoekt fouten</text><circle class="pf4" cx="690" cy="304" r="15"/><path class="pf4" d="M664,348 Q664,324 690,324 Q716,324 716,348 Z"/><text class="t sm" x="690" y="370" text-anchor="middle">Ontwerper</text><text class="s" x="690" y="388" text-anchor="middle">hoe het eruitziet</text></g><g data-s="4"><rect class="box b" x="300" y="236" width="200" height="120" rx="12"/><text class="t" x="400" y="266" text-anchor="middle">Repository</text><text class="s" x="400" y="286" text-anchor="middle">het gedeelde project</text><path class="ln o" d="M150,200 L296,262" marker-end="url(#aho)"/><path class="ln o" d="M150,322 L296,316" marker-end="url(#aho)"/><path class="ln o" d="M650,200 L504,262" marker-end="url(#aho)"/><path class="ln o" d="M650,322 L504,316" marker-end="url(#aho)"/><text class="c x oc" x="222" y="222">commit</text><text class="c x oc" x="528" y="222">commit</text><g><circle class="pf2" cx="340" cy="324" r="8"/><circle class="pf1" cx="370" cy="324" r="8"/><circle class="pf2" cx="400" cy="324" r="8"/><circle class="pf3" cx="430" cy="324" r="8"/><circle class="pf4" cx="460" cy="324" r="8"/></g></g></svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps"><li><button type="button">De product owner bepaalt wat er gebouwd wordt.</button></li><li><button type="button">Ontwikkelaars schrijven de frontend en de backend.</button></li><li><button type="button">Testers en ontwerpers doen ook mee.</button></li><li><button type="button">Iedereen voegt zijn stukjes code toe aan hetzelfde project: de repository. Elke toevoeging is een commit.</button></li></ol>
+  </figure>
+</section>
+
+<section class="ch" id="h12">
+  <div class="chhead"><span class="eyebrow">12</span><h3>Git, repository en commit</h3></div>
+  <div class="prose">
+    <p>Drie woorden die je in de workshop steeds tegenkomt. Ze zijn makkelijk te begrijpen als je aan het team denkt.</p>
+  </div>
+  <div class="cards">
+    <div><strong>Git</strong><span>Het programma dat de versiegeschiedenis van een project bijhoudt. Het weet van elke wijziging wie hem maakte, wanneer en waarom.</span></div>
+    <div><strong>Repository</strong><span>De projectmap met al zijn bestanden én de volledige versiegeschiedenis. Kortweg repo.</span></div>
+    <div><strong>Commit</strong><span>Eén opgeslagen wijziging in die geschiedenis, met een korte beschrijving. Committen is je werk toevoegen aan de repository.</span></div>
+    <div><strong>GitHub</strong><span>Een website waar een repository online staat, zodat een team hem kan delen.</span></div>
+  </div>
+  <div class="prose">
+    <p>Vergelijk het met de versiegeschiedenis in Google Docs. Daar zie je wie wat heeft veranderd en kun je terug naar een oudere versie. Git doet hetzelfde voor code, maar dan bewust: een wijziging komt pas in de geschiedenis als iemand hem commit.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 340" role="img" aria-label="De versiegeschiedenis van een repository met commits van verschillende teamleden"><g data-s="1"><rect class="box" x="20" y="30" width="80" height="22" rx="6"/><rect class="box" x="20" y="42" width="230" height="128" rx="10"/><text class="t sm" x="36" y="74">mijn-tool/</text><text class="s" x="36" y="96">repository: de projectmap</text><text class="s" x="36" y="116">met versiegeschiedenis</text></g><g data-s="2"><path class="ln draw" pathLength="1" d="M50,270 L760,270"/><circle class="pf2" cx="100" cy="270" r="11"/><circle class="pf1" cx="250" cy="270" r="11"/><circle class="pf2" cx="400" cy="270" r="11"/><circle class="pf3" cx="550" cy="270" r="11"/><circle class="pf4" cx="700" cy="270" r="11"/><text class="c x mut" x="100" y="246" text-anchor="middle">backend</text><text class="c x mut" x="250" y="246" text-anchor="middle">frontend</text><text class="c x mut" x="400" y="246" text-anchor="middle">backend</text><text class="c x mut" x="550" y="246" text-anchor="middle">tester</text><text class="c x mut" x="700" y="246" text-anchor="middle">ontwerper</text><text class="s fg" x="100" y="302" text-anchor="middle">Eerste versie</text><text class="s fg" x="250" y="302" text-anchor="middle">Formulier</text><text class="s fg" x="400" y="302" text-anchor="middle">Database</text><text class="s fg" x="550" y="302" text-anchor="middle">Fout opgelost</text><text class="s fg" x="700" y="302" text-anchor="middle">Nieuwe kleuren</text><text class="c x mut" x="100" y="322" text-anchor="middle">ma 9:12</text><text class="c x mut" x="250" y="322" text-anchor="middle">ma 14:40</text><text class="c x mut" x="400" y="322" text-anchor="middle">di 10:05</text><text class="c x mut" x="550" y="322" text-anchor="middle">di 16:30</text><text class="c x mut" x="700" y="322" text-anchor="middle">wo 11:18</text></g><g data-s="3"><path class="ln o dash" d="M700,234 C650,196 450,196 404,232" marker-end="url(#aho)"/><text class="s oc" x="560" y="194" text-anchor="middle">terug naar een eerdere versie</text></g><g data-s="4"><rect class="box b" x="550" y="42" width="230" height="128" rx="10"/><text class="t sm" x="566" y="74">GitHub</text><text class="s" x="566" y="96">de repository online,</text><text class="s" x="566" y="116">gedeeld door het team</text><path class="ln b draw" pathLength="1" d="M254,80 L546,80" marker-end="url(#ahb)"/><text class="c x bl" x="400" y="70" text-anchor="middle">push: wijzigingen delen</text><path class="ln b draw" pathLength="1" d="M546,140 L254,140" marker-end="url(#ahb)"/><text class="c x bl" x="400" y="160" text-anchor="middle">pull: wijzigingen van anderen ophalen</text></g></svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps"><li><button type="button">De repository: de projectmap met zijn versiegeschiedenis.</button></li><li><button type="button">Elk teamlid commit zijn werk. Zo ontstaat een tijdlijn van wijzigingen: wie, wat en wanneer.</button></li><li><button type="button">Gaat er iets mis, dan ga je terug naar een eerdere versie.</button></li><li><button type="button">GitHub bewaart de repository online. Teamleden delen hun wijzigingen (push) en halen die van anderen op (pull). In de workshop haal je zo ook de cursusrepository op naar je eigen server.</button></li></ol>
+  </figure>
+  <a class="watch" href="https://www.youtube.com/watch?v=2ReR1YJrNOM" target="_blank" rel="noopener"><span class="poster p1"><i>Programming with Mosh</i><span class="pb"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0,0 L10,6 L0,12 Z"/></svg></span><b>What is Git?</b><em>2 min</em></span><span class="wt"><small>Optioneel: wat is Git?</small><b>What is Git? Explained in 2 Minutes!</b><small>Programming with Mosh, 2 minuten, Engels</small></span></a>
+</section>
+
+<section class="ch" id="h13">
+  <div class="chhead"><span class="eyebrow">13</span><h3>Het team wordt een AI coding agent</h3></div>
+  <div class="prose">
+    <p>Een AI coding agent neemt het werk van dat hele team over. Hij ontwerpt, schrijft de frontend en de backend, test zijn eigen werk en commit het in dezelfde repository. Hij draait in de terminal, in de map van je project, en vraagt toestemming voor stappen die iets veranderen.</p>
+    <p>Eén rol blijft over voor een mens: de product owner. Dat ben jij. Jij bepaalt wat er gebouwd wordt, beschrijft dat in gewone taal en controleert het resultaat.</p>
+  </div>
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 400" role="img" aria-label="Het ontwikkelteam vervangen door een AI coding agent, met jou als product owner"><circle class="pf0" cx="400" cy="46" r="15"/><path class="pf0" d="M374,90 Q374,66 400,66 Q426,66 426,90 Z"/><text class="t sm" x="400" y="124" text-anchor="middle" data-u="2">Product owner</text><text class="s" x="400" y="142" text-anchor="middle" data-u="2">bepaalt wat er gebouwd wordt</text><text class="t sm oc" x="400" y="124" text-anchor="middle" data-s="3">Jij, de product owner</text><text class="s" x="400" y="142" text-anchor="middle" data-s="3">beschrijft, beslist en controleert</text><circle class="glow" cx="400" cy="62" r="44" data-s="3"/><rect class="box b" x="300" y="236" width="200" height="120" rx="12"/><text class="t" x="400" y="266" text-anchor="middle">Repository</text><text class="s" x="400" y="286" text-anchor="middle">het gedeelde project</text><g><circle class="pf2" cx="340" cy="324" r="8"/><circle class="pf1" cx="370" cy="324" r="8"/><circle class="pf2" cx="400" cy="324" r="8"/><circle class="pf3" cx="430" cy="324" r="8"/><circle class="pf4" cx="460" cy="324" r="8"/></g><g data-u="1"><path class="ln dash" d="M300,140 L150,150"/><path class="ln dash" d="M500,140 L650,150"/><text class="s" x="225" y="134" text-anchor="middle">wensen</text><text class="s" x="575" y="134" text-anchor="middle">wensen</text><circle class="pf1" cx="110" cy="174" r="15"/><path class="pf1" d="M84,218 Q84,194 110,194 Q136,194 136,218 Z"/><text class="t sm" x="110" y="240" text-anchor="middle">Frontend-ontwikkelaar</text><text class="s" x="110" y="258" text-anchor="middle">de webpagina</text><circle class="pf2" cx="110" cy="304" r="15"/><path class="pf2" d="M84,348 Q84,324 110,324 Q136,324 136,348 Z"/><text class="t sm" x="110" y="370" text-anchor="middle">Backend-ontwikkelaar</text><text class="s" x="110" y="388" text-anchor="middle">code en database</text><circle class="pf3" cx="690" cy="174" r="15"/><path class="pf3" d="M664,218 Q664,194 690,194 Q716,194 716,218 Z"/><text class="t sm" x="690" y="240" text-anchor="middle">Tester</text><text class="s" x="690" y="258" text-anchor="middle">zoekt fouten</text><circle class="pf4" cx="690" cy="304" r="15"/><path class="pf4" d="M664,348 Q664,324 690,324 Q716,324 716,348 Z"/><text class="t sm" x="690" y="370" text-anchor="middle">Ontwerper</text><text class="s" x="690" y="388" text-anchor="middle">hoe het eruitziet</text><path class="ln o" d="M150,200 L296,262" marker-end="url(#aho)"/><path class="ln o" d="M150,322 L296,316" marker-end="url(#aho)"/><path class="ln o" d="M650,200 L504,262" marker-end="url(#aho)"/><path class="ln o" d="M650,322 L504,316" marker-end="url(#aho)"/><text class="c x oc" x="222" y="222">commit</text><text class="c x oc" x="528" y="222">commit</text></g><g data-s="2"><rect class="box b" x="30" y="170" width="230" height="200" rx="12"/><text class="t" x="46" y="198">AI coding agent</text><text class="s" x="46" y="218">doet het werk van het hele team</text><rect class="box" x="46" y="232" width="96" height="30" rx="6"/><text class="s fg" x="94" y="252" text-anchor="middle">frontend</text><rect class="box" x="148" y="232" width="96" height="30" rx="6"/><text class="s fg" x="196" y="252" text-anchor="middle">backend</text><rect class="box" x="46" y="270" width="96" height="30" rx="6"/><text class="s fg" x="94" y="290" text-anchor="middle">testen</text><rect class="box" x="148" y="270" width="96" height="30" rx="6"/><text class="s fg" x="196" y="290" text-anchor="middle">ontwerp</text><rect class="box" x="46" y="308" width="198" height="30" rx="6"/><text class="s fg" x="145" y="328" text-anchor="middle">commits maken</text><path class="ln o" d="M262,300 L296,300" marker-end="url(#aho)"/></g><g data-s="4"><path class="ln b draw" pathLength="1" d="M354,50 L110,50 L110,164" marker-end="url(#ahb)"/><text class="c x bl" x="232" y="42" text-anchor="middle">opdracht</text><path class="ln o draw" pathLength="1" d="M200,166 L200,90 L352,90" marker-end="url(#aho)"/><text class="c x oc" x="212" y="110">resultaat</text></g></svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps"><li><button type="button">Het team van hierboven: een product owner en vier specialisten.</button></li><li><button type="button">De AI coding agent neemt alle rollen van de specialisten over en commit zijn werk in de repository.</button></li><li><button type="button">De product owner blijft een mens: jij.</button></li><li><button type="button">Jij geeft een opdracht in gewone taal, de agent bouwt, jij controleert en stuurt bij. Dan begint het opnieuw, in kleine stappen.</button></li></ol>
+  </figure>
+  <div class="prose">
+    <p>Je hoort hiervoor vaak de term vibe coding: software maken door alleen te beschrijven wat je wilt. Wij doen dat ook, met één verschil. Je begrijpt wat er gebouwd wordt en je controleert het, zoals een goede product owner doet.</p>
+  </div>
+  <div class="cards one">
+    <div><strong>Denk aan je bronnen</strong><span>Wat de agent leest, gaat naar de servers van de AI-aanbieder. Gebruik geen materiaal dat je moet beschermen.</span></div>
+  </div>
+</section>
+
+<!-- DEEL 5 -->
+<div class="part" id="deel5">
+  <span class="eyebrow">Deel 5</span>
+  <h2>Wat kun je ermee maken?</h2>
+  <p>Met deze bouwstenen kun je tools maken die precies passen bij jouw onderzoek. Twee voorbeelden die op deze manier zijn gebouwd:</p>
+</div>
+
+<section class="ch" id="voorbeelden">
+  <div class="cards big">
+    <div><a class="shot" href="https://isolatie.tools.momusmedia.nl/" target="_blank" rel="noopener"><img src="img/isolatie.jpg" alt="Schermafbeelding van Isolatie: energieklassen als staafjes en registraties per dag per certificaathouder" loading="lazy"></a><span class="src">Scraper</span><strong>Isolatie</strong><span>Downloadt elke maand de dataset met energielabels, slaat deze op en maakt ze doorzoekbaar.</span><a href="https://isolatie.tools.momusmedia.nl/" target="_blank" rel="noopener">isolatie.tools.momusmedia.nl</a></div>
+    <div><a class="shot" href="https://woonkaart.tools.momusmedia.nl/" target="_blank" rel="noopener"><img src="img/woonkaart.jpg" alt="Schermafbeelding van Woonkaart: een groene heatmap van adressen in Noord-Holland met kaartlagen aan de linkerkant" loading="lazy"></a><span class="src">Visualisatie</span><strong>Woonkaart</strong><span>Elk adres in Nederland op een kaart, te filteren op oppervlakte, bouwjaar, WOZ-waarde, energielabel en hittebestendigheid. Combineert data van het Kadaster, RVO en het CBS.</span><a href="https://woonkaart.tools.momusmedia.nl/" target="_blank" rel="noopener">woonkaart.tools.momusmedia.nl</a></div>
+    <div><div class="shot idea"><svg viewBox="0 0 320 180" role="img" aria-label="Lege plek voor jouw eigen tool"><rect class="idbg" x="0" y="0" width="320" height="180"/><rect class="idwin" x="22" y="18" width="276" height="144" rx="6"/><line class="idln" x1="22" y1="38" x2="298" y2="38"/><circle class="iddot" cx="34" cy="28" r="3"/><circle class="iddot" cx="45" cy="28" r="3"/><circle class="iddot" cx="56" cy="28" r="3"/><rect class="idbar" x="38" y="52" width="110" height="10" rx="3"/><rect class="idbar s" x="38" y="72" width="80" height="7" rx="3"/><rect class="idbar s" x="38" y="86" width="96" height="7" rx="3"/><rect class="idbar s" x="38" y="100" width="70" height="7" rx="3"/><rect class="idbar s" x="38" y="114" width="88" height="7" rx="3"/><rect class="idbox" x="170" y="52" width="112" height="94" rx="4"/><text class="idq" x="226" y="108" text-anchor="middle">?</text></svg></div><span class="src">Onderzoekstool</span><strong>Jouw idee</strong><span>Een eigen database van bronnen, een doorzoekbaar overzicht van documenten, of een melding als er iets nieuws verschijnt. Neem een idee mee naar de workshop.</span></div>
+  </div>
+  <div class="prose">
+    <p>Bekijk de twee tools en herken de onderdelen: waar komt de data vandaan, waar wordt hij opgeslagen, welke API's worden gebruikt en wat zie je in de frontend?</p>
+  </div>
+</section>
+
+<!-- OPDRACHTEN -->
+<div class="part" id="opdrachten">
+  <span class="eyebrow">Opdrachten</span>
+  <h2>Voorbereiden voor de workshop</h2>
+  <p>Om in de workshop meteen te kunnen beginnen, regel je vooraf een paar dingen. Zo bouw je meteen je eigen werkplek op, waarmee je na de workshop zelfstandig verder kunt bouwen. Dat kost wel wat: samen ongeveer 30 euro voor een maand. Is dat te veel, of kom je ergens niet uit? Mail me dan even.</p>
+</div>
+
+<section class="ch">
+  <div class="assign">
+    <div>
+      <span class="num">1</span>
+      <div class="body">
+        <h4>Maak een account aan bij Hetzner</h4>
+        <div class="theory"><strong>Theorie: in de cloud</strong>Hetzner is een hostingprovider met datacenters in Europa. Hier komt jouw server te staan: de computer die altijd aan staat en waarop je tool draait (hoofdstuk 8).</div>
+        <ol>
+          <li>Ga naar <a href="https://www.hetzner.com/cloud" target="_blank" rel="noopener">hetzner.com/cloud</a> en kies Sign up.</li>
+          <li>Bevestig je e-mailadres en vul je gegevens en een betaalmethode in.</li>
+          <li>Hetzner vraagt soms om een extra controle van je identiteit. Dat kan even duren, dus begin op tijd. Zie je die verificatie niet zitten? Heel begrijpelijk. Mail me dan, dan regelen we het op een andere manier.</li>
+          <li>Een server hoef je nog niet aan te maken. Dat doen we in de workshop.</li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <span class="num">2</span>
+      <div class="body">
+        <h4>Registreer een domeinnaam bij TransIP</h4>
+        <div class="theory"><strong>Theorie: domeinnamen en DNS</strong>Je registreert een naam (domeinnaam) die mensen kunnen onthouden. Later leg je in DNS vast naar welk IP-adres hij verwijst: dat van je server bij Hetzner (hoofdstuk 9).</div>
+        <ol>
+          <li>Bedenk een naam voor je tool of je onderzoeksprojecten. Kort en makkelijk te spellen werkt het best.</li>
+          <li>Kijk op <a href="https://www.transip.nl" target="_blank" rel="noopener">transip.nl</a> of de naam nog vrij is en registreer hem. Een .nl-naam kost enkele euro's per jaar.</li>
+          <li>Aan de DNS-instellingen hoef je nog niets te doen. Dat doen we samen in de workshop.</li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <span class="num">3</span>
+      <div class="body">
+        <h4>Maak een account aan bij GitHub</h4>
+        <div class="theory"><strong>Theorie: Git, repository en commit</strong>GitHub bewaart je repository online, met de volledige versiegeschiedenis. Zo raak je je werk niet kwijt en kun je vanaf elke computer verder (hoofdstuk 12).</div>
+        <ol>
+          <li>Ga naar <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a> en maak een gratis account aan.</li>
+          <li>Kies een gebruikersnaam die je ook professioneel wilt gebruiken. Hij komt in de adressen van je repositories te staan.</li>
+          <li>Bevestig je e-mailadres en zet tweestapsverificatie aan als GitHub daarom vraagt.</li>
+          <li>Een repository hoef je nog niet aan te maken. Dat doen we in de workshop.</li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <span class="num">4</span>
+      <div class="body">
+        <h4>Neem een Claude Pro-abonnement</h4>
+        <div class="theory"><strong>Theorie: AI coding agent</strong>Met dit abonnement gebruik je in de workshop de AI coding agent van Claude, die het werk van een heel ontwikkelteam overneemt (hoofdstuk 13).</div>
+        <ol>
+          <li>Ga naar <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> en maak een account aan als je dat nog niet hebt.</li>
+          <li>Kies een Pro-abonnement.</li>
+          <li>Gebruik dit account meteen voor de laatste stap hieronder.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section class="ch" id="test">
+  <div class="chhead"><span class="eyebrow">Tot slot</span><h3>Test jezelf met Claude</h3></div>
+  <div class="prose">
+    <p>Open een nieuw gesprek in de Claude-app, plak de tekst hieronder en beantwoord de vragen. Claude overhoort je, legt uit wat nog niet duidelijk is en helpt je een idee te bedenken voor je eigen tool. Reken op ongeveer twintig minuten.</p>
+  </div>
+  <div class="prompt">
+<pre id="prompttext">Je bent mijn studiemaatje. Ik bereid me voor op een workshop waarin ik met een AI coding agent een eigen tool voor mijn onderzoek bouw. Ik ben journalist of onderzoeker. Ik gebruik dagelijks webapps, maar weet niets van de techniek erachter. Ik leer wel snel.
+
+Ik heb net een korte cursus gelezen over:
+1. de computer: hardware, besturingssysteem, applicaties en netwerk
+2. rekenen, opslag en databases
+3. applicaties, code, programmeertalen, packages en de terminal
+4. het netwerk: client, server, request en response
+5. een to-do-app die lokaal op een laptop draait
+6. dezelfde app als webapp: frontend in de browser, backend en database op een server
+7. data: values, records, tabellen en gekoppelde tabellen in een database
+8. de cloud: servers in een datacenter en hosting
+9. domeinnamen, IP-adressen en DNS
+10. API's: het verschil tussen een UI en een API
+11. hoe software door een team van mensen wordt gemaakt
+12. Git: repository, commit, versiegeschiedenis en GitHub
+13. een AI coding agent die het ontwikkelteam vervangt, met mij als product owner
+
+Doe het volgende:
+1. Vraag eerst kort wat mijn vakgebied is en waar ik onderzoek naar doe.
+2. Stel me per onderwerp één vraag tegelijk, liefst met een voorbeeld uit mijn eigen vakgebied. Wacht op mijn antwoord.
+3. Geef daarna kort feedback: wat klopt en wat ontbreekt. Leg een misverstand uit met een vergelijking uit het dagelijks leven.
+4. Blijf op het niveau van begrippen. Laat geen code zien. Het doel is begrijpen hoe de onderdelen samenwerken, niet leren programmeren.
+5. Help me aan het eind een idee te bedenken voor een tool die ik in de workshop kan bouwen: welke bron, welke gegevens en wat ik wil zien. Vat dat samen in drie zinnen die ik kan meenemen.
+
+Schrijf in het Nederlands en houd je antwoorden kort.</pre>
+    <button type="button" id="copybtn">Kopieer de tekst</button>
+  </div>
+</section>
+
+<section class="ch" id="woorden">
+  <div class="chhead"><span class="eyebrow">Naslag</span><h3>Veelgebruikte termen</h3></div>
+  <div class="prose"><p>Wil je een woord beter begrijpen? Bij elk woord staat een link naar Wikipedia of een korte video. Die zijn in het Engels.</p></div>
+  <dl class="gloss">
+    <div><dt>AI coding agent</dt><dd>AI-assistent die zelf code schrijft en uitvoert<span class="lk"><a href="https://en.wikipedia.org/wiki/Vibe_coding" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>API</dt><dd>ingang van een webapp voor programma's<span class="lk"><a href="https://en.wikipedia.org/wiki/API" target="_blank" rel="noopener">Wikipedia</a><a href="https://www.youtube.com/watch?v=bxuYDT-BWaI" target="_blank" rel="noopener">Video</a></span></dd></div>
+    <div><dt>Backend</dt><dd>het deel van een webapp dat op de server draait<span class="lk"><a href="https://en.wikipedia.org/wiki/Frontend_and_backend" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Code</dt><dd>instructies voor de computer, als tekst<span class="lk"><a href="https://en.wikipedia.org/wiki/Source_code" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Commit</dt><dd>één opgeslagen wijziging in de versiegeschiedenis: wie, wat en wanneer<span class="lk"><a href="https://en.wikipedia.org/wiki/Commit_(version_control)" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Database</dt><dd>geordende opslag van gegevens in tabellen<span class="lk"><a href="https://en.wikipedia.org/wiki/Database" target="_blank" rel="noopener">Wikipedia</a><a href="https://www.youtube.com/watch?v=fXIuZ-nQctQ" target="_blank" rel="noopener">Video</a></span></dd></div>
+    <div><dt>DNS</dt><dd>het telefoonboek dat bij een domeinnaam het IP-adres zoekt<span class="lk"><a href="https://en.wikipedia.org/wiki/Domain_Name_System" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Domeinnaam</dt><dd>de naam van een website, die je per jaar huurt<span class="lk"><a href="https://en.wikipedia.org/wiki/Domain_name" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Frontend</dt><dd>het deel van een webapp dat je in de browser ziet<span class="lk"><a href="https://en.wikipedia.org/wiki/Frontend_and_backend" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Git en GitHub</dt><dd>programma dat versies bijhoudt, en een website om ze online te bewaren<span class="lk"><a href="https://en.wikipedia.org/wiki/Git" target="_blank" rel="noopener">Wikipedia Git</a><a href="https://en.wikipedia.org/wiki/GitHub" target="_blank" rel="noopener">Wikipedia GitHub</a><a href="https://www.youtube.com/watch?v=2ReR1YJrNOM" target="_blank" rel="noopener">Video</a></span></dd></div>
+    <div><dt>Hosting</dt><dd>een server huren die altijd aan staat<span class="lk"><a href="https://en.wikipedia.org/wiki/Web_hosting_service" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>IP-adres</dt><dd>het nummer waarmee computers elkaar op internet vinden<span class="lk"><a href="https://en.wikipedia.org/wiki/IP_address" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>localhost</dt><dd>de computer zelf: een app die nog niet online staat<span class="lk"><a href="https://en.wikipedia.org/wiki/Localhost" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Package</dt><dd>een stukje software dat iemand anders al heeft gemaakt<span class="lk"><a href="https://en.wikipedia.org/wiki/Package_manager" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Product owner</dt><dd>bepaalt wat er gebouwd wordt en controleert het resultaat<span class="lk"><a href="https://en.wikipedia.org/wiki/Product_owner" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Record</dt><dd>een set velden die bij elkaar hoort, zoals één taak<span class="lk"><a href="https://en.wikipedia.org/wiki/Row_(database)" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Repository</dt><dd>een projectmap met zijn volledige versiegeschiedenis<span class="lk"><a href="https://en.wikipedia.org/wiki/Repository_(version_control)" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Request en response</dt><dd>de vraag van de client en het antwoord van de server<span class="lk"><a href="https://en.wikipedia.org/wiki/Request%E2%80%93response" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Scraper</dt><dd>programma dat gegevens van websites verzamelt<span class="lk"><a href="https://en.wikipedia.org/wiki/Web_scraping" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Server</dt><dd>een computer die antwoord geeft op requests<span class="lk"><a href="https://en.wikipedia.org/wiki/Server_(computing)" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+    <div><dt>Terminal</dt><dd>venster waarin je de computer opdrachten geeft met tekst<span class="lk"><a href="https://en.wikipedia.org/wiki/Command-line_interface" target="_blank" rel="noopener">Wikipedia</a><a href="https://www.youtube.com/watch?v=eL_eDBUg5MA" target="_blank" rel="noopener">Video</a></span></dd></div>
+    <div><dt>Value</dt><dd>een losse waarde, zoals een woord of getal<span class="lk"><a href="https://en.wikipedia.org/wiki/Value_(computer_science)" target="_blank" rel="noopener">Wikipedia</a></span></dd></div>
+  </dl>
+</section>
+
+<footer>Vragen die je niet kwijt kon bij Claude? Neem ze mee naar de workshop.</footer>
+
+</div>
+
+<script>
+document.querySelectorAll('.stepper').forEach(function(fig){
+  var items=[].slice.call(fig.querySelectorAll('.steps button'));
+  var els=[].slice.call(fig.querySelectorAll('[data-s],[data-u]'));
+  var prev=fig.querySelector('.prev'),next=fig.querySelector('.next'),count=fig.querySelector('.count');
+  var n=items.length,cur=0;
+  function show(i){
+    cur=Math.max(0,Math.min(n-1,i));
+    var step=cur+1;
+    els.forEach(function(e){
+      var s=e.hasAttribute('data-s')?+e.getAttribute('data-s'):1;
+      var u=e.hasAttribute('data-u')?+e.getAttribute('data-u'):Infinity;
+      var off=step<s||step>u;
+      e.classList.toggle('off',off);
+      e.querySelectorAll('.draw').forEach(function(d){d.classList.toggle('off',off)});
+    });
+    items.forEach(function(b,k){b.classList.toggle('now',k===cur);b.classList.toggle('done',k<cur);b.setAttribute('aria-current',k===cur?'step':'false')});
+    prev.disabled=cur===0;next.disabled=cur===n-1;
+    next.textContent=cur===n-1?'Klaar':'Volgende \u2192';
+    count.textContent='Stap '+step+' van '+n;
+  }
+  next.classList.add('hint');
+  fig.addEventListener('click',function(){next.classList.remove('hint')});
+  prev.addEventListener('click',function(){show(cur-1)});
+  next.addEventListener('click',function(){show(cur+1)});
+  items.forEach(function(b,k){b.addEventListener('click',function(){show(k)})});
+  show(0);
+});
+(function(){
+  var btn=document.getElementById('copybtn'),pre=document.getElementById('prompttext');
+  function selectIt(){var r=document.createRange();r.selectNodeContents(pre);var s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Geselecteerd, kopieer met Ctrl+C of Cmd+C';}
+  btn.addEventListener('click',function(){
+    try{navigator.clipboard.writeText(pre.textContent).then(function(){btn.textContent='Gekopieerd';setTimeout(function(){btn.textContent='Kopieer de tekst'},2000)},selectIt);}catch(e){selectIt()}
+  });
+})();
+</script>
+</body>
+</html>

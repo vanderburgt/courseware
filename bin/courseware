@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""courseware: put a course's skills and agent instructions on a participant's server.
+
+  courseware list                          courses in this checkout
+  courseware install <course> [options]    link skills and tools, write <workspace>/AGENTS.md
+  courseware update                        git pull, then install the same course again
+  courseware status                        what is installed where
+  courseware uninstall                     remove the links and the generated block
+
+Options for install:
+  --harness LIST     comma-separated: claude, agents, codex, hermes, pi
+                     default: claude,agents (+ codex and hermes when ~/.codex or ~/.hermes exists)
+  --workspace DIR    where the participant starts the agent (default: ~/work)
+
+Harnesses and what install does for them:
+  claude   skills -> ~/.claude/skills/<name>, <workspace>/CLAUDE.md imports AGENTS.md
+  agents   skills -> ~/.agents/skills/<name> (pi, Codex, OpenCode and other Agent Skills readers)
+  pi       same as agents; pi finds <workspace>/AGENTS.md by walking up from its directory
+  codex    agents + ~/.codex/AGENTS.md -> <workspace>/AGENTS.md (Codex does not walk above a git root)
+  hermes   skills -> ~/.hermes/skills/<name>; Hermes reads AGENTS.md from the directory it starts in
+
+Only symlinks that point into this checkout are ever replaced or removed; a file or
+directory of the participant's own with the same name is left alone (with a warning).
+Python 3.11+ (tomllib), standard library only.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+HOME = Path.home()
+STATE_FILE = HOME / ".config" / "courseware" / "state.json"
+BIN_DIR = HOME / ".local" / "bin"
+BEGIN = "<!-- courseware:begin"
+END = "<!-- courseware:end -->"
+SKILL_DIRS = {
+    "claude": HOME / ".claude" / "skills",
+    "agents": HOME / ".agents" / "skills",
+    "hermes": HOME / ".hermes" / "skills",
+}
+KNOWN_HARNESSES = {"claude", "agents", "codex", "hermes", "pi"}
+
+
+def die(msg):
+    sys.exit(f"courseware: {msg}")
+
+
+def warn(msg):
+    print(f"  ! {msg}", file=sys.stderr)
+
+
+# ---------------------------------------------------------------- course data
+
+def course_dirs():
+    root = REPO / "courses"
+    return sorted(p for p in root.iterdir() if (p / "course.toml").is_file()) if root.is_dir() else []
+
+
+def load_course(slug):
+    path = REPO / "courses" / slug / "course.toml"
+    if not path.is_file():
+        known = ", ".join(p.name for p in course_dirs()) or "none"
+        die(f"no course '{slug}' (known: {known})")
+    with path.open("rb") as f:
+        course = tomllib.load(f)
+    course["slug"] = slug
+    course["dir"] = path.parent
+    return course
+
+
+def skill_meta(skill_dir):
+    """name and description from SKILL.md frontmatter (single-line values)."""
+    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    meta = {}
+    if m:
+        for line in m.group(1).splitlines():
+            k, sep, v = line.partition(":")
+            if sep and not line.startswith((" ", "\t")):
+                meta[k.strip()] = v.strip().strip('"').strip("'")
+    return meta
+
+
+def course_skills(course):
+    """{name: dir}: the shared skills the course lists, then its own (own wins on a clash)."""
+    skills = {}
+    for name in course.get("skills", {}).get("shared", []):
+        d = REPO / "skills" / name
+        if not (d / "SKILL.md").is_file():
+            die(f"course {course['slug']} lists shared skill '{name}', but skills/{name}/SKILL.md is missing")
+        skills[name] = d
+    own = course["dir"] / "skills"
+    if own.is_dir():
+        for d in sorted(own.iterdir()):
+            if (d / "SKILL.md").is_file():
+                if d.name in skills:
+                    warn(f"course skill {d.name} replaces the shared one")
+                skills[d.name] = d
+    return skills
+
+
+# ---------------------------------------------------------------- links
+
+def ours(path, state):
+    """A symlink we made earlier, or one that points into a courseware checkout."""
+    if not path.is_symlink():
+        return False
+    if str(path) in state.get("links", []):
+        return True
+    target = os.readlink(path)
+    return any(target == r or target.startswith(r + os.sep) for r in {str(REPO), *state.get("repos", [])})
+
+
+def link(src, dst, made, state):
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.is_symlink() and os.readlink(dst) == str(src):
+        made.append(str(dst))
+        return
+    if dst.is_symlink() or dst.exists():
+        if not ours(dst, state):
+            warn(f"{dst} exists and is not ours, left alone")
+            return
+        dst.unlink()
+    dst.symlink_to(src)
+    made.append(str(dst))
+
+
+def unlink_ours(paths, state):
+    for p in map(Path, paths):
+        if ours(p, state):
+            p.unlink()
+
+
+# ---------------------------------------------------------------- workspace AGENTS.md
+
+def render(course, skills, workspace):
+    src = course["dir"] / "workspace.md"
+    if not src.is_file():
+        die(f"courses/{course['slug']}/workspace.md is missing")
+    skill_lines = []
+    for name, d in sorted(skills.items()):
+        desc = skill_meta(d).get("description", "")
+        skill_lines.append(f"- `{name}`: {desc}")
+    values = {
+        "course": course["slug"],
+        "course_title": course.get("title", course["slug"]),
+        "courseware": str(REPO).replace(str(HOME), "~", 1),
+        "workspace": str(workspace).replace(str(HOME), "~", 1),
+        "skills": "\n".join(skill_lines),
+    }
+    text = src.read_text(encoding="utf-8")
+    text = re.sub(r"\{\{(\w+)\}\}", lambda m: values.get(m.group(1), m.group(0)), text)
+    head = (f"{BEGIN} course={course['slug']} | generated by `courseware install`; "
+            f"edits inside this block are overwritten, write your own notes below it -->")
+    return f"{head}\n{text.strip()}\n{END}\n"
+
+
+def write_agents_md(course, skills, workspace):
+    workspace.mkdir(parents=True, exist_ok=True)
+    path = workspace / "AGENTS.md"
+    block = render(course, skills, workspace)
+    if path.is_file():
+        old = path.read_text(encoding="utf-8")
+        if BEGIN in old and END in old:
+            start, end = old.index(BEGIN), old.index(END) + len(END)
+            new = old[:start] + block.rstrip("\n") + old[end:]
+        else:
+            new = block + "\n" + old
+    else:
+        notes = course["dir"] / "workspace-notes.md"
+        new = block + ("\n" + notes.read_text(encoding="utf-8") if notes.is_file() else "")
+    path.write_text(new, encoding="utf-8")
+
+    claude_md = workspace / "CLAUDE.md"
+    if not claude_md.exists():
+        claude_md.write_text("@AGENTS.md\n", encoding="utf-8")
+    elif "@AGENTS.md" not in claude_md.read_text(encoding="utf-8"):
+        warn(f"{claude_md} exists without '@AGENTS.md'; Claude Code will not read AGENTS.md there")
+    return path
+
+
+def strip_block(workspace):
+    path = Path(workspace) / "AGENTS.md"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        if BEGIN in text and END in text:
+            start, end = text.index(BEGIN), text.index(END) + len(END)
+            path.write_text((text[:start] + text[end:]).lstrip("\n"), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- state
+
+def load_state():
+    try:
+        return json.loads(STATE_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(state):
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(state, indent=2) + "\n")
+
+
+# ---------------------------------------------------------------- commands
+
+def default_harnesses():
+    h = ["claude", "agents"]
+    if (HOME / ".codex").is_dir() or shutil.which("codex"):
+        h.append("codex")
+    if (HOME / ".hermes").is_dir() or shutil.which("hermes"):
+        h.append("hermes")
+    return h
+
+
+def cmd_list(_):
+    for d in course_dirs():
+        c = load_course(d.name)
+        print(f"{d.name:28} {c.get('title', '')}  ({len(c.get('workshops', []))} workshops)")
+
+
+def cmd_install(args):
+    course = load_course(args.course)
+    harnesses = args.harness.split(",") if args.harness else default_harnesses()
+    bad = set(harnesses) - KNOWN_HARNESSES
+    if bad:
+        die(f"unknown harness {', '.join(sorted(bad))} (known: {', '.join(sorted(KNOWN_HARNESSES))})")
+    if "pi" in harnesses or "codex" in harnesses:
+        harnesses = list(dict.fromkeys(harnesses + ["agents"]))
+    workspace = Path(os.path.expanduser(args.workspace)).resolve()
+    skills = course_skills(course)
+    state = load_state()
+    made = []
+
+    for h in harnesses:
+        if h in SKILL_DIRS:
+            for name, d in skills.items():
+                link(d, SKILL_DIRS[h] / name, made, state)
+    link(REPO / "bin" / "courseware", BIN_DIR / "courseware", made, state)
+    for d in skills.values():
+        for tool in sorted((d / "bin").glob("*")) if (d / "bin").is_dir() else []:
+            if tool.is_file() and os.access(tool, os.X_OK):
+                link(tool, BIN_DIR / tool.name, made, state)
+    agents_md = write_agents_md(course, skills, workspace)
+    if "codex" in harnesses:
+        link(agents_md, HOME / ".codex" / "AGENTS.md", made, state)
+
+    unlink_ours(set(state.get("links", [])) - set(made), state)
+    repos = sorted(set(state.get("repos", [])) | {str(REPO)})
+    save_state({"course": course["slug"], "harnesses": harnesses, "workspace": str(workspace),
+                "links": sorted(made), "repos": repos})
+
+    print(f"courseware: installed {course.get('title', course['slug'])} from {REPO}")
+    print(f"  harnesses:  {', '.join(harnesses)}")
+    print(f"  skills:     {', '.join(sorted(skills))}")
+    print(f"  workspace:  {agents_md} (+ CLAUDE.md)")
+    tools = sorted(p.name for p in map(Path, made) if p.parent == BIN_DIR)
+    print(f"  tools:      {', '.join(tools)} in {BIN_DIR}")
+    if str(BIN_DIR) not in os.environ.get("PATH", "").split(os.pathsep):
+        warn(f"{BIN_DIR} is not on PATH in this shell; log in again to pick it up")
+    print("  restart the agent in the workspace to load the skills and AGENTS.md")
+
+
+def cmd_update(_):
+    state = load_state()
+    if not state.get("course"):
+        die("nothing installed yet; run: courseware install <course>")
+    r = subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "--quiet"])
+    if r.returncode:
+        die(f"git pull failed in {REPO}; local changes there? (git -C {REPO} status)")
+    print(f"courseware: {subprocess.run(['git', '-C', str(REPO), 'log', '-1', '--format=%h %s'], capture_output=True, text=True).stdout.strip()}")
+    cmd_install(argparse.Namespace(course=state["course"], harness=",".join(state["harnesses"]),
+                                   workspace=state["workspace"]))
+
+
+def cmd_status(_):
+    state = load_state()
+    if not state.get("course"):
+        print("courseware: nothing installed")
+        return
+    print(f"course:     {state['course']}")
+    print(f"harnesses:  {', '.join(state['harnesses'])}")
+    print(f"workspace:  {state['workspace']}")
+    print(f"checkout:   {REPO}")
+    broken = [p for p in state.get("links", []) if not Path(p).exists()]
+    print(f"links:      {len(state.get('links', []))}" + (f", {len(broken)} broken: {', '.join(broken)}" if broken else ", all fine"))
+
+
+def cmd_uninstall(_):
+    state = load_state()
+    unlink_ours(state.get("links", []), state)
+    if state.get("workspace"):
+        strip_block(state["workspace"])
+    STATE_FILE.unlink(missing_ok=True)
+    print("courseware: links removed and generated block taken out of AGENTS.md (your notes stay)")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="courseware", description=__doc__.split("\n")[0],
+                                formatter_class=argparse.RawDescriptionHelpFormatter,
+                                epilog="\n".join(__doc__.split("\n")[1:]))
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list").set_defaults(fn=cmd_list)
+    i = sub.add_parser("install")
+    i.add_argument("course")
+    i.add_argument("--harness")
+    i.add_argument("--workspace", default="~/work")
+    i.set_defaults(fn=cmd_install)
+    sub.add_parser("update").set_defaults(fn=cmd_update)
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+    sub.add_parser("uninstall").set_defaults(fn=cmd_uninstall)
+    args = p.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

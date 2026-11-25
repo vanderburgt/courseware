@@ -1,0 +1,176 @@
+#cloud-config
+# Courseware server: Ubuntu 24.04 on Hetzner Cloud.
+# Security basics, the tools a coding agent needs, and Coolify.
+# Source and explanation: https://github.com/vanderburgt/courseware/tree/main/server
+#
+# Setup takes about 10 minutes after the server boots.
+# Log in with:   ssh dev@<server-ip>
+# Progress:      server-status   (or: tail -f /var/log/courseware-setup.log)
+
+timezone: Europe/Amsterdam
+
+# SSH: keys only. Root keeps key access because Coolify manages this server
+# as root over SSH from its own container.
+ssh_pwauth: false
+disable_root: false
+
+package_update: true
+package_upgrade: true
+packages:
+  - ufw
+  - unattended-upgrades
+  - git
+  - curl
+  - ca-certificates
+  - jq
+  - sqlite3
+  - ripgrep
+  - unzip
+  - build-essential
+  - tmux
+  - htop
+
+swap:
+  filename: /swapfile
+  size: 2G
+  maxsize: 2G
+
+# The participant works as `dev`, not as root. Passwordless sudo, so the
+# agent can install packages; every sudo still shows up as a permission prompt.
+users:
+  - name: dev
+    gecos: Werkplek
+    shell: /bin/bash
+    groups: [sudo]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/01-courseware.conf
+    permissions: "0644"
+    content: |
+      # Courseware: log in with a key only. Root keeps key access for Coolify.
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitEmptyPasswords no
+      PermitRootLogin prohibit-password
+      X11Forwarding no
+      ClientAliveInterval 60
+      ClientAliveCountMax 10
+
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    permissions: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+
+  - path: /etc/apt/apt.conf.d/52courseware-unattended-upgrades
+    permissions: "0644"
+    content: |
+      // Security updates install daily; reboot at night when a kernel update needs it.
+      Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+      Unattended-Upgrade::Remove-Unused-Dependencies "true";
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+
+  - path: /etc/gitconfig
+    permissions: "0644"
+    content: |
+      [init]
+      	defaultBranch = main
+
+  - path: /usr/local/bin/server-status
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # Is the courseware setup of this server done? Shown at every login.
+      S=/var/lib/courseware
+      if [ -f "$S/ready" ]; then
+        echo "Werkplek klaar. Start je agent met:  cd ~/work && claude"
+      elif [ -f "$S/failed" ]; then
+        echo "Inrichting MISLUKT bij: $(cat "$S/failed"). Roep de begeleider."
+        echo "Opnieuw proberen: sudo courseware-setup   Logboek: less /var/log/courseware-setup.log"
+      elif [ -f "$S/step" ]; then
+        echo "De server wordt nog ingericht, nu: $(cat "$S/step"). Totaal ongeveer 10 minuten."
+        echo "Meekijken: tail -f /var/log/courseware-setup.log   (stoppen met Ctrl+C)"
+      else
+        echo "De inrichting is nog niet begonnen. Wacht een minuut en log opnieuw in."
+      fi
+
+  - path: /etc/update-motd.d/90-courseware
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      echo
+      /usr/local/bin/server-status
+      echo
+
+  - path: /usr/local/sbin/courseware-setup
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Courseware server setup. cloud-init runs it once at first boot; safe to run
+      # again (sudo courseware-setup) when a step failed.
+      # Log: /var/log/courseware-setup.log   State: /var/lib/courseware/{step,ready,failed}
+      set -Eeuo pipefail
+      USER_NAME=dev
+      STATE=/var/lib/courseware
+      LOG=/var/log/courseware-setup.log
+      mkdir -p "$STATE"
+      rm -f "$STATE/failed" "$STATE/ready"
+      exec >>"$LOG" 2>&1
+      export HOME=/root DEBIAN_FRONTEND=noninteractive
+      step() { echo; echo "== $(date -Is) $*"; echo "$*" >"$STATE/step"; }
+      trap 'echo "!! failed during: $(cat "$STATE/step")"; cp "$STATE/step" "$STATE/failed"' ERR
+
+      step "SSH-sleutel voor $USER_NAME"
+      install -d -m 700 -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/.ssh"
+      # The keys you chose at Hetzner, without Coolify's own key.
+      grep -v -i 'coolify' /root/.ssh/authorized_keys >"/home/$USER_NAME/.ssh/authorized_keys" || true
+      chown "$USER_NAME:$USER_NAME" "/home/$USER_NAME/.ssh/authorized_keys"
+      chmod 600 "/home/$USER_NAME/.ssh/authorized_keys"
+      [ -s "/home/$USER_NAME/.ssh/authorized_keys" ] || echo "!! no SSH key at Hetzner: $USER_NAME cannot log in"
+      install -d -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/work"
+
+      step "SSH alleen met sleutel"
+      sshd -t
+      systemctl try-restart ssh.service || true
+
+      step "Firewall (ufw)"
+      ufw default deny incoming
+      ufw default allow outgoing
+      ufw allow 22/tcp
+      ufw allow 80/tcp
+      ufw allow 443/tcp
+      ufw --force enable
+
+      step "Automatische updates"
+      systemctl enable --now unattended-upgrades
+
+      step "GitHub CLI"
+      install -d -m 755 /etc/apt/keyrings
+      curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg
+      chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+      echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" >/etc/apt/sources.list.d/github-cli.list
+      apt-get update -q
+      apt-get install -y -q gh
+
+      step "Node.js"
+      curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
+      apt-get install -y -q nodejs
+
+      step "uv en Claude Code"
+      sudo -iu "$USER_NAME" bash -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+      sudo -iu "$USER_NAME" bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
+
+      step "Coolify"
+      curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
+
+      step "klaar"
+      date -Is >"$STATE/ready"
+      rm -f "$STATE/step"
+      echo "== done"
+
+runcmd:
+  - [/usr/local/sbin/courseware-setup]

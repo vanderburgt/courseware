@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Je eigen werkplek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Shared with the prep page (prep/site/index.html): tokens, layout, stepper, cards */
+:root{
+  --bg:#fafafa;--panel:#ffffff;--fg:#171717;--muted:#666666;--line:#e5e5e5;--line-strong:#a3a3a3;
+  --blue:#2563eb;--blue-soft:#eff4ff;--ochre:#c2410c;--ochre-soft:#fff3eb;--green:#16a34a;
+  --accent:#171717;--accent-soft:#f0f0f0;--on-accent:#ffffff;--chip:#f2f2f2;
+  --term-bg:#151c2a;--term-fg:#d6dfec;--term-green:#82d9a6;--term-blue:#9cc0ff;--term-ochre:#f0c27a;--term-muted:#8793a8;
+  --bezel:#1c222c;--alu:#c7ccd4;--alu-dark:#9aa1ad;
+  --display:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;
+  --accent:#ededed;--accent-soft:#222222;--on-accent:#0a0a0a;--chip:#1f1f1f;
+  --term-bg:#090d14;--bezel:#06080c;--alu:#6f7887;--alu-dark:#525a68;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;
+  --accent:#ededed;--accent-soft:#222222;--on-accent:#0a0a0a;--chip:#1f1f1f;
+  --term-bg:#090d14;--bezel:#06080c;--alu:#6f7887;--alu-dark:#525a68;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0;font-weight:500;letter-spacing:-.02em}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.8rem,4.6vw,2.5rem);letter-spacing:-.035em}
+h3{font-size:clamp(1.35rem,3.2vw,1.65rem);letter-spacing:-.03em}
+h4{font-family:var(--sans);font-size:1.02rem;font-weight:600;letter-spacing:0}
+p{margin:0}
+a{color:var(--blue)}
+code{font-family:var(--mono);font-size:.9em}
+.eyebrow{font-family:var(--sans);font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chhead .eyebrow{font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);align-self:flex-start;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:.05rem .45rem}
+.hero{display:grid;grid-template-columns:minmax(0,680px);gap:2.5rem;align-items:center;padding-block:3.5rem 2.5rem}
+.hero > div{min-width:0;display:flex;flex-direction:column;gap:1.1rem}
+.hero .lead{font-size:1.15rem;color:var(--muted)}
+.heroart{width:100%;height:auto;max-width:100%}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;padding-block:1rem 2rem}
+.intro > div{min-width:0;display:flex;flex-direction:column;gap:.9rem}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc a{display:grid;grid-template-columns:5.6rem 1fr auto;gap:.5rem;padding:.6rem 0;text-decoration:none;color:var(--fg);font-family:var(--sans);font-size:1rem}
+.toc a:hover span:nth-child(2){color:var(--blue)}
+.toc .n{font-family:var(--sans);font-size:.88rem;color:var(--muted);padding-top:.15rem}
+.toc .min{font-family:var(--sans);font-size:.88rem;color:var(--muted)}
+.part{padding-block:3.5rem 1rem;display:flex;flex-direction:column;gap:.6rem;border-top:1px solid var(--line);margin-top:2.5rem;scroll-margin-top:1rem}
+.part p{max-width:680px;color:var(--muted);font-size:1.1rem}
+section.ch{padding-block:2.5rem 1rem;display:flex;flex-direction:column;gap:1.3rem;scroll-margin-top:1rem}
+section.ch + section.ch{border-top:1px solid var(--line)}
+.chhead{display:flex;flex-direction:column;gap:.4rem}
+.prose{max-width:680px;display:flex;flex-direction:column;gap:1rem}
+.prose ol,.prose ul{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem}
+figure{margin:0}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.fig figcaption{font-size:.95rem;color:var(--muted)}
+.canvas{overflow-x:auto}
+.canvas svg{display:block;width:100%;min-width:600px;height:auto}
+.ctrl{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.ctrl button{font:500 .95rem var(--sans);padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);cursor:pointer}
+.ctrl button.next{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;padding:.55rem 1.2rem;box-shadow:none}
+.ctrl button.next::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--green);margin-right:.5rem;vertical-align:.05rem}
+.ctrl button.next:disabled::before{display:none}
+.ctrl button.next:not(:disabled):hover{filter:brightness(1.08)}
+.ctrl button.next.hint{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--green) 0%,transparent)}}
+.ctrl button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.ctrl button.next:disabled{background:transparent;color:var(--muted);border-color:var(--line-strong);opacity:1}
+.ctrl .count{font-family:var(--sans);font-size:.88rem;color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;counter-reset:st}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1.8rem 1fr;gap:.6rem;align-items:start;width:100%;padding:.4rem .5rem;border-radius:8px;cursor:pointer;color:var(--muted);font-size:.97rem;line-height:1.5}
+.steps button::before{counter-increment:st;content:counter(st);font-family:var(--sans);font-size:.8rem;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);margin-top:.05rem}
+.steps button.done{color:var(--fg)}
+.steps button.now{color:var(--fg);background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--green)}
+.steps button.now::before{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.steps button::before{font-family:var(--mono) !important}
+.steps button:focus-visible{outline:2px solid var(--blue)}
+.steps .ref{grid-column:2;font-family:var(--mono);font-size:.8rem;color:var(--ochre);white-space:nowrap}
+.remember{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.label{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.remember p{font-family:var(--mono);font-weight:500;font-size:1.05rem;line-height:1.45;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.cards.web{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.cards > div{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.25rem;font-size:.95rem}
+.cards strong{font-family:var(--sans);font-weight:600;font-size:1rem}
+.cards span{color:var(--muted)}
+.cards.big > div{padding:1.1rem 1.2rem;gap:.5rem}
+.cards.big span{color:var(--fg)}
+.cards .src{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.duo > div{min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.duo h4 span{font-family:var(--mono);font-size:.75rem;font-weight:400;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-left:.4rem}
+.browser{border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--panel)}
+.browser .chrome{background:var(--line);padding:.45rem .6rem;display:flex;align-items:center;gap:.4rem}
+.browser .chrome i{width:.6rem;height:.6rem;border-radius:50%;background:var(--line-strong);display:block}
+.browser .url{flex:1;min-width:0;background:var(--bg);border-radius:999px;padding:.1rem .7rem;font-family:var(--mono);font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser .page{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.browser .page h5{font-family:var(--display);font-weight:500;font-size:1.15rem;margin:0}
+.todo{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;font-size:.95rem}
+.todo b{width:1rem;height:1rem;border:1.5px solid var(--line-strong);border-radius:4px;display:grid;place-items:center;font-size:.7rem;color:var(--panel)}
+.todo.done b{background:var(--green);border-color:var(--green)}
+.todo.done span{text-decoration:line-through;color:var(--muted)}
+.addrow{display:flex;gap:.5rem}
+.addrow span{flex:1;border:1px solid var(--line-strong);border-radius:8px;padding:.35rem .6rem;color:var(--muted);font-size:.9rem;background:var(--bg)}
+.addrow em{font-style:normal;background:var(--ochre-soft);border:1px solid var(--ochre);border-radius:8px;padding:.35rem .8rem;font-weight:600;font-size:.9rem}
+.code{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:1rem;font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;margin:0}
+.code .k{color:var(--term-blue)}.code .v{color:var(--term-ochre)}.code .m{color:var(--term-muted)}.code .g{color:var(--term-green)}
+.screencast{display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:start}
+.screencast > *{min-width:0}
+.tw{background:var(--term-bg);border-radius:12px;overflow:hidden}
+.tw .bar{display:flex;gap:.4rem;padding:.55rem .8rem;background:rgba(127,140,160,.18)}
+.tw .bar i{width:.6rem;height:.6rem;border-radius:50%;background:var(--term-muted);display:block}
+.tw .bar span{font-family:var(--mono);font-size:.75rem;color:var(--term-muted);margin-left:.4rem}
+.tw .body{padding:.9rem 1rem;font-family:var(--mono);font-size:.8rem;line-height:1.55;color:var(--term-fg);display:flex;flex-direction:column;gap:.45rem;min-height:30rem}
+.tw .body div{white-space:pre-wrap}
+.tw .you{color:var(--term-fg)}.tw .you::before{content:"> ";color:var(--term-green)}
+.tw .ag{color:var(--term-blue)}.tw .ok{color:var(--term-green)}.tw .ask{color:var(--term-ochre)}.tw .dim{color:var(--term-muted)}
+.tw .box{border:1px solid var(--term-ochre);border-radius:6px;padding:.4rem .6rem}
+.tw [data-s].off{transform:none}
+.assign{display:flex;flex-direction:column;gap:1rem}
+.assign > div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.2rem 1.3rem;display:grid;grid-template-columns:3rem 1fr;gap:1rem}
+.assign .num{font-family:var(--mono);font-size:1.6rem;font-weight:500;line-height:1;color:var(--fg)}
+.assign .body{min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.assign .theory{background:var(--blue-soft);border-radius:8px;padding:.6rem .8rem;font-size:.95rem}
+.assign .theory strong{font-family:var(--sans);font-size:.85rem;font-weight:600;color:var(--blue);display:block}
+.assign ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.3rem}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.2rem 2rem;margin:0}
+.gloss div{display:flex;flex-direction:column;padding:.6rem 0;border-bottom:1px solid var(--line);min-width:0}
+.gloss dt{font-family:var(--sans);font-weight:600}
+.gloss dd{margin:0;color:var(--muted);font-size:.95rem}
+.prompt{background:var(--term-bg);color:var(--term-fg);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem}
+.prompt pre{margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:.85rem;line-height:1.6;max-height:26rem;overflow:auto}
+.prompt button{align-self:flex-start;font:600 .95rem var(--body);padding:.5rem 1.1rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.webcard{flex-direction:row !important;gap:.75rem !important;align-items:flex-start}
+.webcard > div{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.logo{flex:none;width:30px;height:30px;display:grid;place-items:center}
+.logo svg{width:26px;height:26px;display:block}
+.logo .mono{fill:var(--fg)}
+.logo .ic{fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.watch{max-width:680px;display:flex;gap:.9rem;align-items:center;text-decoration:none;color:var(--fg);border:1px dashed var(--line-strong);border-radius:6px;padding:.75rem 1rem}
+.watch:hover{border-style:solid;border-color:var(--accent)}
+.watch{padding:.6rem;border-style:solid !important;border-color:var(--line) !important;background:var(--panel)}
+.watch:hover{border-color:var(--line-strong) !important}
+.poster{flex:none;width:176px;aspect-ratio:16/9;border-radius:6px;background:#111;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:.5rem .6rem}
+.poster i{font-style:normal;font-family:var(--mono);font-size:.62rem;line-height:1.25;opacity:.85}
+.poster b{font-family:var(--mono);font-size:.72rem;font-weight:600;line-height:1.2;padding-right:2.6rem}
+.poster em{position:absolute;right:.4rem;bottom:.4rem;font-style:normal;font-family:var(--mono);font-size:.62rem;background:rgba(0,0,0,.75);padding:0 .3rem;border-radius:3px}
+.poster .pb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:26px;border-radius:7px;background:#ff0033;display:grid;place-items:center}
+.poster .pb svg{width:11px;height:12px;fill:#fff;margin-left:2px}
+.poster.p1{background:linear-gradient(135deg,#1e293b,#0f172a)}.poster.p2{background:linear-gradient(135deg,#27272a,#111)}.poster.p3{background:linear-gradient(135deg,#14322a,#0b1a16)}.poster.p4{background:linear-gradient(135deg,#2b1d3a,#120c1a)}
+@media (max-width:520px){.watch{flex-direction:column;align-items:stretch}.poster{width:100%}}
+.watch .wt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.watch .wt small{font-family:var(--sans);font-size:.85rem;color:var(--muted)}
+.watch .wt b{font-weight:600}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.photos > div{min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.photos .photo img{aspect-ratio:4/3;object-fit:cover}
+.photos.four{grid-template-columns:1fr 1fr}
+.photos.four .photo img{aspect-ratio:3/2}
+.logo img{width:26px;height:26px;display:block;object-fit:contain}
+.shot{display:block;border:1px solid var(--line);border-radius:4px;overflow:hidden;line-height:0;margin-bottom:.4rem}
+.shot img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;object-position:top left}
+.gloss dd a{font-family:var(--sans);font-size:.85rem;margin-right:.6rem;white-space:nowrap}
+.gloss dd .lk{display:block;margin-top:.15rem}
+@media (min-width:960px){
+  .fig.stepper{display:grid;grid-template-columns:minmax(250px,290px) minmax(0,1fr);grid-template-areas:"ctrl vis" "steps vis";grid-template-rows:auto 1fr;column-gap:1.8rem;row-gap:1rem;align-items:start;
+    width:min(1200px,calc(100vw - 32px));margin-inline:calc((100% - min(1200px,calc(100vw - 32px))) / 2);padding:1.4rem}
+  .fig.stepper .canvas{grid-area:vis;align-self:center}
+  .fig.stepper .canvas svg{min-width:0}
+  .fig.stepper .ctrl{grid-area:ctrl}
+  .fig.stepper .steps{grid-area:steps}
+}
+.cards.one{grid-template-columns:1fr}
+.shot.idea svg{width:100%;height:auto;display:block;aspect-ratio:16/9}
+.idbg{fill:var(--bg)}.idwin{fill:var(--panel);stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 4}
+.idln{stroke:var(--line);stroke-width:1}.iddot{fill:var(--line)}.idbar{fill:var(--line)}.idbar.s{opacity:.7}
+.idbox{fill:none;stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 4}.idq{fill:var(--muted);font:500 34px var(--mono)}
+footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
+/* SVG */
+.box{fill:var(--panel);stroke:var(--line-strong);stroke-width:1.5}
+.box.b{fill:var(--blue-soft);stroke:var(--blue)}
+.box.o{fill:var(--ochre-soft);stroke:var(--ochre)}
+.box.dash{fill:none;stroke-dasharray:6 6}
+.glow{fill:none;stroke:var(--ochre);stroke-width:3}
+.bar{fill:var(--line)}
+.term{fill:var(--term-bg)}
+.field{fill:var(--bg);stroke:var(--line-strong)}
+.dot{fill:var(--blue)}
+.bezel{fill:var(--bezel)}.alu{fill:var(--alu)}.alud{fill:var(--alu-dark)}.screen{fill:var(--panel)}
+.pf0{fill:var(--fg)}.pf1{fill:var(--blue)}.pf2{fill:var(--green)}.pf3{fill:var(--ochre)}.pf4{fill:var(--line-strong)}
+.photo{border-radius:10px;overflow:hidden;line-height:0}
+.photo svg,.photo img{width:100%;height:auto;display:block}
+.cursor{fill:var(--fg);stroke:var(--panel);stroke-width:1.5}
+.t{fill:var(--fg);font-family:var(--sans);font-weight:600;font-size:17px}
+.t.sm{font-size:15px}
+.s{fill:var(--muted);font-family:var(--body);font-size:13px}
+.s.fg{fill:var(--fg);font-size:14px}
+.c{fill:var(--fg);font-family:var(--mono);font-size:13px}
+.c.x{font-size:12px}
+.mut{fill:var(--muted)}.oc{fill:var(--ochre)}.bl{fill:var(--blue)}.inv{fill:var(--panel)}
+.termtxt{fill:var(--term-fg)}.termok{fill:var(--term-green)}
+.ln{stroke:var(--line-strong);stroke-width:2;fill:none}
+.ln.thin{stroke-width:1}
+.ln.b{stroke:var(--blue)}.ln.o{stroke:var(--ochre)}.ln.dash{stroke-dasharray:5 6}
+.ahp{fill:var(--line-strong)}.ahb{fill:var(--blue)}.aho{fill:var(--ochre)}
+[data-s],[data-u]{transition:opacity .45s ease,transform .45s ease}
+.off{opacity:0;transform:translateY(8px)}
+.draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s ease,opacity .2s}
+.draw.off{stroke-dashoffset:1;opacity:0;transform:none}
+@media (prefers-reduced-motion: reduce){[data-s],[data-u],.draw{transition:none}}
+@media (max-width:760px){
+  .hero,.intro,.duo,.screencast,.photos{grid-template-columns:1fr}
+  .hero{padding-block:2rem 1rem}
+  .assign > div{grid-template-columns:1fr}
+  .tw .body{min-height:0}
+  body{font-size:16px}
+}
+/* Setup page additions */
+.mine{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.7rem}
+.mine .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.mine label,.inline label{display:flex;flex-direction:column;gap:.25rem;font-family:var(--sans);font-size:.85rem;font-weight:500;color:var(--muted)}
+.mine input,.inline input{font:500 1rem var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;padding:.45rem .6rem;width:100%}
+.mine input:focus,.inline input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.mine small{color:var(--muted);font-size:.85rem}
+.inline{max-width:340px}
+.cmd{position:relative;max-width:680px}
+.cmd .code{padding-right:5.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd .code.tall{white-space:pre;overflow-wrap:normal}
+.code,code,pre,kbd,input,.c,.fill{font-variant-ligatures:none}
+.cmd .cp{position:absolute;top:.55rem;right:.55rem;font:600 .8rem var(--sans);padding:.3rem .7rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.code.tall{max-height:22rem;overflow:auto}
+.fill{color:var(--term-ochre)}
+.prose .fill,.assign .fill,.gloss .fill{color:var(--ochre);font-family:var(--mono);font-size:.92em}
+.done-when{display:flex;gap:.5rem;align-items:baseline;font-size:.95rem;border-top:1px dashed var(--line);padding-top:.6rem;margin-top:.2rem}
+.done-when b{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.assign .body > p{margin:0}
+.assign .note{font-size:.92rem;color:var(--muted)}
+details.what{max-width:680px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:.6rem .9rem}
+details.what summary{cursor:pointer;font-weight:600;font-family:var(--sans)}
+details.what ul{margin:.6rem 0 .2rem;padding-left:1.2rem;display:flex;flex-direction:column;gap:.25rem}
+.prompt .cp{align-self:flex-start;font:600 .95rem var(--body);padding:.5rem 1.1rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.warn{max-width:680px;background:var(--ochre-soft);border:1px solid var(--ochre);border-radius:8px;padding:.8rem 1rem;font-size:.95rem}
+.warn strong{font-family:var(--sans)}
+kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 .3rem;background:var(--panel)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <span class="eyebrow">Workshop, dag 1</span>
+    <h1>Je eigen werkplek</h1>
+    <p class="lead">Vandaag richt je je eigen server in. Daarop werkt straks je AI coding agent, en daar zet je je tools online, op je eigen domeinnaam. Aan het eind van de dag staat je eerste app op internet.</p>
+  </div>
+</header>
+
+<div class="intro">
+  <div>
+    <h4>Wat je nodig hebt</h4>
+    <ul class="prose" style="margin:0;padding-left:1.2rem">
+      <li>Je laptop, met de terminal: op een Mac het programma Terminal, op Windows PowerShell.</li>
+      <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro.</li>
+      <li>Een plek voor wachtwoorden, liefst een wachtwoordmanager. Je maakt er vandaag een paar aan.</li>
+    </ul>
+    <p>Werk de stappen op volgorde af. Elke stap eindigt met <b style="color:var(--green)">Klaar als</b>: zo weet je of je door kunt. Kom je vast te zitten, steek dan je hand op.</p>
+  </div>
+  <div>
+    <span class="label">Ongeveer drie uur, met pauze</span>
+    <ol class="toc">
+      <li><a href="#overzicht"><span class="n">Overzicht</span><span>Hoe je werkplek eruitziet</span><span class="min">5 min</span></a></li>
+      <li><a href="#stap1"><span class="n">Stap 1</span><span>Een sleutel voor je server</span><span class="min">10 min</span></a></li>
+      <li><a href="#stap2"><span class="n">Stap 2</span><span>Hetzner voorbereiden</span><span class="min">10 min</span></a></li>
+      <li><a href="#stap3"><span class="n">Stap 3</span><span>De server aanmaken</span><span class="min">10 min</span></a></li>
+      <li><a href="#stap4"><span class="n">Stap 4</span><span>Je domein naar je server</span><span class="min">10 min</span></a></li>
+      <li><a href="#stap5"><span class="n">Stap 5</span><span>Inloggen op je server</span><span class="min">10 min</span></a></li>
+      <li><a href="#stap6"><span class="n">Stap 6</span><span>Claude Code aanmelden</span><span class="min">5 min</span></a></li>
+      <li><a href="#stap7"><span class="n">Stap 7</span><span>Cursus en GitHub koppelen</span><span class="min">15 min</span></a></li>
+      <li><a href="#stap8"><span class="n">Stap 8</span><span>Coolify instellen</span><span class="min">35 min</span></a></li>
+      <li><a href="#stap9"><span class="n">Stap 9</span><span>Je eerste app online</span><span class="min">25 min</span></a></li>
+      <li><a href="#stap10"><span class="n">Stap 10</span><span>Afronden</span><span class="min">10 min</span></a></li>
+      <li><a href="#problemen"><span class="n">Naslag</span><span>Problemen oplossen</span><span class="min"></span></a></li>
+    </ol>
+  </div>
+</div>
+
+<div class="mine" id="gegevens">
+  <span class="label">Jouw gegevens</span>
+  <div class="row">
+    <label>IP-adres van je server (stap 3)<input data-key="ip" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="bijv. 203.0.113.42"></label>
+    <label>Je domeinnaam (zonder www)<input data-key="domain" autocomplete="off" spellcheck="false" placeholder="bijv. mijnonderzoek.nl"></label>
+  </div>
+  <small>Vul ze in zodra je ze weet. De opdrachten op deze pagina passen zich dan aan, zodat je ze zo kunt kopiëren. Wat je hier typt, blijft in je eigen browser.</small>
+</div>
+
+<!-- OVERZICHT -->
+<div class="part" id="overzicht">
+  <span class="eyebrow">Overzicht</span>
+  <h2>Hoe je werkplek eruitziet</h2>
+  <p>In de voorbereiding zag je hoe een webapp op een server in een datacenter draait. Vandaag zet je zo'n server neer, en alles wat erbij hoort.</p>
+</div>
+
+<section class="ch">
+  <figure class="fig stepper">
+    <div class="canvas"><svg viewBox="0 0 800 420" role="img" aria-label="Je laptop, je server bij Hetzner met firewall, Claude Code, je projecten en Coolify, GitHub en bezoekers">
+      <g data-s="1">
+        <rect class="bezel" x="20" y="150" width="190" height="122" rx="9"/>
+        <rect class="term" x="28" y="158" width="174" height="106" rx="3"/>
+        <text class="c x termtxt" x="38" y="184">$ ssh dev@...</text>
+        <text class="c x termok" x="38" y="206">Werkplek klaar.</text>
+        <text class="c x termtxt" x="38" y="228">$ claude</text>
+        <path class="alu" d="M8,274 H222 V279 Q222,286 210,288 H20 Q8,286 8,279 Z"/>
+        <rect class="alud" x="20" y="271" width="190" height="3"/>
+        <text class="t sm" x="115" y="318" text-anchor="middle">Jouw laptop</text>
+        <text class="s" x="115" y="338" text-anchor="middle">alleen een terminal</text>
+      </g>
+      <g data-s="2">
+        <rect class="box dash" x="262" y="14" width="350" height="392" rx="14"/>
+        <text class="t" x="280" y="42">Datacenter van Hetzner</text>
+        <rect class="box" x="300" y="62" width="290" height="300" rx="10"/>
+        <text class="t sm" x="318" y="88">Jouw server</text>
+        <text class="s" x="318" y="107">Ubuntu 24.04, altijd aan</text>
+      </g>
+      <g data-s="3">
+        <rect class="box o" x="279" y="118" width="11" height="232" rx="3"/>
+        <text class="c x oc" x="300" y="388">firewall: alleen 22, 80 en 443</text>
+      </g>
+      <g data-s="4">
+        <rect class="box b" x="318" y="124" width="254" height="58" rx="8"/>
+        <text class="t sm" x="334" y="149">Claude Code</text>
+        <text class="s" x="334" y="169">de AI coding agent</text>
+        <rect class="box" x="318" y="192" width="254" height="58" rx="8"/>
+        <text class="t sm" x="334" y="217">Je projecten</text>
+        <text class="s" x="334" y="237">in ~/work, elk met Git</text>
+        <rect class="box o" x="318" y="260" width="254" height="80" rx="8"/>
+        <text class="t sm" x="334" y="286">Coolify</text>
+        <text class="s" x="334" y="306">bouwt je apps en zet ze</text>
+        <text class="s" x="334" y="324">online op je domein</text>
+      </g>
+      <g data-s="5">
+        <path class="ln b draw" pathLength="1" d="M214,205 C258,205 262,153 312,153" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="226" y="232">ssh</text>
+      </g>
+      <g data-s="6">
+        <rect class="box" x="640" y="36" width="146" height="74" rx="10"/>
+        <text class="t sm" x="656" y="66">GitHub</text>
+        <text class="s" x="656" y="86">je code online</text>
+        <path class="ln o draw" pathLength="1" d="M576,150 C606,150 606,74 636,74" marker-end="url(#aho)"/>
+        <text class="c x oc" x="612" y="132">push</text>
+        <path class="ln o draw" pathLength="1" d="M680,114 C680,232 626,292 580,294" marker-end="url(#aho)"/>
+        <text class="c x oc" x="660" y="236">bouwen</text>
+      </g>
+      <g data-s="7">
+        <rect class="box b" x="630" y="318" width="160" height="78" rx="10"/>
+        <text class="t sm" x="646" y="344">Bezoekers</text>
+        <text class="c x" x="646" y="366">app.jouwdomein.nl</text>
+        <text class="s" x="646" y="385">DNS wijst de weg</text>
+        <path class="ln b draw" pathLength="1" d="M626,350 C604,350 602,326 580,324" marker-end="url(#ahb)"/>
+        <text class="c x bl" x="632" y="308">https</text>
+      </g>
+    </svg></div>
+    <div class="ctrl"><button class="prev" type="button">← Vorige</button><button class="next" type="button">Volgende</button><span class="count"></span></div>
+    <ol class="steps">
+      <li><button type="button">Je laptop. Daarop open je alleen een terminal. Het echte werk gebeurt op de server.</button></li>
+      <li><button type="button">Je server: een computer in een datacenter van Hetzner, die altijd aan staat.</button></li>
+      <li><button type="button">Een firewall laat maar drie deuren open: 22 voor ssh, 80 en 443 voor websites.</button></li>
+      <li><button type="button">Op de server draaien de AI coding agent, je projecten met Git, en Coolify, dat je apps online zet.</button></li>
+      <li><button type="button">Vanaf je laptop log je met ssh in op de server. Daar geef je de agent opdrachten.</button></li>
+      <li><button type="button">De agent bewaart je code op GitHub. Coolify haalt hem daar op en bouwt de app.</button></li>
+      <li><button type="button">Bezoekers typen een adres op je domein. DNS wijst naar je server en Coolify toont de juiste app.</button></li>
+    </ol>
+  </figure>
+</section>
+
+<!-- STAPPEN -->
+<div class="part" id="stappen">
+  <span class="eyebrow">Stappen</span>
+  <h2>Je werkplek inrichten</h2>
+  <p>Tien stappen. Bij elke stap staat welk deel van de voorbereiding erbij hoort.</p>
+</div>
+
+<section class="ch">
+  <div class="assign">
+
+    <div id="stap1">
+      <span class="num">1</span>
+      <div class="body">
+        <h4>Een sleutel voor je server</h4>
+        <div class="theory"><strong>Theorie: inloggen met een sleutel</strong>Je logt op je server niet in met een wachtwoord, maar met een sleutelpaar. Het geheime deel blijft op je laptop, het openbare deel geef je aan Hetzner. Alleen wie het geheime deel heeft, komt binnen.</div>
+        <ol>
+          <li>Open de terminal. Mac: druk <kbd>Cmd</kbd>+<kbd>spatie</kbd>, typ Terminal en druk op Enter. Windows: open Start, typ PowerShell en open het.</li>
+          <li>Maak de sleutel:</li>
+        </ol>
+        <div class="cmd"><pre class="code">ssh-keygen -t ed25519 -C "werkplek"</pre><button class="cp" type="button">Kopieer</button></div>
+        <p class="note">Druk op Enter bij de vraag waar de sleutel moet komen. Kies daarna een wachtwoordzin en onthoud hem; terwijl je typt zie je niets, dat hoort zo. Zegt de terminal dat er al een sleutel is? Typ dan <code>n</code> en gebruik die bestaande sleutel.</p>
+        <ol start="3">
+          <li>Laat het openbare deel zien en kopieer de hele regel, van <code>ssh-ed25519</code> tot <code>werkplek</code>:</li>
+        </ol>
+        <div class="cmd"><pre class="code">cat ~/.ssh/id_ed25519.pub</pre><button class="cp" type="button">Kopieer</button></div>
+        <div class="done-when"><b>Klaar als</b><span>je een regel ziet die begint met <code>ssh-ed25519</code>.</span></div>
+      </div>
+    </div>
+
+    <div id="stap2">
+      <span class="num">2</span>
+      <div class="body">
+        <h4>Hetzner voorbereiden</h4>
+        <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Een project bij Hetzner is een map voor je servers. Een firewall is een poortwachter vóór je server: alleen verkeer dat jij toestaat, komt erdoor.</div>
+        <ol>
+          <li>Log in op <a href="https://console.hetzner.com" target="_blank" rel="noopener">console.hetzner.com</a> en maak een nieuw project: <b>werkplek</b>. Open het.</li>
+          <li>Ga naar <b>Security</b> › <b>SSH keys</b> › <b>Add SSH key</b>. Plak de regel uit stap 1, noem hem <b>laptop</b> en vink <b>Set as default key</b> aan.</li>
+          <li>Ga naar <b>Firewalls</b> › <b>Create Firewall</b>. Bij Inbound staan al twee regels: SSH (poort 22) en ICMP. Voeg er twee toe: <b>TCP</b> poort <b>80</b> en <b>TCP</b> poort <b>443</b>. Aan Outbound verander je niets. Noem de firewall <b>werkplek</b> en maak hem aan.</li>
+        </ol>
+        <div class="done-when"><b>Klaar als</b><span>je SSH-sleutel in de lijst staat en je firewall vier inkomende regels heeft: 22, 80, 443 en ICMP.</span></div>
+      </div>
+    </div>
+
+    <div id="stap3">
+      <span class="num">3</span>
+      <div class="body">
+        <h4>De server aanmaken</h4>
+        <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Je huurt een virtuele server: een deel van een grote computer in het datacenter. De cloud config is een lijst instructies die de server bij de eerste start uitvoert: beveiliging aanzetten, gereedschap installeren en Coolify neerzetten.</div>
+        <ol>
+          <li>Ga naar <b>Servers</b> › <b>Add Server</b>.</li>
+          <li><b>Location</b>: Nuremberg of Falkenstein, in Duitsland.</li>
+          <li><b>Image</b>: <b>Ubuntu 24.04</b>. Kies niet de app Coolify: de cloud config hieronder installeert Coolify zelf, met de beveiliging eromheen.</li>
+          <li><b>Type</b>: Shared vCPU, x86, <b>CX33</b> (4 vCPU, 8 GB geheugen). Is die er niet? Kies een ander type met 8 GB, of een andere locatie.</li>
+          <li><b>Networking</b>: Public IPv4 en IPv6 laten aanstaan.</li>
+          <li><b>SSH keys</b>: je sleutel <b>laptop</b> is aangevinkt.</li>
+          <li><b>Firewalls</b>: kies <b>werkplek</b>.</li>
+          <li><b>Backups</b>: aanraden. Hetzner bewaart dan elke dag een kopie van je server, voor 20% van de serverprijs extra.</li>
+          <li><b>Cloud config</b>: plak de hele tekst hieronder.</li>
+          <li><b>Name</b>: werkplek. Klik op <b>Create &amp; Buy now</b>.</li>
+        </ol>
+        <div class="cmd"><pre class="code tall" data-include="server/cloud-init.yaml"></pre><button class="cp" type="button">Kopieer</button></div>
+        <details class="what">
+          <summary>Wat doet deze cloud config?</summary>
+          <ul>
+            <li>Maakt de gebruiker <code>dev</code> aan, voor jou en je agent. Je logt in met je sleutel, nooit met een wachtwoord.</li>
+            <li>Zet ook op de server zelf een firewall aan: alleen poort 22, 80 en 443.</li>
+            <li>Installeert elke dag beveiligingsupdates en herstart de server zo nodig om 4 uur 's nachts.</li>
+            <li>Geeft de server 2 GB extra werkgeheugen op schijf (swap).</li>
+            <li>Installeert Git, de GitHub CLI, Node.js, Python-gereedschap (uv) en Claude Code.</li>
+            <li>Installeert Coolify. Het beheerscherm blijft dicht voor internet: de firewall laat poort 8000 niet door.</li>
+          </ul>
+          <p>Je kunt de tekst ook <a href="../../server/cloud-init.yaml">los downloaden</a>.</p>
+        </details>
+        <p>Noteer het IPv4-adres van je nieuwe server:</p>
+        <div class="inline"><label>IP-adres van je server<input data-key="ip" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="bijv. 203.0.113.42"></label></div>
+        <div class="done-when"><b>Klaar als</b><span>je server in de lijst staat met een groen bolletje en een IP-adres. Het inrichten duurt daarna nog ongeveer 10 minuten. Ga intussen door met stap 4.</span></div>
+      </div>
+    </div>
+
+    <div id="stap4">
+      <span class="num">4</span>
+      <div class="body">
+        <h4>Je domein naar je server</h4>
+        <div class="theory"><strong>Theorie: domeinnamen en DNS (hoofdstuk 9)</strong>In DNS leg je vast naar welk IP-adres je domeinnaam wijst. Met een sterretje (<code>*</code>) wijst ook elke naam ervoor, zoals hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span>, naar je server. Zo kan Coolify elke tool een eigen adres geven.</div>
+        <div class="inline"><label>Je domeinnaam<input data-key="domain" autocomplete="off" spellcheck="false" placeholder="bijv. mijnonderzoek.nl"></label></div>
+        <ol>
+          <li>Log in bij <a href="https://www.transip.nl/cp/" target="_blank" rel="noopener">TransIP</a> › <b>Domeinen</b> › je domein › het tabblad <b>DNS</b>.</li>
+          <li>Verwijder de records van het type <b>A</b> en <b>AAAA</b> met de naam <code>@</code>, <code>*</code> of <code>www</code>. Die wijzen nu naar een parkeerpagina van TransIP. Records voor e-mail (MX en TXT) laat je staan.</li>
+          <li>Voeg twee records toe, allebei van het type <b>A</b>, met als waarde je IP-adres <span class="fill" data-fill="ip">JOUW-IP</span>:
+            <br>naam <code>@</code> (het domein zelf) en naam <code>*</code> (alles ervoor). Kies de kortste TTL. Sla op.</li>
+          <li>Na een paar minuten controleer je in de terminal op je laptop of het werkt:</li>
+        </ol>
+        <div class="cmd"><pre class="code">nslookup test.<span class="fill" data-fill="domain">jouwdomein.nl</span></pre><button class="cp" type="button">Kopieer</button></div>
+        <p class="note">Voeg geen AAAA-records (IPv6) toe. Eén adres is genoeg, en zo krijgt Coolify straks zonder problemen een certificaat voor het slotje in de browser.</p>
+        <div class="done-when"><b>Klaar als</b><span>nslookup je IP-adres laat zien. Dat kan een half uur duren. Ga gerust verder; in stap 8 heb je het nodig.</span></div>
+      </div>
+    </div>
+
+    <div id="stap5">
+      <span class="num">5</span>
+      <div class="body">
+        <h4>Inloggen op je server</h4>
+        <div class="theory"><strong>Theorie: de terminal (hoofdstuk 3) en het netwerk (hoofdstuk 4)</strong>Met ssh open je vanaf je laptop een terminal op de server. Alles wat je daar typt, gebeurt op de server in het datacenter.</div>
+        <div class="cmd"><pre class="code">ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span></pre><button class="cp" type="button">Kopieer</button></div>
+        <ol>
+          <li>De eerste keer vraagt ssh of je de server vertrouwt. Typ <code>yes</code> en druk op Enter.</li>
+          <li>Vul de wachtwoordzin van je sleutel in als daarom gevraagd wordt.</li>
+          <li>Onder de welkomsttekst staat hoe ver de server is. Staat er dat hij nog wordt ingericht, wacht dan even en typ:</li>
+        </ol>
+        <div class="cmd"><pre class="code">server-status</pre><button class="cp" type="button">Kopieer</button></div>
+        <div class="done-when"><b>Klaar als</b><span>er <code>Werkplek klaar</code> staat.</span></div>
+      </div>
+    </div>
+
+    <div id="stap6">
+      <span class="num">6</span>
+      <div class="body">
+        <h4>Claude Code aanmelden</h4>
+        <div class="theory"><strong>Theorie: AI coding agent (hoofdstuk 13)</strong>Claude Code draait op je server, in de map <code>~/work</code>: je werkplek. Je meldt hem één keer aan met je Claude-account.</div>
+        <div class="cmd"><pre class="code">cd ~/work &amp;&amp; claude</pre><button class="cp" type="button">Kopieer</button></div>
+        <ol>
+          <li>Kies een kleurenschema (Enter is prima) en daarna <b>Claude account with subscription</b>.</li>
+          <li>Claude laat een lange link zien. Selecteer hem met de muis en kopieer hem: op een Mac met <kbd>Cmd</kbd>+<kbd>C</kbd>, in PowerShell met <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> of de rechtermuisknop. Open hem in de browser op je laptop.</li>
+          <li>Log in met je Claude Pro-account en klik op <b>Authorize</b>. Je krijgt een code. Plak die in de terminal en druk op Enter.</li>
+          <li>Claude vraagt of je de map vertrouwt. Kies <b>Yes</b>.</li>
+        </ol>
+        <p class="note">De cursus werkt ook met andere agents, zoals pi of Hermes. Vandaag gebruiken we Claude Code.</p>
+        <div class="done-when"><b>Klaar als</b><span>je onderin een invoerveld ziet waarin je kunt typen.</span></div>
+      </div>
+    </div>
+
+    <div id="stap7">
+      <span class="num">7</span>
+      <div class="body">
+        <h4>Cursus en GitHub koppelen</h4>
+        <div class="theory"><strong>Theorie: Git, repository en commit (hoofdstuk 12)</strong>De cursus staat in een repository op GitHub. Je agent haalt hem op en installeert de skills: handleidingen voor taken die in deze cursus vaak terugkomen. Daarna koppelt hij je GitHub-account, zodat hij je code daar kan bewaren.</div>
+        <p>Kopieer deze opdracht, plak hem in Claude en druk op Enter:</p>
+        <div class="prompt">
+<pre>Richt deze server in voor de cursus AI coding for research.
+Haal eerst de cursusrepository op met: git clone https://github.com/vanderburgt/courseware ~/courseware
+Lees daarna ~/courseware/INSTALL.md en volg die stap voor stap voor de cursus ai-coding-for-research.</pre>
+          <button class="cp" type="button">Kopieer de opdracht</button>
+        </div>
+        <ol>
+          <li>Claude vraagt toestemming voor opdrachten die iets veranderen. Lees wat er staat en kies <b>Yes</b>.</li>
+          <li>Voor GitHub krijg je een code van acht tekens. Open <a href="https://github.com/login/device" target="_blank" rel="noopener">github.com/login/device</a> op je laptop, typ de code en klik op <b>Authorize</b>.</li>
+          <li>Claude vraagt je domeinnaam en controleert je server. Vraag gerust wat hij bedoelt als je iets niet begrijpt.</li>
+          <li>Aan het eind vraagt Claude je hem opnieuw te starten. Typ <code>/exit</code> en daarna <code>claude</code>.</li>
+        </ol>
+        <div class="done-when"><b>Klaar als</b><span>Claude na de herstart op de vraag <i>Welke skills heb je voor deze cursus?</i> een lijst geeft met onder meer coolify, new-project en idea-brief.</span></div>
+      </div>
+    </div>
+
+    <div id="stap8">
+      <span class="num">8</span>
+      <div class="body">
+        <h4>Coolify instellen</h4>
+        <div class="theory"><strong>Theorie: webapplicaties (hoofdstuk 6 en 8)</strong>Coolify zet je tools online. Het haalt je code van GitHub, bouwt de app en maakt hem bereikbaar op je domein, met een slotje (https). Het beheerscherm staat bewust niet open op internet. Je opent het eerst via een tunnel door je ssh-verbinding.</div>
+        <p><b>8a. Tunnel.</b> Open een tweede terminalvenster op je laptop en typ:</p>
+        <div class="cmd"><pre class="code">ssh -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 dev@<span class="fill" data-fill="ip">JOUW-IP</span></pre><button class="cp" type="button">Kopieer</button></div>
+        <p class="note">Het venster blijft leeg. Dat klopt: de tunnel staat open zolang dit venster openstaat.</p>
+        <p><b>8b. Account.</b> Open <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a> in je browser. Registreer je met je naam, e-mailadres en een sterk wachtwoord. Bewaar het wachtwoord goed: dit wordt het beheerdersaccount. Volg daarna de introductie en kies als server <b>This Machine</b> (localhost).</p>
+        <p><b>8c. Een eigen adres voor Coolify.</b> Ga naar <b>Settings</b> en vul bij <b>Domain</b> (Instance's Domain) in:</p>
+        <div class="cmd"><pre class="code">https://coolify.<span class="fill" data-fill="domain">jouwdomein.nl</span></pre><button class="cp" type="button">Kopieer</button></div>
+        <p>Sla op. Open dat adres in een nieuw tabblad en log in. Het slotje kan een minuut op zich laten wachten. Werkt het nog niet, controleer dan stap 4 en werk zolang via de tunnel verder.</p>
+        <p><b>8d. Adressen voor je apps.</b> Ga naar <b>Servers</b> › <b>localhost</b>. Vul bij <b>Wildcard Domain</b> in:</p>
+        <div class="cmd"><pre class="code">https://<span class="fill" data-fill="domain">jouwdomein.nl</span></pre><button class="cp" type="button">Kopieer</button></div>
+        <p>Sla op. Kijk bij <b>Proxy</b> of die op <b>Running</b> staat. Zo niet: klik op <b>Start Proxy</b>. Sluit nu de tunnel: ga naar het tweede venster en druk op <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+        <p><b>8e. GitHub koppelen.</b> Ga naar <b>Sources</b> › <b>+ Add</b> › <b>GitHub App</b>. Noem hem <b>werkplek</b> en kies <b>Register Now</b>. GitHub opent: maak de app aan en installeer hem op je account, voor <b>All repositories</b>. Terug in Coolify staat je GitHub-koppeling erbij.</p>
+        <p><b>8f. Een sleutel voor je agent.</b> Ga naar <b>Settings</b> en zet <b>API Access</b> aan als die uit staat. Ga naar <b>Keys &amp; Tokens</b> › <b>API Tokens</b>. Maak een token met de naam <b>agent</b> en vink <b>read</b>, <b>write</b>, <b>deploy</b> en <b>read:sensitive</b> aan. Kopieer het token: je ziet het maar één keer.</p>
+        <p><b>8g. Token bewaren op je server.</b> Log in het tweede venster opnieuw in op je server en typ:</p>
+        <div class="cmd"><pre class="code">ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span>
+coolify-api login</pre><button class="cp" type="button">Kopieer</button></div>
+        <p>Vul het adres <code>https://coolify.<span class="fill" data-fill="domain">jouwdomein.nl</span></code> in en plak het token.</p>
+        <div class="warn"><strong>Een token is een wachtwoord.</strong> Plak het nooit in de chat met je agent. Alles wat je daar typt, gaat naar de servers van de AI-aanbieder. Daarom bewaar je het in de terminal, buiten de chat.</div>
+        <div class="done-when"><b>Klaar als</b><span>Coolify opent op https://coolify.<span class="fill" data-fill="domain">jouwdomein.nl</span> met een slotje, en <code>coolify-api login</code> <code>Gelukt</code> zegt.</span></div>
+      </div>
+    </div>
+
+    <div id="stap9">
+      <span class="num">9</span>
+      <div class="body">
+        <h4>Je eerste app online</h4>
+        <div class="theory"><strong>Theorie: het team wordt een AI coding agent (hoofdstuk 13)</strong>Nu doe je wat je de rest van de cursus doet: jij beschrijft wat je wilt, de agent bouwt het, jij controleert en stuurt bij.</div>
+        <p>Ga terug naar het venster met Claude en geef deze opdracht:</p>
+        <div class="prompt">
+<pre>Maak een nieuw project "hallo": een eenvoudige webpagina met mijn naam, de datum van vandaag en één zin over waar ik onderzoek naar doe. Vraag me eerst naar die zin. Zet het project als privé repository op GitHub en zet het met Coolify online op https://hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span>, zonder wachtwoord. Leg bij elke stap kort uit wat je doet.</pre>
+          <button class="cp" type="button">Kopieer de opdracht</button>
+        </div>
+        <ol>
+          <li>Kijk mee en geef toestemming als Claude erom vraagt. Herken je de onderdelen uit de voorbereiding: repository, commit, push, server, domein?</li>
+          <li>Open <b>https://hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span></b> in je browser.</li>
+          <li>Vraag Claude iets te veranderen, bijvoorbeeld een andere kleur. Let op: hij commit, pusht, en Coolify zet de nieuwe versie vanzelf online.</li>
+        </ol>
+        <div class="done-when"><b>Klaar als</b><span>je pagina met een slotje op je eigen domein staat.</span></div>
+      </div>
+    </div>
+
+    <div id="stap10">
+      <span class="num">10</span>
+      <div class="body">
+        <h4>Afronden</h4>
+        <div class="theory"><strong>Theorie: alles samen</strong>Je hebt nu een eigen server met firewall en automatische updates, een AI coding agent, GitHub voor je code en Coolify dat je tools online zet op je eigen domein.</div>
+        <p>Laat je agent nog één keer alles nalopen:</p>
+        <div class="prompt">
+<pre>Controleer mijn server met de skill server-check en vertel me in een paar zinnen wat ik moet weten.</pre>
+          <button class="cp" type="button">Kopieer de opdracht</button>
+        </div>
+        <ul>
+          <li><b>Je verbinding valt weg?</b> Log opnieuw in en hervat je gesprek met <code>cd ~/work &amp;&amp; claude --continue</code>.</li>
+          <li><b>Kosten.</b> Je server kost geld zolang hij bestaat, ook als hij uit staat. Wil je stoppen, verwijder hem dan in Hetzner (Delete). Je code staat veilig op GitHub.</li>
+          <li><b>Volgende keer</b> bouwen we je eigen tool. Neem je idee mee. Je kunt het alvast uitwerken met je agent: <i>Help me mijn idee uit te werken met de skill idea-brief.</i></li>
+        </ul>
+        <div class="done-when"><b>Klaar als</b><span>server-check geen FAIL meer laat zien, en http://<span class="fill" data-fill="ip">JOUW-IP</span>:8000 in je browser <i>niet</i> laadt.</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="ch" id="problemen">
+  <div class="chhead"><span class="eyebrow">Naslag</span><h3>Problemen oplossen</h3></div>
+  <dl class="gloss">
+    <div><dt>Permission denied (publickey)</dt><dd>De server maakt de gebruiker dev nog aan: wacht twee minuten. Blijft het? Dan was je sleutel niet gekozen bij het aanmaken van de server. Roep de begeleider.</dd></div>
+    <div><dt>Connection timed out</dt><dd>De server start nog op, of het IP-adres klopt niet. Controleer het in Hetzner.</dd></div>
+    <div><dt>REMOTE HOST IDENTIFICATION HAS CHANGED</dt><dd>Je hebt een nieuwe server met hetzelfde IP-adres. Typ op je laptop <code>ssh-keygen -R <span class="fill" data-fill="ip">JOUW-IP</span></code> en log opnieuw in.</dd></div>
+    <div><dt>Inrichting MISLUKT</dt><dd>Roep de begeleider. Opnieuw proberen kan met <code>sudo courseware-setup</code>.</dd></div>
+    <div><dt>De Claude-link werkt niet</dt><dd>De link liep over meerdere regels. Maak het venster breder en kopieer hem helemaal.</dd></div>
+    <div><dt>De GitHub-code is verlopen</dt><dd>Vraag Claude om opnieuw te beginnen met inloggen bij GitHub.</dd></div>
+    <div><dt>Geen slotje of een certificaatfout</dt><dd>DNS is nog niet klaar (stap 4), of er staat nog een AAAA-record bij TransIP. Wacht even en probeer het opnieuw.</dd></div>
+    <div><dt>address already in use (tunnel)</dt><dd>Er staat al een tunnel open in een ander venster. Gebruik die, of sluit hem met <kbd>Ctrl</kbd>+<kbd>C</kbd>.</dd></div>
+    <div><dt>Claude vraagt steeds toestemming</dt><dd>Dat hoort zo: zo houd jij de controle. Lees wat er staat. Bij twijfel kies je No en vraag je wat de opdracht doet.</dd></div>
+  </dl>
+</section>
+
+<footer>Vragen? Stel ze aan je agent, of aan de begeleider.</footer>
+
+</div>
+
+<script>
+document.querySelectorAll('.stepper').forEach(function(fig){
+  var items=[].slice.call(fig.querySelectorAll('.steps button'));
+  var els=[].slice.call(fig.querySelectorAll('[data-s],[data-u]'));
+  var prev=fig.querySelector('.prev'),next=fig.querySelector('.next'),count=fig.querySelector('.count');
+  var n=items.length,cur=0;
+  function show(i){
+    cur=Math.max(0,Math.min(n-1,i));
+    var step=cur+1;
+    els.forEach(function(e){
+      var s=e.hasAttribute('data-s')?+e.getAttribute('data-s'):1;
+      var u=e.hasAttribute('data-u')?+e.getAttribute('data-u'):Infinity;
+      var off=step<s||step>u;
+      e.classList.toggle('off',off);
+      e.querySelectorAll('.draw').forEach(function(d){d.classList.toggle('off',off)});
+    });
+    items.forEach(function(b,k){b.classList.toggle('now',k===cur);b.classList.toggle('done',k<cur);b.setAttribute('aria-current',k===cur?'step':'false')});
+    prev.disabled=cur===0;next.disabled=cur===n-1;
+    next.textContent=cur===n-1?'Klaar':'Volgende →';
+    count.textContent='Stap '+step+' van '+n;
+  }
+  next.classList.add('hint');
+  fig.addEventListener('click',function(){next.classList.remove('hint')});
+  prev.addEventListener('click',function(){show(cur-1)});
+  next.addEventListener('click',function(){show(cur+1)});
+  items.forEach(function(b,k){b.addEventListener('click',function(){show(k)})});
+  show(0);
+});
+
+/* Personal values: fill every [data-fill] from the inputs, remember them in this browser only. */
+(function(){
+  var KEY='courseware-setup-values';
+  var clean={
+    ip:function(v){return v.trim().replace(/\s+/g,'')},
+    domain:function(v){return v.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'')}
+  };
+  var vals={};
+  try{vals=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){vals={}}
+  var spans=[].slice.call(document.querySelectorAll('[data-fill]'));
+  spans.forEach(function(s){s.setAttribute('data-default',s.textContent)});
+  var inputs=[].slice.call(document.querySelectorAll('input[data-key]'));
+  function apply(){
+    spans.forEach(function(s){var v=vals[s.getAttribute('data-fill')];s.textContent=v?v:s.getAttribute('data-default')});
+    inputs.forEach(function(i){var v=vals[i.getAttribute('data-key')]||'';if(document.activeElement!==i&&i.value!==v)i.value=v});
+  }
+  inputs.forEach(function(i){
+    i.addEventListener('blur',function(){i.value=vals[i.getAttribute('data-key')]||''});
+    i.addEventListener('input',function(){
+      var k=i.getAttribute('data-key');vals[k]=clean[k]?clean[k](i.value):i.value.trim();
+      try{localStorage.setItem(KEY,JSON.stringify(vals))}catch(e){}
+      apply();
+    });
+  });
+  apply();
+})();
+
+/* Copy buttons: copy the text of the code block or prompt next to the button. */
+document.querySelectorAll('.cp').forEach(function(btn){
+  var label=btn.textContent;
+  btn.addEventListener('click',function(){
+    var pre=btn.parentNode.querySelector('pre');
+    var text=pre.textContent;
+    function done(msg){btn.textContent=msg;setTimeout(function(){btn.textContent=label},2000)}
+    function selectIt(){var r=document.createRange();r.selectNodeContents(pre);var s=window.getSelection();s.removeAllRanges();s.addRange(r);done('Geselecteerd: kopieer met Ctrl+C of Cmd+C')}
+    try{navigator.clipboard.writeText(text).then(function(){done('Gekopieerd')},selectIt)}catch(e){selectIt()}
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+title = "AI coding for research"
+language = "nl"
+summary = "Bouw met een AI coding agent je eigen tools voor onderzoek: van idee tot webapp op je eigen server, met je eigen domeinnaam."
+audience = "Journalisten en onderzoekers zonder programmeerervaring"
+
+# Order of the workshops on the course page; each is a folder in workshops/.
+workshops = ["prep", "setup"]
+
+[skills]
+# Shared skills from skills/ that participants of this course get.
+# Course-specific skills live in this course's skills/ folder and are always included.
+shared = ["courseware", "server-check", "github-login", "coolify", "new-project"]

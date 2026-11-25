@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# coolify-api: use your own Coolify from the server's terminal or a coding agent.
+#
+#   coolify-api login                     ask for the Coolify address and an API token, store them
+#   coolify-api check                     print the Coolify version: proves address and token work
+#   coolify-api GET /servers              any API call; the path comes after /api/v1
+#   coolify-api POST /projects '{"name":"tools"}'
+#   coolify-api deploy <app-uuid>         start a deployment, print the response (with deployment_uuid)
+#   coolify-api wait <deployment-uuid>    wait until a deployment is done; exit 1 when it failed
+#   coolify-api deploy-log <deployment-uuid> [lines]   last lines of a deployment's build log
+#
+# Address and token live in ${COOLIFY_ENV:-~/.config/coolify/env} (mode 600).
+# The token never appears on a command line, so it stays out of `ps` and shell history.
+# API reference: https://coolify.io/docs/api-reference
+set -euo pipefail
+ENV_FILE=${COOLIFY_ENV:-$HOME/.config/coolify/env}
+
+die() { echo "coolify-api: $*" >&2; exit 1; }
+
+load() {
+  [ -f "$ENV_FILE" ] || die "no token stored; run in a terminal on the server: coolify-api login"
+  # shellcheck disable=SC1090
+  . "$ENV_FILE"
+  [ -n "${COOLIFY_URL:-}" ] && [ -n "${COOLIFY_TOKEN:-}" ] || die "$ENV_FILE lacks COOLIFY_URL or COOLIFY_TOKEN"
+}
+
+# api METHOD PATH [JSON]: prints the response body; returns 22 on a non-2xx status.
+api() {
+  local method=$1 path=$2 body=${3:-} out code
+  local args=(-sS -X "$method" -H "Accept: application/json" -w $'\n%{http_code}')
+  [ -n "$body" ] && args+=(-H "Content-Type: application/json" --data "$body")
+  # The header comes from a pipe, so the token is not in curl's argument list.
+  out=$(curl "${args[@]}" -H @<(printf 'Authorization: Bearer %s\n' "$COOLIFY_TOKEN") \
+        "${COOLIFY_URL%/}/api/v1$path") || die "cannot reach $COOLIFY_URL"
+  code=${out##*$'\n'}
+  out=${out%$'\n'*}
+  printf '%s\n' "$out"
+  if [[ $code != 2* ]]; then echo "coolify-api: HTTP $code for $method $path" >&2; return 22; fi
+}
+
+login() {
+  [ -t 0 ] || die "run 'coolify-api login' yourself in a terminal; never paste a token into a chat"
+  local url token
+  read -rp "Adres van je Coolify (bijvoorbeeld https://coolify.jouwdomein.nl): " url
+  read -rsp "API-token (je ziet niet wat je plakt, dat is goed): " token
+  echo
+  url=${url%/}
+  [[ $url == http* ]] || url="https://$url"
+  COOLIFY_URL=$url COOLIFY_TOKEN=$token
+  local version
+  version=$(api GET /version) || die "Coolify accepted neither address nor token; check both and try again"
+  mkdir -p "$(dirname "$ENV_FILE")"
+  (umask 077; printf 'COOLIFY_URL=%q\nCOOLIFY_TOKEN=%q\n' "$url" "$token" >"$ENV_FILE")
+  echo "Gelukt: Coolify $version op $url. Opgeslagen in $ENV_FILE."
+}
+
+deploy() {
+  local uuid=${1:?usage: coolify-api deploy <app-uuid>}
+  local out
+  # POST since Coolify 4.7; older versions only know GET.
+  if out=$(api POST "/deploy?uuid=$uuid&force=false" 2>/dev/null); then
+    printf '%s\n' "$out"
+  else
+    api GET "/deploy?uuid=$uuid&force=false"
+  fi
+}
+
+wait_deploy() {
+  local id=${1:?usage: coolify-api wait <deployment-uuid>} status=""
+  for _ in $(seq 1 120); do
+    status=$(api GET "/deployments/$id" | jq -r '.status')
+    case $status in
+      finished) echo finished; return 0 ;;
+      failed|cancelled*) echo "$status"; return 1 ;;
+    esac
+    sleep 5
+  done
+  echo "still '$status' after 10 minutes"
+  return 1
+}
+
+deploy_log() {
+  local id=${1:?usage: coolify-api deploy-log <deployment-uuid> [lines]} lines=${2:-60}
+  api GET "/deployments/$id" | jq -r '.logs | (fromjson? // .) | if type == "array"
+    then .[] | select(.hidden | not) | .output else . end' | tail -n "$lines"
+}
+
+cmd=${1:-}
+case $cmd in
+  login) login ;;
+  check) load; api GET /version ;;
+  deploy) load; shift; deploy "$@" ;;
+  wait) load; shift; wait_deploy "$@" ;;
+  deploy-log) load; shift; deploy_log "$@" ;;
+  GET|POST|PATCH|PUT|DELETE) load; shift; api "$cmd" "$@" ;;
+  ""|-h|--help|help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$cmd' (coolify-api help)" ;;
+esac

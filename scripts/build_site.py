@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Build the public course site into dist/ (or --out DIR).
+
+  dist/index.html                    all courses
+  dist/<course>/index.html           the course page: its workshops in order
+  dist/<course>/<workshop>/...       a copy of courses/<course>/workshops/<workshop>/site/
+  dist/server/cloud-init.yaml        the server setup, for download
+
+In copied HTML files, <pre ... data-include="path/from/repo/root"></pre> is filled with
+that file's text (HTML-escaped). That is how the setup page shows the cloud-init without
+keeping a second copy of it.
+
+Standard library only (Python 3.11+). Used by the Dockerfile and by scripts/check.py.
+"""
+import argparse
+import html
+import re
+import shutil
+import sys
+import tomllib
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SITE_LANG = "nl"
+LABELS = {
+    "nl": {"self-study": "Zelfstudie", "live": "Workshop", "courses": "Cursussen",
+           "course": "Cursus", "all": "Alle cursussen", "site": "Cursusmateriaal"},
+    "en": {"self-study": "Self-study", "live": "Workshop", "courses": "Courses",
+           "course": "Course", "all": "All courses", "site": "Course material"},
+}
+INCLUDE = re.compile(r'<pre([^>]*?)\sdata-include="([^"]+)"([^>]*)>.*?</pre>', re.S)
+
+
+def load_toml(path):
+    with path.open("rb") as f:
+        return tomllib.load(f)
+
+
+def courses():
+    """[(slug, course, [(slug, workshop)])] in a stable order."""
+    out = []
+    for d in sorted((REPO / "courses").iterdir()):
+        if not (d / "course.toml").is_file():
+            continue
+        course = load_toml(d / "course.toml")
+        workshops = [(w, load_toml(d / "workshops" / w / "workshop.toml")) for w in course.get("workshops", [])]
+        out.append((d.name, course, workshops))
+    return out
+
+
+def fill_includes(text, source):
+    def repl(m):
+        rel = m.group(2)
+        path = (REPO / rel).resolve()
+        if REPO not in path.parents or not path.is_file():
+            sys.exit(f"build: {source}: data-include '{rel}' is not a file in the repository")
+        return f'<pre{m.group(1)} data-include="{rel}"{m.group(3)}>{html.escape(path.read_text(encoding="utf-8"))}</pre>'
+    return INCLUDE.sub(repl, text)
+
+
+def page(lang, title, eyebrow, lead, items, back=None):
+    esc = html.escape
+    rows = "\n".join(
+        f'<li><a href="{esc(href)}"><span class="num">{i}</span><span class="txt">'
+        f'<span class="title">{esc(t)}</span>{f'<span class="meta">{meta}</span>' if meta else ""}'
+        f'<span class="sum">{esc(s)}</span></span></a></li>'
+        for i, (href, t, meta, s) in enumerate(items, 1))
+    nav = f'<a class="back" href="{esc(back[0])}">← {esc(back[1])}</a>' if back else ""
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;
+  --display:"JetBrains Mono",ui-monospace,Menlo,monospace;--body:"Inter","Helvetica Neue",Arial,sans-serif}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;color-scheme:dark}}}}
+:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;color-scheme:dark}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);-webkit-font-smoothing:antialiased;padding:0 16px 4rem}}
+.wrap{{max-width:760px;margin:0 auto}}
+header{{padding:3.5rem 0 2rem;display:flex;flex-direction:column;gap:1rem}}
+.eyebrow{{font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}
+h1{{font-family:var(--display);font-weight:500;font-size:clamp(2rem,6vw,3rem);letter-spacing:-.04em;line-height:1.15;margin:0;text-wrap:balance}}
+.lead{{font-size:1.15rem;color:var(--muted);margin:0;max-width:640px}}
+.back{{color:var(--muted);text-decoration:none;font-size:.9rem}}
+.back:hover{{color:var(--blue)}}
+ol{{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}}
+ol a{{display:grid;grid-template-columns:3rem 1fr;gap:1rem;padding:1.3rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}}
+.num{{font-family:var(--display);font-size:1.6rem;font-weight:500;line-height:1.2}}
+.txt{{display:flex;flex-direction:column;gap:.3rem;min-width:0}}
+.title{{font-family:var(--display);font-size:1.3rem;font-weight:500;letter-spacing:-.02em;line-height:1.3}}
+ol a:hover .title{{color:var(--blue)}}
+.meta{{font-size:.88rem;color:var(--muted)}}
+.chip{{font-family:var(--display);font-size:.75rem;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:0 .4rem;margin-right:.5rem}}
+.chip.live{{border-color:var(--ochre);color:var(--ochre)}}
+.sum{{color:var(--fg)}}
+a:focus-visible{{outline:2px solid var(--blue);outline-offset:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>{nav}<span class="eyebrow">{esc(eyebrow)}</span><h1>{esc(title)}</h1>{f'<p class="lead">{esc(lead)}</p>' if lead else ""}</header>
+<ol>
+{rows}
+</ol>
+</div>
+</body>
+</html>
+"""
+
+
+def build(out):
+    out = Path(out)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    all_courses = courses()
+    site_labels = LABELS[SITE_LANG]
+    course_items = []
+    for slug, course, workshops in all_courses:
+        lang = course.get("language", SITE_LANG)
+        lab = LABELS.get(lang, LABELS["en"])
+        items = []
+        for w, ws in workshops:
+            src = REPO / "courses" / slug / "workshops" / w / "site"
+            dst = out / slug / w
+            shutil.copytree(src, dst)
+            for f in dst.rglob("*.html"):
+                f.write_text(fill_includes(f.read_text(encoding="utf-8"), f.relative_to(out)), encoding="utf-8")
+            kind = ws.get("kind", "self-study")
+            meta = (f'<span class="chip{" live" if kind == "live" else ""}">{html.escape(lab.get(kind, kind))}</span>'
+                    f'{html.escape(ws.get("duration", ""))}')
+            items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", "")))
+        (out / slug / "index.html").write_text(
+            page(lang, course.get("title", slug), lab["course"], course.get("summary", ""), items,
+                 back=("../", lab["all"])), encoding="utf-8")
+        course_items.append((f"{slug}/", course.get("title", slug), "", course.get("summary", "")))
+    (out / "index.html").write_text(
+        page(SITE_LANG, site_labels["courses"], site_labels["site"], "", course_items), encoding="utf-8")
+    (out / "server").mkdir()
+    shutil.copy2(REPO / "server" / "cloud-init.yaml", out / "server" / "cloud-init.yaml")
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--out", default=str(REPO / "dist"))
+    out = build(p.parse_args().out)
+    print(f"built {out}: {sum(1 for _ in out.rglob('*') if _.is_file())} files")
+
+
+if __name__ == "__main__":
+    main()
