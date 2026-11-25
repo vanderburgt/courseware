@@ -10,30 +10,25 @@ workshops = ["prep", "setup"]
 outcomes_heading = "Aan het eind van de workshop"
 
 [[outcomes]]
-title = "Je snapt hoe software werkt"
+title = "Begrijp je hoe software werkt"
 text = "Frontend, backend, database, API's en Git: je kent de onderdelen en weet hoe ze samenwerken."
 
 [[outcomes]]
-title = "Je hebt je eigen server"
-text = "In een datacenter van Hetzner, beveiligd met een firewall en automatische updates."
+title = "Kun je met AI coding agents werken"
+text = "Jij beschrijft wat je wilt, de agent schrijft de code en zet je tool online."
 
 [[outcomes]]
-title = "Je werkt met een AI coding agent"
-text = "Jij beschrijft wat je wilt, Claude Code schrijft de code en zet je tool online."
-
-[[outcomes]]
-title = "Je code staat op GitHub"
-text = "In je eigen repositories, met de geschiedenis van elke wijziging."
-
-[[outcomes]]
-title = "Je eerste tool staat online"
+title = "Heb je een eigen tool online"
 text = "Met een slotje (https) op je eigen domeinnaam."
 
 [[outcomes]]
-title = "Je kunt zelf verder"
-text = "De setup is van jou: na de cursus bouw je verder aan tools voor je eigen onderzoek."
+title = "Heb je een eigen server"
+text = "In een datacenter van Hetzner, beveiligd met een firewall en automatische updates."
 
-[skills]
-# Shared skills from skills/ that participants of this course get.
-# Course-specific skills live in this course's skills/ folder and are always included.
-shared = ["courseware", "server-check", "github-login", "coolify", "new-project"]
+[[outcomes]]
+title = "Staat je code op GitHub"
+text = "In je eigen repositories, met de geschiedenis van elke wijziging."
+
+[[outcomes]]
+title = "Kun je zelf verder bouwen"
+text = "De setup blijft van jou: ook na de cursus werk je verder aan tools voor je eigen onderzoek."

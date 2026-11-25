@@ -28,9 +28,9 @@ LABELS = {
     "en": {"self-study": "Self-study", "live": "Workshop", "courses": "Courses",
            "course": "Course", "all": "All courses", "site": "Course material", "outcomes": "What you achieve"},
 }
-# A filled circle with a check that draws itself (pathLength 1 keeps the dash maths simple).
+# A small green check on a soft disc.
 CHECK = ('<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/>'
-         '<path pathLength="1" d="M7.2 12.4l3.1 3.1 6.5-6.6"/></svg>')
+         '<path d="M7.4 12.4l3 3 6.2-6.3"/></svg>')
 INCLUDE = re.compile(r'<pre([^>]*?)\sdata-include="([^"]+)"([^>]*)>.*?</pre>', re.S)
 
 
@@ -73,11 +73,21 @@ def page(lang, title, eyebrow, lead, items, back=None, outcomes=None):
         lis = "\n".join(lis)
         goals = (f'<section class="outcomes" aria-labelledby="outcomes-h"><h2 id="outcomes-h">{esc(heading)}</h2>'
                  f'<ul>\n{lis}\n</ul></section>')
-    rows = "\n".join(
-        f'<li><a href="{esc(href)}"><span class="num">{i}</span><span class="txt">'
-        f'<span class="title">{esc(t)}</span>{f'<span class="meta">{meta}</span>' if meta else ""}'
-        f'<span class="sum">{esc(s)}</span></span></a></li>'
-        for i, (href, t, meta, s) in enumerate(items, 1))
+    rows = []
+    for i, (href, t, meta, s, *rest) in enumerate(items, 1):
+        hl = rest[0] if rest else {}
+        top = cta = ""
+        if hl.get("highlight"):
+            note = f'<span class="badge-note">{esc(hl["highlight_note"])}</span>' if hl.get("highlight_note") else ""
+            top = f'<span class="badge-row"><span class="badge">{esc(hl["highlight"])}</span>{note}</span>'
+        if hl.get("cta"):
+            cta = f'<span class="cta">{esc(hl["cta"])} <span aria-hidden="true">→</span></span>'
+        meta_html = f'<span class="meta">{meta}</span>' if meta else ""
+        cls = ' class="hl"' if top or cta else ""
+        rows.append(
+            f'<li{cls}><a href="{esc(href)}"><span class="num">{i}</span><span class="txt">'
+            f'{top}<span class="title">{esc(t)}</span>{meta_html}<span class="sum">{esc(s)}</span>{cta}</span></a></li>')
+    rows = "\n".join(rows)
     nav = f'<a class="back" href="{esc(back[0])}">← {esc(back[1])}</a>' if back else ""
     return f"""<!doctype html>
 <html lang="{lang}">
@@ -88,10 +98,10 @@ def page(lang, title, eyebrow, lead, items, back=None, outcomes=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;--green:#16a34a;--on-green:#fff;
+:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;--green:#16a34a;--green-soft:#e3f4e8;--on-blue:#fff;
   --display:"JetBrains Mono",ui-monospace,Menlo,monospace;--body:"Inter","Helvetica Neue",Arial,sans-serif}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--on-green:#0a0a0a;color-scheme:dark}}}}
-:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--on-green:#0a0a0a;color-scheme:dark}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--green-soft:#15291c;--on-blue:#0a0a0a;color-scheme:dark}}}}
+:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--green-soft:#15291c;--on-blue:#0a0a0a;color-scheme:dark}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);-webkit-font-smoothing:antialiased;padding:0 16px 4rem}}
 .wrap{{max-width:760px;margin:0 auto}}
@@ -112,20 +122,29 @@ ol a:hover .title{{color:var(--blue)}}
 .chip.live{{border-color:var(--ochre);color:var(--ochre)}}
 .sum{{color:var(--fg)}}
 a:focus-visible{{outline:2px solid var(--blue);outline-offset:2px}}
-.outcomes{{margin:0 0 2.5rem;padding:1.4rem 1.5rem 1.6rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}}
-.outcomes h2{{margin:0 0 1.1rem;font:500 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}
-.outcomes ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1.1rem 1.8rem}}
-.outcomes li{{display:grid;grid-template-columns:28px 1fr;gap:.85rem;align-items:start}}
-.outcomes li > span{{display:flex;flex-direction:column;gap:.15rem;min-width:0}}
-.outcomes b{{font-weight:600;line-height:1.4;padding-top:.15rem}}
-.outcomes li span span{{color:var(--muted);font-size:.95rem;line-height:1.5}}
-.check{{width:28px;height:28px;flex:none}}
-.check circle{{fill:var(--green);transform-origin:center;animation:pop .35s cubic-bezier(.3,1.6,.6,1) backwards;animation-delay:calc(var(--i) * 110ms + 150ms)}}
-.check path{{fill:none;stroke:var(--on-green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:0;
-  animation:tick .4s ease-out backwards;animation-delay:calc(var(--i) * 110ms + 380ms)}}
-@keyframes pop{{from{{transform:scale(.4);opacity:0}}}}
-@keyframes tick{{from{{stroke-dashoffset:1.05}}}}
-@media (prefers-reduced-motion:reduce){{.check circle,.check path{{animation:none}}}}
+.outcomes{{margin:.2rem 0 2.6rem}}
+.outcomes h2{{margin:0 0 .9rem;font:500 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}}
+.outcomes ul{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:.9rem 2rem}}
+.outcomes li{{display:grid;grid-template-columns:18px 1fr;gap:.7rem;align-items:start}}
+.outcomes li > span{{display:flex;flex-direction:column;min-width:0}}
+.outcomes b{{font-weight:600;font-size:.98rem;line-height:1.45}}
+.outcomes li span span{{color:var(--muted);font-size:.92rem;line-height:1.5}}
+.check{{width:18px;height:18px;margin-top:.2rem}}
+.check circle{{fill:var(--green-soft)}}
+.check path{{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}}
+ol:has(> li.hl:first-child){{border-top:0}}
+li.hl a{{margin:0 0 .6rem;padding:1.4rem 1.4rem 1.5rem 1.1rem;border:2px solid var(--blue);border-radius:14px;background:var(--panel);
+  box-shadow:0 14px 34px -18px var(--blue)}}
+li.hl .num{{color:var(--blue)}}
+li.hl .title{{font-size:1.45rem}}
+.badge-row{{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;margin-bottom:.15rem}}
+.badge{{font:600 .7rem var(--body);letter-spacing:.09em;text-transform:uppercase;background:var(--blue);color:var(--on-blue);border-radius:4px;padding:.18rem .5rem}}
+.badge-note{{font-size:.9rem;font-weight:600;color:var(--blue)}}
+.cta{{align-self:flex-start;margin-top:.7rem;padding:.6rem 1.2rem;border-radius:999px;background:var(--blue);color:var(--on-blue);font-weight:600;font-size:.98rem;
+  transition:transform .15s ease}}
+li.hl a:hover .cta{{transform:translateX(3px)}}
+li.hl a:hover .title{{color:var(--fg)}}
+@media (prefers-reduced-motion:reduce){{.cta{{transition:none}}}}
 </style>
 </head>
 <body>
@@ -162,7 +181,8 @@ def build(out):
             kind = ws.get("kind", "self-study")
             meta = (f'<span class="chip{" live" if kind == "live" else ""}">{html.escape(lab.get(kind, kind))}</span>'
                     f'{html.escape(ws.get("duration", ""))}')
-            items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", "")))
+            items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", ""),
+                          {k: ws[k] for k in ("highlight", "highlight_note", "cta") if ws.get(k)}))
         (out / slug / "index.html").write_text(
             page(lang, course.get("title", slug), lab["course"], course.get("summary", ""), items,
                  back=("../", lab["all"]),
