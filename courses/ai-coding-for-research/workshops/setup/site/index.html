@@ -430,7 +430,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <ol>
           <li>Log in op <a href="https://console.hetzner.com" target="_blank" rel="noopener">console.hetzner.com</a> en maak een nieuw project: <b>werkplek</b>. Open het.</li>
           <li>Ga naar <b>Security</b> › <b>SSH keys</b> › <b>Add SSH key</b>. Plak de regel uit stap 1, noem hem <b>laptop</b> en vink <b>Set as default key</b> aan.</li>
-          <li>Ga naar <b>Firewalls</b> › <b>Create Firewall</b>. Bij Inbound staan al twee regels: SSH (poort 22) en ICMP. Voeg er twee toe: <b>TCP</b> poort <b>80</b> en <b>TCP</b> poort <b>443</b>. Aan Outbound verander je niets. Noem de firewall <b>werkplek</b> en maak hem aan.</li>
+          <li>Ga naar <b>Firewalls</b> › <b>Create Firewall</b>. Bij Inbound staan al twee regels: SSH (poort 22) en ICMP. Voeg er twee toe: <b>TCP</b> poort <b>80</b> en <b>TCP</b> poort <b>443</b>. Laat bij alle regels de bron (Source) op <b>Any IPv4</b> en <b>Any IPv6</b> staan: zo kun je overal inloggen, ook thuis of op je werk. Aan Outbound verander je niets. Noem de firewall <b>werkplek</b> en maak hem aan.</li>
         </ol>
         <div class="done-when"><b>Klaar als</b><span>je SSH-sleutel in de lijst staat en je firewall vier inkomende regels heeft: 22, 80, 443 en ICMP.</span></div>
       </div>

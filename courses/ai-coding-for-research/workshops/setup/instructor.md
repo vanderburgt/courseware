@@ -31,7 +31,7 @@ Participants have no technical background. They do six hands-on steps (SSH key, 
 | Time | Step | Watch for |
 |---|---|---|
 | 0:00 | Overview, step 1 | Windows: `ssh-keygen` missing means the OpenSSH client is off (Settings › Apps › Optional features). Existing key: answer `n` to overwrite. |
-| 0:15 | Steps 2–3 | Firewall with 80 and 443 attached at creation; image Ubuntu 24.04 (not the Coolify app); type CX23; SSH key ticked. |
+| 0:15 | Steps 2–3 | Firewall with 80 and 443, source Any for every rule (not restricted to the venue's IP), attached at creation; image Ubuntu 24.04 (not the Coolify app); type CX23; SSH key ticked. |
 | 0:35 | Step 4 | DNS while the server installs. TransIP parking records (A and AAAA for `@`, `*`, `www`) must go. |
 | 0:45 | Steps 5–6 | `server-status` must say ready before `claude`. |
 | 1:00 | Step 7 | The agent drives GitHub login, clone, install, Coolify. Codes expire after 15 minutes. |
@@ -65,7 +65,7 @@ Per participant, track: IP, domain, step reached, problems. A sheet with a colum
 - **Network.** The Hetzner Cloud Firewall lets in only 22, 80, 443 and ICMP. On the server, ufw does the same for host services, and `courseware-docker-guard` (a `DOCKER-USER` rule) lets the internet reach containers only on 80 and 443, because Docker-published ports bypass ufw. So Coolify's own ports (8000, 6001, 6002) are closed twice, even if a participant gets the Hetzner firewall wrong.
 - **Coolify.** No public dashboard and no public API. The admin account is created by the setup with a random password, so the "first visitor becomes admin" race does not exist; sign-up is off. The agent uses the API on `http://localhost:8000` with a root token in `~/.config/coolify/env` (mode 600). That adds no privilege: `dev` already has sudo. The participant sees the admin login only in their own terminal (`coolify-api admin`), never in the chat.
 - **Deployments.** Coolify pulls private repositories with a read-only deploy key per repository. GitHub cannot reach Coolify, so there are no webhooks; the agent deploys after each push.
-- **SSH.** Keys only. Root keeps key login because Coolify manages its host over SSH as root (`PermitRootLogin prohibit-password`). Participants log in as `dev`. The participant's laptop key has no passphrase, a deliberate simplification: the key is as safe as their laptop login.
+- **SSH.** Port 22 is open to any source on purpose: participants work from the venue, home and the office, and cannot maintain an IP allowlist. What protects it is key-only login (no password to guess, so mass brute-forcing gets nowhere) and daily security updates for OpenSSH itself. The step up, for participants who want it later, is Tailscale: SSH only over their private tailnet, port 22 closed in the Hetzner firewall, and the Hetzner web console as the way back in. Keys only. Root keeps key login because Coolify manages its host over SSH as root (`PermitRootLogin prohibit-password`). Participants log in as `dev`. The participant's laptop key has no passphrase, a deliberate simplification: the key is as safe as their laptop login.
 - **The agent.** `dev` has passwordless sudo so the agent does not get stuck on password prompts. Claude Code still asks before each command that changes something (read-only setup commands are pre-approved in `~/.claude/settings.json`), and the workspace AGENTS.md tells it to keep away from Coolify internals, firewall and SSH settings.
 - **Updates.** Unattended security upgrades daily, automatic reboot at 04:00 when needed. Coolify updates itself.
 
