@@ -39,7 +39,7 @@ swap:
 # agent can install packages; every sudo still shows up as a permission prompt.
 users:
   - name: dev
-    gecos: Werkplek
+    gecos: AI-setup
     shell: /bin/bash
     groups: [sudo]
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -87,7 +87,7 @@ write_files:
       # Is the courseware setup of this server done? Shown at every login.
       S=/var/lib/courseware
       if [ -f "$S/ready" ]; then
-        echo "Werkplek klaar. Start je agent met:  claude"
+        echo "AI-setup klaar. Start je agent met: claude"
       elif [ -f "$S/failed" ]; then
         echo "Inrichting MISLUKT bij: $(cat "$S/failed"). Roep de begeleider."
         echo "Opnieuw proberen: sudo courseware-setup   Logboek: less /var/log/courseware-setup.log"
@@ -151,9 +151,9 @@ write_files:
 
       You are a coding agent on a course participant's new server. The participant has no technical background. Speak their language (Dutch unless they write in another one), in short plain sentences. Before each step, say in one sentence what you will do. When they have to do something, tell them exactly what and wait.
 
-      When they ask you to set up their workspace (for example "Richt mijn werkplek in voor de cursus ..."):
+      When they ask you to set up their workspace (for example "Stel mijn AI-setup in voor de cursus ..."):
 
-      1. Run `server-status`. Go on only when it says `Werkplek klaar`. While the setup still runs, tell them and check again every 30 seconds.
+      1. Run `server-status`. Go on only when it says `AI-setup klaar`. While the setup still runs, tell them and check again every 30 seconds.
       2. GitHub login, unless `gh auth status` already succeeds. Run
          `mkdir -p ~/.cache && nohup gh auth login --hostname github.com --git-protocol https --web </dev/null >~/.cache/gh-login.log 2>&1 &`,
          wait 3 seconds and read the one-time code in `~/.cache/gh-login.log`. Tell them: open github.com/login/device on your laptop, type the code, click Continue and then Authorize. Check `gh auth status` every 10 seconds until it succeeds. The code expires after 15 minutes; then start this step again. Afterwards run `gh auth setup-git`.
@@ -212,7 +212,7 @@ write_files:
       trap 'echo "!! failed during: $(cat "$STATE/step")"; cp "$STATE/step" "$STATE/failed"' ERR
       as_dev() { sudo -iu "$USER_NAME" bash -c "$1"; }
 
-      step "Werkplek voor $USER_NAME"
+      step "Gebruiker $USER_NAME en werkmap"
       install -d -m 700 -o "$USER_NAME" -g "$USER_NAME" "$HOME_DIR/.ssh"
       # The keys you chose at Hetzner, without Coolify's own key.
       grep -v -i 'coolify' /root/.ssh/authorized_keys >"$HOME_DIR/.ssh/authorized_keys" || true
@@ -265,13 +265,13 @@ write_files:
       # claim it through the web page. The dashboard is never opened to the internet.
       ADMIN_FILE=$STATE/coolify-admin
       if [ ! -s "$ADMIN_FILE" ]; then
-        (umask 077; printf 'ADMIN_EMAIL=%q\nADMIN_PASSWORD=%q\n' werkplek@example.com \
+        (umask 077; printf 'ADMIN_EMAIL=%q\nADMIN_PASSWORD=%q\n' ai-setup@example.com \
           "$(openssl rand -base64 24 | tr -d '/+=\n')Aa1!" >"$ADMIN_FILE")
       fi
       . "$ADMIN_FILE"
       if ! docker inspect coolify >/dev/null 2>&1; then
         curl -fsSL https://cdn.coollabs.io/coolify/install.sh |
-          ROOT_USERNAME=werkplek ROOT_USER_EMAIL="$ADMIN_EMAIL" ROOT_USER_PASSWORD="$ADMIN_PASSWORD" bash -s "$COOLIFY_VERSION"
+          ROOT_USERNAME=ai-setup ROOT_USER_EMAIL="$ADMIN_EMAIL" ROOT_USER_PASSWORD="$ADMIN_PASSWORD" bash -s "$COOLIFY_VERSION"
       fi
       sed -i '/^ROOT_USER/d' /data/coolify/source/.env
 

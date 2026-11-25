@@ -44,7 +44,7 @@ Hetzner's *Coolify* app ([hetznercloud/apps](https://github.com/hetznercloud/app
 2. Create a CX23 in a test project with the file as user data, for example with the [hcloud CLI](https://github.com/hetznercloud/cli):
    ```bash
    hcloud server create --name cw-test --type cx23 --image ubuntu-24.04 --location nbg1 \
-     --ssh-key laptop --firewall werkplek --user-data-from-file server/cloud-init.yaml
+     --ssh-key laptop --firewall ai-setup --user-data-from-file server/cloud-init.yaml
    ```
 3. `ssh dev@<ip>`, wait for `server-status`, then follow the setup page to the end and run `~/courseware/skills/server-check/scripts/check.sh`.
 4. From outside: `curl -m 5 http://<ip>:8000` must time out. Open 8000 in the Hetzner firewall for a minute and try again: it must still time out (the host rule).

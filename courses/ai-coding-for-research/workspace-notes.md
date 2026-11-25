@@ -1,4 +1,4 @@
-## Mijn werkplek
+## Mijn AI-setup
 
 <!-- De agent vult dit in tijdens de setup. Je mag dit deel zelf aanvullen. -->
 

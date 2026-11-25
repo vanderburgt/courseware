@@ -29,7 +29,7 @@ coolify-api GET /servers  | jq -r '.[] | "\(.uuid)  \(.name)  \(.settings.wildca
 coolify-api GET /projects | jq -r '.[] | "\(.uuid)  \(.name)"'
 ```
 
-The participant's domain is under "Mijn werkplek" in `~/work/AGENTS.md`. The localhost server's wildcard domain should be `https://<domain>`; set it if it is missing:
+The participant's domain is under "Mijn AI-setup" in `~/work/AGENTS.md`. The localhost server's wildcard domain should be `https://<domain>`; set it if it is missing:
 
 ```bash
 coolify-api PATCH /servers/<server-uuid> '{"wildcard_domain":"https://<domain>"}'

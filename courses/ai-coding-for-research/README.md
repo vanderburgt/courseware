@@ -7,7 +7,7 @@ Journalists and researchers without programming experience build their own resea
 | # | Folder | Title | Kind | Participant page |
 |---|---|---|---|---|
 | 1 | `workshops/prep` | Hoe software werkt | self-study at home, 2–2.5 h | `site/index.html` |
-| 2 | `workshops/setup` | Je eigen werkplek | live, 3 h, under supervision | `site/index.html`, instructor notes in `instructor.md` |
+| 2 | `workshops/setup` | Je eigen AI-setup | live, 3 h, under supervision | `site/index.html`, instructor notes in `instructor.md` |
 
 The order and the shared skills are set in `course.toml`.
 
@@ -35,4 +35,4 @@ Monthly cost for a participant, as of November 2026: CX23 about €5.50–6 plus
 
 ## Participant workspace
 
-`workspace.md` becomes the generated block of `~/work/AGENTS.md` (`{{skills}}` and the other placeholders are filled in by `courseware install`). `workspace-notes.md` is written once below it: the "Mijn werkplek" section the agent fills in during setup and the participant can extend.
+`workspace.md` becomes the generated block of `~/work/AGENTS.md` (`{{skills}}` and the other placeholders are filled in by `courseware install`). `workspace-notes.md` is written once below it: the "Mijn AI-setup" section the agent fills in during setup and the participant can extend.

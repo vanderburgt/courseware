@@ -59,6 +59,6 @@ The noreply address keeps the participant's own e-mail out of public commits. Sh
 gh api user -q .login && git config --global --get user.email
 ```
 
-Write the GitHub username under "Mijn werkplek" in `~/work/AGENTS.md` (outside the courseware block).
+Write the GitHub username under "Mijn AI-setup" in `~/work/AGENTS.md` (outside the courseware block).
 
 The default `gh` scopes (repo, read:org, gist) let you create private repositories and push. They do not allow deleting repositories; that stays a manual step on github.com, on purpose.

@@ -14,7 +14,7 @@ courses/<course>/
   course.toml               title, language, summary, workshop order, shared skills to include
   README.md                 overview for instructors
   workspace.md              becomes the course block of ~/work/AGENTS.md on a participant's server
-  workspace-notes.md        written once below it ("Mijn werkplek"), then the participant's
+  workspace-notes.md        written once below it ("Mijn AI-setup"), then the participant's
   skills/<skill>/SKILL.md   skills only this course uses
   workshops/<workshop>/
     workshop.toml           title, kind (self-study | live), duration, summary
@@ -38,7 +38,7 @@ Dockerfile, deploy/         nginx image serving dist/
 ## How a participant gets set up
 
 1. **Prep at home** (`workshops/prep`): how software works, and accounts at Hetzner, a domain registrar, GitHub and Claude.
-2. **Setup on the day** (`workshops/setup`), under supervision. The participant does: SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → CX23 with Ubuntu 24.04 and `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → one sentence: "Richt mijn werkplek in voor de cursus …". The agent then follows the placeholder `~/work/AGENTS.md` from the cloud-init: GitHub device login (the participant types a code), clone this repository, `INSTALL.md` (`courseware install`, git identity, the participant's domain into Coolify, server check). Then the first app online.
+2. **Setup on the day** (`workshops/setup`), under supervision. The participant does: SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → CX23 with Ubuntu 24.04 and `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → one sentence: "Stel mijn AI-setup in voor de cursus …". The agent then follows the placeholder `~/work/AGENTS.md` from the cloud-init: GitHub device login (the participant types a code), clone this repository, `INSTALL.md` (`courseware install`, git identity, the participant's domain into Coolify, server check). Then the first app online.
 
 Coolify is never reachable from the internet: the cloud-init creates its admin account and an API token for the agent, which works on `http://localhost:8000`. Details in `server/README.md`.
 

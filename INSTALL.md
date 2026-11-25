@@ -25,7 +25,7 @@ The noreply address keeps their own e-mail address out of their commits. No need
 
 ## 3. Their domain
 
-Ask: "Welke domeinnaam heb je geregistreerd?" Write it, without `www` or `https://`, under "Mijn werkplek" in `~/work/AGENTS.md` (below the courseware block), together with:
+Ask: "Welke domeinnaam heb je geregistreerd?" Write it, without `www` or `https://`, under "Mijn AI-setup" in `~/work/AGENTS.md` (below the courseware block), together with:
 
 - Server: `curl -s http://169.254.169.254/hetzner/v1/metadata/public-ipv4`
 - Coolify: `alleen via de server (http://localhost:8000); dashboard: coolify-api admin`

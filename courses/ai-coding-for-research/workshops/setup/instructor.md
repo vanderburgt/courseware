@@ -9,7 +9,7 @@ The participant page is `site/index.html`. Participants do the [prep](../prep/) 
 Participants have no technical background. They do six hands-on steps (SSH key, Hetzner, server, DNS, login, Claude login); after that the agent does the work and they approve, type one GitHub code and answer one question (their domain).
 
 - The cloud-init installs everything, creates the Coolify admin account (random password), switches Coolify's sign-up off and its API on, and stores an API token for the agent. No participant ever sees the Coolify registration page.
-- The cloud-init also leaves a placeholder `~/work/AGENTS.md` that tells the agent how to set up the workspace. The participant types one sentence ("Richt mijn werkplek in voor de cursus AI coding for research."); the agent logs in to GitHub (device code), clones this repository (public, no invitation needed), runs `INSTALL.md` (course install, git identity, domain into Coolify, server check) and asks for a restart.
+- The cloud-init also leaves a placeholder `~/work/AGENTS.md` that tells the agent how to set up the workspace. The participant types one sentence ("Stel mijn AI-setup in voor de cursus AI coding for research."); the agent logs in to GitHub (device code), clones this repository (public, no invitation needed), runs `INSTALL.md` (course install, git identity, domain into Coolify, server check) and asks for a restart.
 - Coolify's dashboard is never on the internet. Participants don't need it; `site/index.html` has an optional "Coolify zelf bekijken" section (SSH tunnel plus `coolify-api admin` for the login).
 
 ## A week before

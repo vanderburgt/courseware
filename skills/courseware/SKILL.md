@@ -20,7 +20,7 @@ courseware install <course>  # first install, or switch course
 
 What install does:
 - links each skill of the course into the skill folder of each harness (`~/.claude/skills`, `~/.agents/skills`, `~/.hermes/skills`) and tools from a skill's `bin/` into `~/.local/bin`;
-- writes the course block in `~/work/AGENTS.md` between `<!-- courseware:begin ... -->` and `<!-- courseware:end -->`. Text outside that block (the participant's notes, "Mijn werkplek") is kept on every update;
+- writes the course block in `~/work/AGENTS.md` between `<!-- courseware:begin ... -->` and `<!-- courseware:end -->`. Text outside that block (the participant's notes, "Mijn AI-setup") is kept on every update;
 - writes `~/work/CLAUDE.md` with `@AGENTS.md`, so Claude Code reads the same file.
 
 After an install or update, tell the participant to restart the agent in `~/work` (Claude Code: `/exit`, then `claude`), because skills and AGENTS.md are read at startup.

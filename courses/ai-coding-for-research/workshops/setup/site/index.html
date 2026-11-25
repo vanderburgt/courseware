@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Je eigen werkplek</title>
+<title>Je eigen AI-setup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
@@ -244,6 +244,7 @@ footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
 .fill{color:var(--term-ochre)}
 .prose .fill,.assign .fill,.gloss .fill{color:var(--ochre);font-family:var(--mono);font-size:.92em}
 .done-when{display:flex;gap:.5rem;align-items:baseline;font-size:.95rem;border-top:1px dashed var(--line);padding-top:.6rem;margin-top:.2rem}
+@media (max-width:560px){.done-when{flex-direction:column;gap:.15rem}}
 .done-when b{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);white-space:nowrap}
 .assign .body > p{margin:0}
 .assign .note{font-size:.92rem;color:var(--muted)}
@@ -271,7 +272,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
 <header class="hero">
   <div>
     <span class="eyebrow">Workshop, dag 1</span>
-    <h1>Je eigen werkplek</h1>
+    <h1>Je eigen AI-setup</h1>
     <p class="lead">Vandaag richt je je eigen server in. Daarop werkt straks je AI coding agent, en daar zet je je tools online, op je eigen domeinnaam. Aan het eind van de dag staat je eerste app op internet.</p>
   </div>
 </header>
@@ -284,20 +285,20 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro.</li>
       <li>Een idee voor een tool voor je eigen onderzoek, als je dat al hebt.</li>
     </ul>
-    <p>Werk de stappen op volgorde af. Elke stap eindigt met <b style="color:var(--green)">Klaar als</b>: zo weet je of je door kunt. Kom je vast te zitten, steek dan je hand op.</p>
+    <p>Werk de stappen op volgorde af. Onder elke stap staat <b style="color:var(--green)">Dit deel is klaar als:</b> met daarachter wat je dan ziet. Zo weet je of je door kunt. Kom je vast te zitten, steek dan je hand op.</p>
     <p>Het meeste werk doe je zelf in de eerste zes stappen. Daarna neemt je AI coding agent het over: jij geeft opdrachten en kijkt mee.</p>
   </div>
   <div>
     <span class="label">Ongeveer twee uur, met pauze</span>
     <ol class="toc">
-      <li><a href="#overzicht"><span class="n">Overzicht</span><span>Hoe je werkplek eruitziet</span><span class="min">5 min</span></a></li>
-      <li><a href="#stap1"><span class="n">Stap 1</span><span>Een sleutel voor je server</span><span class="min">10 min</span></a></li>
+      <li><a href="#overzicht"><span class="n">Overzicht</span><span>Hoe je AI-setup eruitziet</span><span class="min">5 min</span></a></li>
+      <li><a href="#stap1"><span class="n">Stap 1</span><span>Een sleutel (key) voor je server</span><span class="min">10 min</span></a></li>
       <li><a href="#stap2"><span class="n">Stap 2</span><span>Hetzner voorbereiden</span><span class="min">10 min</span></a></li>
       <li><a href="#stap3"><span class="n">Stap 3</span><span>De server aanmaken</span><span class="min">10 min</span></a></li>
       <li><a href="#stap4"><span class="n">Stap 4</span><span>Je domein naar je server</span><span class="min">10 min</span></a></li>
       <li><a href="#stap5"><span class="n">Stap 5</span><span>Inloggen op je server</span><span class="min">10 min</span></a></li>
       <li><a href="#stap6"><span class="n">Stap 6</span><span>Inloggen bij Claude Code</span><span class="min">5 min</span></a></li>
-      <li><a href="#stap7"><span class="n">Stap 7</span><span>Je agent richt de werkplek in</span><span class="min">15 min</span></a></li>
+      <li><a href="#stap7"><span class="n">Stap 7</span><span>Je agent stelt je AI-setup in</span><span class="min">15 min</span></a></li>
       <li><a href="#stap8"><span class="n">Stap 8</span><span>Je eerste app online</span><span class="min">20 min</span></a></li>
       <li><a href="#stap9"><span class="n">Stap 9</span><span>Afronden</span><span class="min">10 min</span></a></li>
       <li><a href="#problemen"><span class="n">Naslag</span><span>Problemen oplossen</span><span class="min"></span></a></li>
@@ -317,7 +318,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
 <!-- OVERZICHT -->
 <div class="part" id="overzicht">
   <span class="eyebrow">Overzicht</span>
-  <h2>Hoe je werkplek eruitziet</h2>
+  <h2>Hoe je AI-setup eruitziet</h2>
   <p>In de voorbereiding zag je hoe een webapp op een server in een datacenter draait. Vandaag zet je zo'n server neer, en alles wat erbij hoort.</p>
 </div>
 
@@ -328,7 +329,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <rect class="bezel" x="20" y="150" width="190" height="122" rx="9"/>
         <rect class="term" x="28" y="158" width="174" height="106" rx="3"/>
         <text class="c x termtxt" x="38" y="184">$ ssh dev@...</text>
-        <text class="c x termok" x="38" y="206">Werkplek klaar.</text>
+        <text class="c x termok" x="38" y="206">AI-setup klaar.</text>
         <text class="c x termtxt" x="38" y="228">$ claude</text>
         <path class="alu" d="M8,274 H222 V279 Q222,286 210,288 H20 Q8,286 8,279 Z"/>
         <rect class="alud" x="20" y="271" width="190" height="3"/>
@@ -396,7 +397,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
 <!-- STAPPEN -->
 <div class="part" id="stappen">
   <span class="eyebrow">Stappen</span>
-  <h2>Je werkplek inrichten</h2>
+  <h2>Je setup instellen</h2>
   <p>Negen stappen. Bij elke stap staat welk deel van de voorbereiding erbij hoort.</p>
 </div>
 
@@ -406,19 +407,19 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <div id="stap1">
       <span class="num">1</span>
       <div class="body">
-        <h4>Een sleutel voor je server</h4>
-        <div class="theory"><strong>Theorie: inloggen met een sleutel</strong>Je logt op je server niet in met een wachtwoord, maar met een sleutel. Die bestaat uit twee delen. Het geheime deel blijft op je laptop, het openbare deel geef je aan Hetzner. Alleen wie het geheime deel heeft, komt binnen.</div>
+        <h4>Een sleutel (key) voor je server</h4>
+        <div class="theory"><strong>Theorie: inloggen met een sleutel</strong>Je logt op je server niet in met een wachtwoord, maar met een sleutel. Die bestaat uit twee delen. Het geheime deel blijft op je laptop, het publieke deel geef je aan Hetzner. Alleen wie het geheime deel heeft, komt binnen.</div>
         <ol>
           <li>Open de terminal. Mac: druk <kbd>Cmd</kbd>+<kbd>spatie</kbd>, typ Terminal en druk op Enter. Windows: open Start, typ PowerShell en open het.</li>
           <li>Maak de sleutel. Plak deze regel en druk op Enter:</li>
         </ol>
-        <div class="cmd"><pre class="code">ssh-keygen -t ed25519 -C "werkplek"</pre><button class="cp" type="button">Kopieer</button></div>
+        <div class="cmd"><pre class="code">ssh-keygen -t ed25519 -C "ai-setup"</pre><button class="cp" type="button">Kopieer</button></div>
         <p class="note">De terminal stelt drie vragen. Druk drie keer op Enter, zonder iets te typen. Vraagt hij of hij iets mag overschrijven (Overwrite)? Typ dan <code>n</code> en Enter: je hebt al een sleutel, en die gebruik je.</p>
         <ol start="3">
-          <li>Laat het openbare deel zien en kopieer de hele regel, van <code>ssh-ed25519</code> tot en met <code>werkplek</code>:</li>
+          <li>Met dit commando geef je het publieke deel van je sleutel weer. Kopieer de hele regel, van <code>ssh-ed25519</code> tot en met <code>ai-setup</code>:</li>
         </ol>
         <div class="cmd"><pre class="code">cat ~/.ssh/id_ed25519.pub</pre><button class="cp" type="button">Kopieer</button></div>
-        <div class="done-when"><b>Klaar als</b><span>je een regel ziet die begint met <code>ssh-ed25519</code>, en die hebt gekopieerd.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>je een regel ziet die begint met <code>ssh-ed25519</code>, en die hebt gekopieerd.</span></div>
       </div>
     </div>
 
@@ -428,11 +429,11 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <h4>Hetzner voorbereiden</h4>
         <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Een project bij Hetzner is een map voor je servers. Een firewall is een poortwachter vóór je server: alleen verkeer dat jij toestaat, komt erdoor.</div>
         <ol>
-          <li>Log in op <a href="https://console.hetzner.com" target="_blank" rel="noopener">console.hetzner.com</a> en maak een nieuw project: <b>werkplek</b>. Open het.</li>
+          <li>Log in op <a href="https://console.hetzner.com" target="_blank" rel="noopener">console.hetzner.com</a> en maak een nieuw project: <b>ai-setup</b>. Open het.</li>
           <li>Ga naar <b>Security</b> › <b>SSH keys</b> › <b>Add SSH key</b>. Plak de regel uit stap 1, noem hem <b>laptop</b> en vink <b>Set as default key</b> aan.</li>
-          <li>Ga naar <b>Firewalls</b> › <b>Create Firewall</b>. Bij Inbound staan al twee regels: SSH (poort 22) en ICMP. Voeg er twee toe: <b>TCP</b> poort <b>80</b> en <b>TCP</b> poort <b>443</b>. Laat bij alle regels de bron (Source) op <b>Any IPv4</b> en <b>Any IPv6</b> staan: zo kun je overal inloggen, ook thuis of op je werk. Aan Outbound verander je niets. Noem de firewall <b>werkplek</b> en maak hem aan.</li>
+          <li>Ga naar <b>Firewalls</b> › <b>Create Firewall</b>. Bij Inbound staan al twee regels: SSH (poort 22) en ICMP. Voeg er twee toe: <b>TCP</b> poort <b>80</b> en <b>TCP</b> poort <b>443</b>. Laat bij alle regels de bron (Source) op <b>Any IPv4</b> en <b>Any IPv6</b> staan: zo kun je overal inloggen, ook thuis of op je werk. Aan Outbound verander je niets. Noem de firewall <b>ai-setup</b> en maak hem aan.</li>
         </ol>
-        <div class="done-when"><b>Klaar als</b><span>je SSH-sleutel in de lijst staat en je firewall vier inkomende regels heeft: 22, 80, 443 en ICMP.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>je SSH-sleutel (SSH key) in de lijst staat en je firewall vier inkomende regels heeft: 22, 80, 443 en ICMP.</span></div>
       </div>
     </div>
 
@@ -440,35 +441,36 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <span class="num">3</span>
       <div class="body">
         <h4>De server aanmaken</h4>
-        <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Je huurt een virtuele server: een deel van een grote computer in het datacenter. De cloud config is een lijst instructies die de server bij de eerste start uitvoert: beveiliging aanzetten, software installeren en Coolify installeren.</div>
+        <div class="theory"><strong>Theorie: in de cloud (hoofdstuk 8)</strong>Je huurt een virtuele server: een deel van een grote computer in het datacenter. De cloud-config is een lijst instructies die de server bij de eerste start uitvoert: beveiliging aanzetten, software installeren en Coolify installeren.</div>
         <ol>
           <li>Ga naar <b>Servers</b> › <b>Add Server</b>.</li>
           <li><b>Location</b>: Nuremberg of Falkenstein, in Duitsland.</li>
-          <li><b>Image</b>: <b>Ubuntu 24.04</b>. Kies niet de app Coolify: de cloud config hieronder installeert Coolify zelf, met de beveiliging eromheen.</li>
+          <li><b>Image</b>: <b>Ubuntu 24.04</b>. Kies niet de app Coolify: de cloud-config hieronder installeert Coolify zelf, met de beveiliging eromheen.</li>
           <li><b>Type</b>: Shared vCPU, x86, <b>CX23</b> (2 vCPU, 4 GB geheugen). Is die er niet? Kies een andere locatie, of vraag de begeleider.</li>
           <li><b>Networking</b>: Public IPv4 en IPv6 laten aanstaan.</li>
-          <li><b>SSH keys</b>: je sleutel <b>laptop</b> is aangevinkt.</li>
-          <li><b>Firewalls</b>: kies <b>werkplek</b>.</li>
+          <li><b>SSH keys</b>: je sleutel (key) <b>laptop</b> is aangevinkt.</li>
+          <li><b>Firewalls</b>: kies <b>ai-setup</b>.</li>
           <li><b>Backups</b>: aanbevolen. Hetzner bewaart dan elke dag een kopie van je server, voor 20% van de serverprijs extra.</li>
           <li><b>Cloud config</b>: klik op Kopieer hieronder en plak alles in dit veld.</li>
-          <li><b>Name</b>: werkplek. Klik op <b>Create &amp; Buy now</b>.</li>
+          <li><b>Name</b>: <b>ai-setup</b>. Klik op <b>Create &amp; Buy now</b>.</li>
         </ol>
         <div class="cmd"><pre class="code tall" data-include="server/cloud-init.yaml"></pre><button class="cp" type="button">Kopieer</button></div>
         <details class="what">
-          <summary>Wat doet deze cloud config?</summary>
+          <summary>Wat regelt deze cloud-config?</summary>
+          <p>Een cloud-config is een tekstbestand met instructies voor een nieuwe server. De server voert ze één keer uit, bij de eerste start, met het programma cloud-init. Zo staat alles meteen goed en hoef jij niets te installeren. Deze cloud-config:</p>
           <ul>
             <li>Maakt de gebruiker <code>dev</code> aan, voor jou en je agent. Je logt in met je sleutel, nooit met een wachtwoord.</li>
             <li>Zet ook op de server zelf een firewall aan: alleen de poorten 22, 80 en 443 zijn open.</li>
             <li>Installeert elke dag beveiligingsupdates en herstart de server zo nodig om 4 uur 's nachts.</li>
             <li>Installeert Git, de GitHub CLI, Node.js, Python-tools (uv) en Claude Code.</li>
             <li>Installeert Coolify, maakt het beheerdersaccount aan met een willekeurig wachtwoord en geeft je agent toegang. Het beheerscherm is niet bereikbaar vanaf internet.</li>
-            <li>Legt voor je agent klaar hoe hij straks je werkplek inricht.</li>
+            <li>Zet een instructiebestand voor je agent klaar (<code>AGENTS.md</code>). Daarin leest Claude in stap 7 hoe hij de rest instelt: inloggen bij GitHub, het cursusmateriaal ophalen en je domein koppelen.</li>
           </ul>
           <p>Je kunt de tekst ook <a href="../../server/cloud-init.yaml">los bekijken</a>.</p>
         </details>
         <p>Noteer het IPv4-adres van je nieuwe server:</p>
         <div class="inline"><label>IP-adres van je server<input data-key="ip" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="bijv. 203.0.113.42"></label></div>
-        <div class="done-when"><b>Klaar als</b><span>je server in de lijst staat met een groen bolletje en een IP-adres. Het inrichten duurt daarna nog ongeveer 10 minuten. Ga intussen door met stap 4.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>je server in de lijst staat met een groen bolletje en een IP-adres. Het inrichten duurt daarna nog ongeveer 10 minuten. Ga intussen door met stap 4.</span></div>
       </div>
     </div>
 
@@ -483,7 +485,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li>Verwijder de records van het type <b>A</b> en <b>AAAA</b> met de naam <code>@</code>, <code>*</code> of <code>www</code>. Die wijzen nu naar een parkeerpagina van TransIP. Records van het type MX en TXT (voor e-mail) laat je staan.</li>
           <li>Voeg twee records toe, allebei van het type <b>A</b>, met als waarde je IP-adres <span class="fill" data-fill="ip">JOUW-IP</span>. De ene met de naam <code>@</code>, de andere met de naam <code>*</code>. Kies de kortste TTL en sla op.</li>
         </ol>
-        <div class="done-when"><b>Klaar als</b><span>er bij TransIP twee A-records staan, <code>@</code> en <code>*</code>, met jouw IP-adres. Het kan tot een half uur duren voordat ze overal bekend zijn. Je agent controleert dat straks.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>er bij TransIP twee A-records staan, <code>@</code> en <code>*</code>, met jouw IP-adres. Het kan tot een half uur duren voordat ze overal bekend zijn. Je agent controleert dat straks.</span></div>
       </div>
     </div>
 
@@ -495,10 +497,10 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         <div class="cmd"><pre class="code">ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span></pre><button class="cp" type="button">Kopieer</button></div>
         <ol>
           <li>De eerste keer vraagt ssh of je de server vertrouwt. Typ <code>yes</code> en druk op Enter.</li>
-          <li>Onder de welkomsttekst staat hoe ver de server is. Wordt hij nog ingericht? Wacht een paar minuten en typ dan:</li>
+          <li>Onderaan de welkomsttekst staat hoe ver de server is. Staat er <code>De server wordt nog ingericht</code>? Wacht een paar minuten en typ dan:</li>
         </ol>
         <div class="cmd"><pre class="code">server-status</pre><button class="cp" type="button">Kopieer</button></div>
-        <div class="done-when"><b>Klaar als</b><span>er <code>Werkplek klaar</code> staat.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>er staat: <code>AI-setup klaar. Start je agent met: claude</code></span></div>
       </div>
     </div>
 
@@ -514,18 +516,18 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li>Log in met je Claude Pro-account en klik op <b>Authorize</b>. Je krijgt een code. Plak die in de terminal en druk op Enter.</li>
           <li>Claude vraagt of je de map vertrouwt. Kies <b>Yes</b>.</li>
         </ol>
-        <div class="done-when"><b>Klaar als</b><span>je onderin een invoerveld ziet waarin je kunt typen.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>je onderin een invoerveld ziet waarin je kunt typen.</span></div>
       </div>
     </div>
 
     <div id="stap7">
       <span class="num">7</span>
       <div class="body">
-        <h4>Je agent richt de werkplek in</h4>
+        <h4>Je agent stelt je AI-setup in</h4>
         <div class="theory"><strong>Theorie: het team wordt een AI coding agent (hoofdstuk 13)</strong>Vanaf hier doet je agent het technische werk. Hij haalt de cursus op van GitHub (hoofdstuk 12), installeert de skills (handleidingen voor taken die in deze cursus vaak terugkomen), koppelt je domein aan Coolify en controleert je server. Jij kijkt mee en doet alleen wat hij vraagt.</div>
         <p>Typ of plak dit in Claude en druk op Enter:</p>
         <div class="prompt">
-<pre>Richt mijn werkplek in voor de cursus AI coding for research.</pre>
+<pre>Stel mijn AI-setup in voor de cursus AI coding for research.</pre>
           <button class="cp" type="button">Kopieer</button>
         </div>
         <p>Claude vraagt je drie dingen:</p>
@@ -535,7 +537,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li><b>Je domeinnaam</b>: <span class="fill" data-fill="domain">jouwdomein.nl</span>.</li>
         </ol>
         <p>Aan het eind vraagt Claude je hem opnieuw te starten. Typ <code>/exit</code> en daarna <code>claude</code>.</p>
-        <div class="done-when"><b>Klaar als</b><span>Claude na de herstart op de vraag <i>Welke skills heb je voor deze cursus?</i> een lijst geeft met onder meer coolify, new-project en idea-brief.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>Claude na de herstart op de vraag <i>Welke skills heb je voor deze cursus?</i> een lijst geeft met onder meer coolify, new-project en idea-brief.</span></div>
       </div>
     </div>
 
@@ -554,7 +556,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li>Open <b>https://hallo.<span class="fill" data-fill="domain">jouwdomein.nl</span></b> in je browser.</li>
           <li>Vraag Claude iets te veranderen, bijvoorbeeld de kleur. Hij past de code aan, bewaart hem op GitHub en zet de nieuwe versie online.</li>
         </ol>
-        <div class="done-when"><b>Klaar als</b><span>je pagina met een slotje op je eigen domein staat.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>je pagina met een slotje op je eigen domein staat.</span></div>
       </div>
     </div>
 
@@ -570,10 +572,10 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
         </div>
         <ul>
           <li><b>Je verbinding valt weg?</b> Log opnieuw in met <code>ssh dev@<span class="fill" data-fill="ip">JOUW-IP</span></code> en hervat je gesprek met <code>claude --continue</code>.</li>
-          <li><b>Kosten.</b> Je server kost geld zolang hij bestaat, ook als hij uit staat. Wil je stoppen, verwijder hem dan in Hetzner (Delete). Je code staat veilig op GitHub.</li>
+          <li><b>Kosten.</b> Je server kost geld zolang hij bestaat, ook als hij uit staat. Wil je stoppen, vraag dan eerst je agent: <i>Ik wil mijn server verwijderen. Zet alles wat bewaard moet blijven op GitHub en zeg wat er verloren gaat.</i> Verwijder de server daarna in Hetzner (Delete). Je code staat op GitHub zodra je agent hem daar heeft neergezet (push). Gegevens die je apps verzamelen, staan alleen op de server.</li>
           <li><b>Volgende keer</b> bouwen we je eigen tool. Neem je idee mee. Je kunt het alvast uitwerken met je agent: <i>Help me mijn idee uit te werken met de skill idea-brief.</i></li>
         </ul>
-        <div class="done-when"><b>Klaar als</b><span>server-check geen problemen meer meldt, en http://<span class="fill" data-fill="ip">JOUW-IP</span>:8000 in je browser <i>niet</i> laadt.</span></div>
+        <div class="done-when"><b>Dit deel is klaar als:</b><span>server-check geen problemen meer meldt, en http://<span class="fill" data-fill="ip">JOUW-IP</span>:8000 in je browser <i>niet</i> laadt.</span></div>
       </div>
     </div>
 
@@ -583,7 +585,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
 <section class="ch" id="problemen">
   <div class="chhead"><span class="eyebrow">Naslag</span><h3>Problemen oplossen</h3></div>
   <dl class="gloss">
-    <div><dt>Permission denied (publickey)</dt><dd>De server maakt de gebruiker dev nog aan: wacht twee minuten. Blijft het? Dan was je sleutel niet gekozen bij het aanmaken van de server. Roep de begeleider.</dd></div>
+    <div><dt>Permission denied (publickey)</dt><dd>De server maakt de gebruiker dev nog aan: wacht twee minuten. Blijft het? Dan was je sleutel (key) niet gekozen bij het aanmaken van de server. Roep de begeleider.</dd></div>
     <div><dt>Connection timed out</dt><dd>De server start nog op, of het IP-adres klopt niet. Controleer het in Hetzner.</dd></div>
     <div><dt>REMOTE HOST IDENTIFICATION HAS CHANGED</dt><dd>Je hebt een nieuwe server met hetzelfde IP-adres. Typ op je laptop <code>ssh-keygen -R <span class="fill" data-fill="ip">JOUW-IP</span></code> en log opnieuw in.</dd></div>
     <div><dt>Inrichting MISLUKT</dt><dd>Roep de begeleider.</dd></div>

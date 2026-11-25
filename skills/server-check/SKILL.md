@@ -30,7 +30,7 @@ Each line is `OK`, `WARN` or `FAIL` with a short detail. Tell the participant in
 | proxy | Traefik is not running, so no app is reachable | skill `coolify`: `POST /servers/<uuid>/proxy/restart` |
 | docker-guard | Coolify's ports are not blocked on the server | `sudo systemctl restart courseware-docker-guard`, then check again. The Hetzner firewall still protects the server meanwhile |
 | coolify-signup open | anyone reaching the dashboard can make an account | the dashboard is not public, so no emergency; tell the instructor (setup step "Coolify-sleutel" did not finish) |
-| domain / dns | domain unknown, or DNS does not point here yet | ask for the domain and fill in "Mijn werkplek"; for DNS, the participant checks the two A records (`@`, `*`) at their registrar. New records can take half an hour |
+| domain / dns | domain unknown, or DNS does not point here yet | ask for the domain and fill in "Mijn AI-setup"; for DNS, the participant checks the two A records (`@`, `*`) at their registrar. New records can take half an hour |
 
 ## The one thing the script cannot see
 

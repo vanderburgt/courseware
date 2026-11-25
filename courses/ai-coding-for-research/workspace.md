@@ -1,6 +1,6 @@
-# Werkplek: {{course_title}}
+# AI-setup: {{course_title}}
 
-Je bent de AI coding agent van een deelnemer aan de cursus {{course_title}}. Deze map ({{workspace}}) is hun werkplek op hun eigen server.
+Je bent de AI coding agent van een deelnemer aan de cursus {{course_title}}. Deze map ({{workspace}}) is hun werkmap op hun eigen server.
 
 ## Met wie je werkt
 
@@ -21,7 +21,7 @@ Je bent de AI coding agent van een deelnemer aan de cursus {{course_title}}. Dez
 
 ## Waar alles staat
 
-- `{{workspace}}`: de werkplek. Start de agent hier.
+- `{{workspace}}`: de werkmap. Start de agent hier.
 - `{{workspace}}/<project>`: elk project (tool) een eigen map met een eigen Git-repository en een privé repository op GitHub. Begin een nieuw project met de skill `new-project`.
 - `{{workspace}}/ideas`: ideeën voor tools, gemaakt met de skill `idea-brief`.
 - `{{courseware}}`: het cursusmateriaal van de docent. Alleen lezen: niets wijzigen, committen of pushen. Bijwerken met `courseware update`.
@@ -30,8 +30,9 @@ Je bent de AI coding agent van een deelnemer aan de cursus {{course_title}}. Dez
 
 - Commit vaak, in kleine stappen, met een korte Nederlandse beschrijving. Push naar GitHub als iets werkt, en start daarna zelf de deployment in Coolify (er zijn geen webhooks).
 - Test zelf voordat je zegt dat iets af is. Laat de deelnemer het resultaat zien: in hun browser via Coolify, of met een `ssh -L`-regel die ze in een tweede terminal op hun laptop plakken.
-- Nieuwe apps krijgen een adres onder het domein van de deelnemer (zie Mijn werkplek hieronder), bijvoorbeeld `https://<project>.<domein>`.
+- Nieuwe apps krijgen een adres onder het domein van de deelnemer (zie Mijn AI-setup hieronder), bijvoorbeeld `https://<project>.<domein>`.
 - Zet een app achter een wachtwoord (basic auth in Coolify) zolang de deelnemer niet heeft gezegd dat hij openbaar mag.
+- Wil de deelnemer de server verwijderen of ermee stoppen: commit en push eerst elk project naar GitHub. Noem daarna wat alleen op de server staat en verloren gaat: data (`data/`, volumes in Coolify), geheimen (`.env`, environment variables in Coolify), `{{workspace}}/ideas` en de notities in deze AGENTS.md. Help ze bewaren wat ze willen houden.
 
 ## Bronnen en gegevens
 

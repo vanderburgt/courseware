@@ -84,7 +84,7 @@ else warn coolify-token "the agent cannot use the Coolify API (skill coolify, 'W
 
 # --- domain
 domain=$(sed -n 's/^- Domein: *\([^ ]*\).*/\1/p' ~/work/AGENTS.md 2>/dev/null | head -1)
-if [ -z "$domain" ]; then warn domain "not filled in under Mijn werkplek in ~/work/AGENTS.md"
+if [ -z "$domain" ]; then warn domain "not filled in under Mijn AI-setup in ~/work/AGENTS.md"
 else
   got=$(getent ahostsv4 "test.$domain" 2>/dev/null | awk 'NR==1{print $1}')
   if [ -n "$ip" ] && [ "$got" = "$ip" ]; then ok dns "*.$domain points to this server"
