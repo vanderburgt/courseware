@@ -15,7 +15,7 @@
 | Coolify | official installer, version pinned in `COOLIFY_VERSION` (the one tested in the last dry run; it updates itself afterwards) |
 | Coolify admin | created by the installer (`ROOT_USER_*`) with a random password; the credentials are kept in `/var/lib/courseware/coolify-admin` (root only) and in `~dev/.config/coolify/env` (mode 600), and removed from Coolify's `.env` |
 | Coolify API | switched on, sign-up switched off, one `root` token for the agent, all through `php artisan tinker` in the Coolify container; stored in `~dev/.config/coolify/env` with `COOLIFY_URL=http://localhost:8000` |
-| Agent bootstrap | `~dev/work/AGENTS.md` (+ `CLAUDE.md`): tells the participant's agent to log in to GitHub, accept the invitation, clone `vanderburgt/courseware` and follow `INSTALL.md`. `courseware install` replaces it |
+| Agent bootstrap | `~dev/work/AGENTS.md` (+ `CLAUDE.md`): tells the participant's agent to log in to GitHub, clone `vanderburgt/courseware` (public) and follow `INSTALL.md`. `courseware install` replaces it |
 | Claude Code | `~dev/.claude/settings.json` pre-approves the read-only commands of the setup, so permission prompts are about changes |
 | Status | `server-status` (also at every login), log in `/var/log/courseware-setup.log`, rerun with `sudo courseware-setup` (every step is safe to repeat) |
 

@@ -64,4 +64,4 @@ The login shell starts in `~/work`, so a plain restart is enough. Then they cont
 
 ## Updating later
 
-`courseware update` pulls the newest material and reinstalls the same course. Never edit, commit or push inside `~/courseware`. Participants are collaborators on the repository only so they can read it.
+`courseware update` pulls the newest material and reinstalls the same course. Never edit, commit or push inside `~/courseware`: it is the instructor's repository.

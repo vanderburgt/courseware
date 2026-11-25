@@ -38,7 +38,7 @@ Dockerfile, deploy/         nginx image serving dist/
 ## How a participant gets set up
 
 1. **Prep at home** (`workshops/prep`): how software works, and accounts at Hetzner, a domain registrar, GitHub and Claude.
-2. **Setup on the day** (`workshops/setup`), under supervision. The participant does: SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → CX23 with Ubuntu 24.04 and `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → one sentence: "Richt mijn werkplek in voor de cursus …". The agent then follows the placeholder `~/work/AGENTS.md` from the cloud-init: GitHub device login (the participant types a code), accept the invitation, clone this repository, `INSTALL.md` (`courseware install`, git identity, the participant's domain into Coolify, server check). Then the first app online.
+2. **Setup on the day** (`workshops/setup`), under supervision. The participant does: SSH key on the laptop → Hetzner project, SSH key, firewall (22, 80, 443) → CX23 with Ubuntu 24.04 and `server/cloud-init.yaml` → DNS `@` and `*` to the server → `ssh dev@<ip>` → `claude` login → one sentence: "Richt mijn werkplek in voor de cursus …". The agent then follows the placeholder `~/work/AGENTS.md` from the cloud-init: GitHub device login (the participant types a code), clone this repository, `INSTALL.md` (`courseware install`, git identity, the participant's domain into Coolify, server check). Then the first app online.
 
 Coolify is never reachable from the internet: the cloud-init creates its admin account and an API token for the agent, which works on `http://localhost:8000`. Details in `server/README.md`.
 
@@ -78,6 +78,10 @@ python3 -m http.server -d dist 8000    # look at it locally
 
 Deploy on Coolify: new resource from this repository, build pack **Dockerfile**, port **80**, a domain such as `https://cursus.<domain>`. Every push to `main` rebuilds the site. The site publishes only the `site/` folders and `server/cloud-init.yaml`. Instructor notes are not on the site, but anyone who can read the repository can read them.
 
-## Visibility
+## Visibility and safety
 
-The repository is private; participants get access by invitation (their agent accepts it). Invitations expire after seven days. Collaborators on a personal-account repository always get write access, so moving the repository to an organization and giving participants the Read role is safer (see the setup instructor notes). Even so, write as if it were public: no participant data, credentials or private notes.
+The repository is **public**, so participants clone it without an account or invitation, and nobody but the maintainers can write to it. That matters more than who can read it: every participant's agent pulls skills and setup instructions from here and runs them, so write access is the thing to guard. Do not add participants as collaborators.
+
+- Never commit participant data, credentials, private notes or anything else that should not be public. GitHub secret scanning with push protection is on and blocks pushes that contain known token formats; it does not catch everything.
+- `main` is protected by a ruleset: no force pushes, no deletion.
+- Pages and skills describe the setup openly. That is fine: the servers' safety rests on keys, firewalls and updates, not on the setup being secret.

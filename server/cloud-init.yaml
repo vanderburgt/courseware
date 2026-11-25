@@ -157,10 +157,8 @@ write_files:
       2. GitHub login, unless `gh auth status` already succeeds. Run
          `mkdir -p ~/.cache && nohup gh auth login --hostname github.com --git-protocol https --web </dev/null >~/.cache/gh-login.log 2>&1 &`,
          wait 3 seconds and read the one-time code in `~/.cache/gh-login.log`. Tell them: open github.com/login/device on your laptop, type the code, click Continue and then Authorize. Check `gh auth status` every 10 seconds until it succeeds. The code expires after 15 minutes; then start this step again. Afterwards run `gh auth setup-git`.
-      3. Accept the invitation to the course repository if one is pending, then clone it:
-         `for id in $(gh api user/repository_invitations --jq '.[] | select(.repository.full_name == "vanderburgt/courseware") | .id'); do gh api -X PATCH "user/repository_invitations/$id"; done`
-         `gh repo clone vanderburgt/courseware ~/courseware`
-         If the repository cannot be found, they have no access yet. Tell them their GitHub username (`gh api user -q .login`) and ask them to give it to the instructor.
+      3. Get the course material (a public repository): `git clone https://github.com/vanderburgt/courseware ~/courseware`.
+         If that fails, show the participant the error in one sentence and ask them to call the instructor.
       4. Read `~/courseware/INSTALL.md` and follow it for the course they named (`~/courseware/bin/courseware list` shows the courses).
 
   # Claude Code: read-only commands the setup runs often need no approval, so the

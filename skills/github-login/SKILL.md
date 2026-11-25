@@ -53,17 +53,6 @@ git config --global init.defaultBranch main
 
 The noreply address keeps the participant's own e-mail out of public commits. Show them what you set and that they can change the name.
 
-## Course repository invitation
-
-The course repository is private; the instructor invites each participant's GitHub account. Accept a pending invitation for them:
-
-```bash
-gh api user/repository_invitations --jq '.[] | "\(.id) \(.repository.full_name)"'
-gh api -X PATCH user/repository_invitations/<id>
-```
-
-No invitation and no access? Invitations expire after seven days. Give the participant their username (`gh api user -q .login`) to pass on to the instructor.
-
 ## 4. Check
 
 ```bash

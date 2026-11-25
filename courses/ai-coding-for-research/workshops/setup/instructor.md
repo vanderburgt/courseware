@@ -2,20 +2,19 @@
 
 Not published on the site (only `site/` is). Anyone who can read this repository can read it.
 
-The participant page is `site/index.html`. Participants do the [prep](../prep/) at home first: accounts at Hetzner, TransIP, GitHub and Claude Pro, their GitHub username mailed to you, the terminal tested.
+The participant page is `site/index.html`. Participants do the [prep](../prep/) at home first: accounts at Hetzner, TransIP, GitHub and Claude Pro, and the terminal tested.
 
 ## Design: participants do as little technical work as possible
 
 Participants have no technical background. They do six hands-on steps (SSH key, Hetzner, server, DNS, login, Claude login); after that the agent does the work and they approve, type one GitHub code and answer one question (their domain).
 
 - The cloud-init installs everything, creates the Coolify admin account (random password), switches Coolify's sign-up off and its API on, and stores an API token for the agent. No participant ever sees the Coolify registration page.
-- The cloud-init also leaves a placeholder `~/work/AGENTS.md` that tells the agent how to set up the workspace. The participant types one sentence ("Richt mijn werkplek in voor de cursus AI coding for research."); the agent logs in to GitHub (device code), accepts the repository invitation, clones this repository, runs `INSTALL.md` (course install, git identity, domain into Coolify, server check) and asks for a restart.
+- The cloud-init also leaves a placeholder `~/work/AGENTS.md` that tells the agent how to set up the workspace. The participant types one sentence ("Richt mijn werkplek in voor de cursus AI coding for research."); the agent logs in to GitHub (device code), clones this repository (public, no invitation needed), runs `INSTALL.md` (course install, git identity, domain into Coolify, server check) and asks for a restart.
 - Coolify's dashboard is never on the internet. Participants don't need it; `site/index.html` has an optional "Coolify zelf bekijken" section (SSH tunnel plus `coolify-api admin` for the login).
 
 ## A week before
 
-- [ ] **Invite participants** to `vanderburgt/courseware` with the GitHub usernames they mailed. Invitations **expire after seven days**, so invite within the week before the workshop. Pending invitations are accepted by the agent on the day; expired ones need a new invitation (`gh api repos/vanderburgt/courseware/invitations` lists them).
-- [ ] **Collaborators on a personal repository always get write access.** A participant's agent could push to the course repository by mistake (the workspace AGENTS.md forbids it). Safer: move the repository to a free GitHub organization and add participants as outside collaborators with the **Read** role. The repository name in `server/cloud-init.yaml` (bootstrap) and `INSTALL.md` then changes with it.
+- [ ] **Never add participants as collaborators** to `vanderburgt/courseware`. It is public, so they can read it without access, and collaborators on a personal repository always get write access: one leaked participant token could then change the skills every other participant's agent runs.
 - [ ] **Dry run on a fresh Hetzner project**, following `site/index.html` word for word, through step 9. Check:
   - the cloud-init duration (`/var/log/courseware-setup.log`) and that it ends with `== done`;
   - `coolify-api check` works for `dev`, and `server-check` shows `coolify-signup closed` and `docker-guard` OK;
@@ -24,7 +23,7 @@ Participants have no technical background. They do six hands-on steps (SSH key, 
 - [ ] After the dry run, set `COOLIFY_VERSION` in `server/cloud-init.yaml` to the version you tested. The admin and token step uses Coolify internals (`artisan tinker`), so a new Coolify version needs a new dry run.
 - [ ] CX23 orderable in Nuremberg and Falkenstein? Hetzner's cost-optimised types sell out now and then. Decide the fallback (another location, or a type with at least 4 GB).
 - [ ] Course site deployed and the link sent with the practical information.
-- [ ] Ask who has not finished Hetzner verification, the domain, the invitation or the terminal test. They get the fallbacks below.
+- [ ] Ask who has not finished Hetzner verification, the domain or the terminal test. They get the fallbacks below.
 
 ## On the day
 
@@ -47,7 +46,7 @@ Per participant, track: IP, domain, step reached, problems. A sheet with a colum
 
 - **Permission denied (publickey)** right after creation: user `dev` appears a minute or two after boot. If it persists, the SSH key was not ticked at creation: delete the server and create it again with the key (new IP, so redo the DNS records).
 - **Setup failed**: `less /var/log/courseware-setup.log` on the server, fix the cause (usually a download hiccup), then `sudo courseware-setup` reruns every step safely.
-- **The agent cannot clone the course**: no access. The agent prints the participant's GitHub username; invite it (`gh api -X PUT repos/vanderburgt/courseware/collaborators/<username> -f permission=pull`); the agent accepts the invitation itself on the next try.
+- **The agent cannot clone the course**: almost always a network problem at the venue or a typo in the repository URL; the repository is public. Try `git ls-remote https://github.com/vanderburgt/courseware` on the server.
 - **Let's Encrypt fails**: DNS not there yet, or an AAAA record still points to TransIP. `getent ahostsv4 test.<domain>` on the server.
 - **Shared venue IP**: all participants come from one IP. Nothing in the setup bans IPs (no fail2ban, on purpose), so typos cannot lock out the room.
 - **Claude Pro limits**: heavy use can hit the five-hour usage window. Steps 7 and 8 are light.
@@ -72,5 +71,5 @@ Per participant, track: IP, domain, step reached, problems. A sheet with a colum
 ## After the course
 
 - Participants keep everything; the monthly cost is theirs (server, backups, domain, Claude). Tell them how to delete the server.
-- Remove participants from the repository, or let the access run as long as the course material is useful to them.
+- The repository stays public, so `courseware update` keeps working for them after the course.
 - Collect the per-step problems to improve the page.
