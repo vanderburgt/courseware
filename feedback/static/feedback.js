@@ -169,7 +169,7 @@
   }
 
   /* -- sending -- */
-  function post(data) {
+  function post(data, again) {
     return fetch(API, {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.assign({
@@ -178,7 +178,17 @@
     }).then(function (r) {
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
+    }).catch(function (e) {
+      // No connection, or the server briefly away (a redeploy, a restart): once more after a moment.
+      if (again || !(e.name === 'TypeError' || /^50[234]$/.test(e.message))) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return post(data, true); });
     });
+  }
+  /* What went wrong, with the server's status code so a participant can pass it on. */
+  function failText(e) {
+    if (e.message === '401') return 'Je toegang is verlopen. Herlaad de pagina en probeer het opnieuw.';
+    var why = /^\d+$/.test(e.message) ? 'fout ' + e.message : e.name === 'TypeError' ? 'geen verbinding' : 'onverwacht antwoord';
+    return 'Versturen lukte niet (' + why + '). Probeer het zo nog eens.';
   }
   function nameField() {
     var i = h('input', 'fb-name');
@@ -262,8 +272,7 @@
         setTimeout(function () { if (open === state) closePanel(p.contains(document.activeElement)); }, state.choice === 'lukt-niet' ? 5000 : 1800);
       }, function (err) {
         msg.className = 'fb-msg fb-err';
-        msg.textContent = err.message === '401' ? 'Je toegang is verlopen. Herlaad de pagina en probeer het opnieuw.'
-          : 'Versturen lukte niet. Probeer het zo nog eens.';
+        msg.textContent = failText(err);
         update();
       });
     });
@@ -367,23 +376,27 @@
       emsg.className = 'fb-msg fb-ok';
       emsg.innerHTML = svg('check') + '<span>Bedankt voor je reactie.</span>';
     };
+    var queue = Promise.resolve();   // one save at a time: quick clicks on the faces update the same item
     var sendEnd = function (final) {
       mine.id = mine.id || uuid();
       emsg.className = 'fb-msg'; emsg.textContent = final ? 'Versturen…' : '';
       esend.disabled = true;
-      return post({
+      var data = {
         id: mine.id, kind: 'end', anchor: 'einde', anchor_title: endT.title.slice(0, 200), pos: 9999,
         choice: mine.choice, duration: mine.duration || '', text: etext.value.slice(0, 2000),
         name: clean(ename.value).slice(0, 80)
-      }).then(function () {
+      };
+      var sent = queue.then(function () { return post(data); });
+      queue = sent.catch(function () {});
+      return sent.then(function () {
         mine.sent = final || mine.sent;
         remember();
         esend.disabled = false;
         if (final) { store('courseware-feedback-name', clean(ename.value)); box.classList.remove('fb-open'); thanks(); }
-      }, function () {
+      }, function (err) {
         esend.disabled = false;
         emsg.className = 'fb-msg fb-err';
-        emsg.textContent = 'Versturen lukte niet. Probeer het zo nog eens.';
+        emsg.textContent = failText(err);
       });
     };
     if (!DOCENT) {

@@ -28,6 +28,7 @@ import tempfile
 import time
 import tomllib
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -284,6 +285,21 @@ def check_feedback():
         expect("new feedback", call("POST", "/feedback/api/items", item)[0], 201)
         expect("the same browser changes its own", call("POST", "/feedback/api/items", dict(item, text="=1+1"))[0], 200)
         expect("another browser with the same id", call("POST", "/feedback/api/items", dict(item, browser=other))[0], 409)
+        # Quick clicks: the same new item several times at once is saved once, then updated. The race
+        # shows in a few percent of tries, hence 30 rounds; a dropped connection counts as a failure.
+        def racer(race, n):
+            try:
+                return call("POST", "/feedback/api/items", race, xff=f"10.5.{n}.1, 172.16.0.1")[0]
+            except (OSError, http.client.HTTPException) as e:
+                return type(e).__name__
+        bad = []
+        for n in range(30):
+            race = dict(item, id=new(), page="/cursus/race/")
+            with ThreadPoolExecutor(8) as pool:
+                codes = sorted(pool.map(lambda _: racer(race, n), range(8)), key=str)
+            if codes != [200] * 7 + [201]:
+                bad.append(codes)
+        expect("the same item eight times at once, rounds that went wrong", bad[:2], [])
         for what, bad in (("an unknown kind", {"kind": "x"}), ("a choice of another kind", {"choice": "moeilijk"}),
                           ("a page outside the site", {"page": "/../etc"}), ("an id that is not random", {"id": "1"}),
                           ("nothing chosen or written", {"choice": "", "text": "  "}),
@@ -319,7 +335,7 @@ def check_feedback():
         expect("mark done without logging in", call("PATCH", f"/feedback/api/items/{item['id']}", {"done": False})[0], 401)
         expect("delete without logging in", call("DELETE", f"/feedback/api/items/{end['id']}")[0], 401)
         expect("delete", call("DELETE", f"/feedback/api/items/{end['id']}", cookie=cookie)[0], 200)
-        status, _, body = call("GET", "/feedback/api/items", cookie=cookie)
+        status, _, body = call("GET", "/feedback/api/items?page=/cursus/prep/", cookie=cookie)
         items = json.loads(body).get("items", []) if status == 200 else []
         expect("after done and delete", [(i["id"], i["done"]) for i in items], [(item["id"], 1)])
         status, _, body = call("GET", "/feedback/")

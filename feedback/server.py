@@ -34,6 +34,7 @@ import sqlite3
 import sys
 import threading
 import time
+import traceback
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -190,6 +191,20 @@ def clean(body):
     return row, None
 
 
+def guarded(handler):
+    """An unexpected error answers 500 with JSON instead of dropping the connection."""
+    def run(self):
+        try:
+            handler(self)
+        except Exception:
+            traceback.print_exc()
+            try:
+                self.fail(500, "server error")
+            except Exception:
+                pass
+    return run
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "feedback"
     sys_version = ""
@@ -263,6 +278,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    @guarded
     def do_GET(self):
         p = self.path_only()
         if p == "/feedback/api/health":
@@ -289,6 +305,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"items": rows, "persistent": persistent()})
         self.fail(404, "not found")
 
+    @guarded
     def do_POST(self):
         p = self.path_only()
         try:
@@ -303,6 +320,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail(400, error)
             t = now()
             with db() as con:
+                # Take the write lock first: the same item can arrive twice at once (a quick second click).
+                con.execute("BEGIN IMMEDIATE")
                 if con.execute("SELECT count(*) FROM feedback").fetchone()[0] >= MAX_ROWS:
                     return self.fail(507, "full")
                 old = con.execute("SELECT browser, page, kind, anchor FROM feedback WHERE id = ?", (row["id"],)).fetchone()
@@ -338,6 +357,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/feedback/api/items/([0-9a-f-]{36})$", self.path_only())
         return m.group(1) if m and UUID.match(m.group(1)) else None
 
+    @guarded
     def do_PATCH(self):
         i = self.item_id()
         if not i:
@@ -354,6 +374,7 @@ class Handler(BaseHTTPRequestHandler):
             n = con.execute("UPDATE feedback SET done = ? WHERE id = ?", (int(body["done"]), i)).rowcount
         self.send(200 if n else 404, {"id": i, "done": body["done"]} if n else {"error": "not found"})
 
+    @guarded
     def do_DELETE(self):
         i = self.item_id()
         if not i:
