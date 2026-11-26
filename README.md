@@ -26,8 +26,9 @@ server/cloud-init.yaml      the participant server setup (Hetzner, Ubuntu 24.04,
 bin/courseware              installs a course for the harnesses on a participant's server
 INSTALL.md                  what a participant's agent follows to install a course
 scripts/build_site.py       builds dist/ (the public site)
-scripts/check.py            checks manifests, skills, pages, links, cloud-init and the installer
-Dockerfile, deploy/         nginx image serving dist/
+scripts/check.py            checks manifests, skills, pages, links, cloud-init, installer and feedback
+feedback/                   participants' feedback on the workshop pages (feedback/README.md)
+Dockerfile, deploy/         nginx image serving dist/, with the feedback service
 ```
 
 ## Courses
@@ -80,6 +81,8 @@ python3 -m http.server -d dist 8000    # look at it locally
 Deploy on Coolify: new resource from this repository, build pack **Dockerfile**, port **80**, a domain such as `https://cursus.<domain>`. While the repository is private, Coolify needs access: *Private Repository (with GitHub App)*, or *(with Deploy Key)* plus that key as a read-only deploy key on the repository. Pushes to `main` rebuild the site by themselves with the GitHub App, or with a webhook (the resource's *Webhooks* tab, added under the repository's *Settings › Webhooks*); without either, press *Redeploy* after a push. The site publishes only the `site/` folders and `server/cloud-init.yaml`. Instructor notes are not on the site, but anyone who can read the repository can read them.
 
 **Access key.** The site is closed with one shared key, set as the environment variable `SITE_KEY` on the Coolify resource (a-z, 0-9 and `-`, at least 8 characters, for example three random words: `zon-fiets-kaart`). Send participants the link `https://<site>/ai-coding-voor-onderzoek/?toegang=<key>`: it stores the key in a cookie for a year and drops it from the address. Anyone without the cookie gets a page with one password field (case-insensitive). Without a valid `SITE_KEY` nobody gets in; a new key locks everyone out until they use the new link. Search engines are told to stay away (`robots.txt`, `X-Robots-Tag`). This keeps strangers out, nothing more: the key is shared, so anyone with the e-mail gets in, and the same material is in this repository. The gate is in `deploy/` (`40-site-key.sh` writes the key into nginx at start); `scripts/check.py` tests it with a real nginx when one is installed. Do not also switch on Coolify's basic auth, and if Coolify health-checks the container, point it at `/robots.txt` (everything else answers 401 without the key).
+
+**Feedback.** Every workshop page lets participants give feedback on a chapter, a step or selected text, and asks one question at the end. It is stored in the container: give the Coolify resource a volume at `/data` and an environment variable `DOCENT_KEY` (12 characters or more), then read it at `https://<site>/feedback/` or on any page with `?docent`. Details in `feedback/README.md`.
 
 ## Visibility and safety
 

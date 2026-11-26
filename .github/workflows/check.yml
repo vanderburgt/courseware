@@ -12,3 +12,11 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q cloud-init nginx
       - name: Check
         run: python3 scripts/check.py
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the site image
+        run: docker build -t courseware-site .
+      - name: Run it like Coolify (key, feedback service, volume)
+        run: scripts/smoke_image.sh courseware-site

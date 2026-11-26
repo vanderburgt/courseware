@@ -7,13 +7,18 @@
 - scripts: executables are executable, bash scripts pass `bash -n`, Python compiles
 - site: builds, every data-include filled, every local src/href resolves
 - site access key (deploy/): with nginx installed, the real config with a test key: only the key
-  opens pages, files and images, the link sets the cookie, a missing or bad SITE_KEY locks everything
+  opens pages, files, images and the feedback service, the link sets the cookie, a missing or bad
+  SITE_KEY locks everything
+- feedback service (feedback/server.py): accepts valid feedback only, lets a browser change only its
+  own, rate limit, instructor login, list, CSV, done, delete; without DOCENT_KEY nobody reads
 - server/cloud-init.yaml: under Hetzner's 32 KiB, valid schema (when cloud-init is installed)
 - bin/courseware: replaces the cloud-init's placeholder AGENTS.md, reinstall keeps notes, uninstall,
   in a throwaway HOME
 """
 import http.client
+import json
 import os
+import pwd
 import re
 import socket
 import shutil
@@ -22,6 +27,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import uuid
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -164,12 +170,15 @@ def check_site():
             text = page.read_text(encoding="utf-8")
             if re.search(r'data-include="[^"]+"[^>]*></pre>', text):
                 err(f"site {rel}: an empty data-include")
+            if len(rel.parts) > 2 and "/feedback/static/feedback.js" not in text:
+                err(f"site {rel}: the feedback script was not added")
             p = Refs()
             p.feed(text)
             for ref in p.refs:
                 if re.match(r"^([a-z][a-z0-9+.-]*:|//|#)", ref, re.I):
                     continue
-                target = (page.parent / ref.split("#")[0].split("?")[0]).resolve()
+                path = ref.split("#")[0].split("?")[0]
+                target = (out / path.lstrip("/") if path.startswith("/") else page.parent / path).resolve()
                 if target.is_dir():
                     target = target / "index.html"
                 if not target.exists():
@@ -197,6 +206,141 @@ def check_cloud_init():
         warn("cloud-init not installed here: schema of server/cloud-init.yaml not checked")
 
 
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def wait_port(port, proc, what):
+    for _ in range(50):
+        if proc.poll() is not None:
+            err(f"{what} did not start: {proc.stderr.read().strip()}")
+            return False
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+            return True
+        except OSError:
+            time.sleep(0.1)
+    err(f"{what} did not listen")
+    return False
+
+
+def request(port, method, path, body=None, headers=None):
+    """(status, headers, body bytes); a dict body is sent as JSON."""
+    headers = dict(headers or {})
+    if isinstance(body, (dict, list)):
+        body = json.dumps(body).encode()
+        headers.setdefault("Content-Type", "application/json")
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    c.request(method, path, body=body, headers=headers)
+    r = c.getresponse()
+    data = r.read()
+    c.close()
+    return r.status, r.headers, data
+
+
+def start_feedback(data_dir, port, docent_key):
+    env = dict(os.environ, FEEDBACK_DIR=str(data_dir), FEEDBACK_PORT=str(port), DOCENT_KEY=docent_key,
+               FEEDBACK_USER=pwd.getpwuid(os.getuid()).pw_name)
+    proc = subprocess.Popen([sys.executable, "-I", str(REPO / "feedback" / "server.py")], env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    return proc if wait_port(port, proc, "feedback service") else None
+
+
+def stop_proc(proc):
+    if proc and proc.poll() is None:
+        proc.terminate()
+        proc.wait(timeout=10)
+
+
+def check_feedback():
+    tmp = Path(tempfile.mkdtemp(prefix="courseware-feedback-"))
+    port = free_port()
+    proc = start_feedback(tmp / "data", port, "test-docent-sleutel")
+
+    def expect(what, got, want):
+        if got != want:
+            err(f"feedback: {what}: got {got}, expected {want}")
+
+    def call(method, path, body=None, cookie=None, xff="10.0.0.1, 172.16.0.1", ctype=None):
+        h = {"X-Forwarded-For": xff}
+        if cookie:
+            h["Cookie"] = cookie
+        if ctype:
+            h["Content-Type"] = ctype
+        return request(port, method, path, body, h)
+
+    new = lambda: str(uuid.uuid4())  # noqa: E731
+    me, other = new(), new()
+    item = {"id": new(), "browser": me, "page": "/cursus/prep/", "page_title": "Prep", "version": "0123abcd",
+            "kind": "section", "anchor": "h1", "anchor_title": "De computer", "pos": 1, "choice": "onduidelijk",
+            "text": "Wat is een processor?", "quote": "Elke computer bestaat uit lagen.", "prefix": "", "suffix": "",
+            "name": "", "device": "mouse"}
+    try:
+        if not proc:
+            return
+        expect("health", call("GET", "/feedback/api/health")[0], 200)
+        expect("new feedback", call("POST", "/feedback/api/items", item)[0], 201)
+        expect("the same browser changes its own", call("POST", "/feedback/api/items", dict(item, text="=1+1"))[0], 200)
+        expect("another browser with the same id", call("POST", "/feedback/api/items", dict(item, browser=other))[0], 409)
+        for what, bad in (("an unknown kind", {"kind": "x"}), ("a choice of another kind", {"choice": "moeilijk"}),
+                          ("a page outside the site", {"page": "/../etc"}), ("an id that is not random", {"id": "1"}),
+                          ("nothing chosen or written", {"choice": "", "text": "  "}),
+                          ("a duration outside the end question", {"duration": "lt1.5"}),
+                          ("too much text", {"text": "x" * 2001}), ("text that is not text", {"name": 5})):
+            expect(f"refuses {what}", call("POST", "/feedback/api/items", {**item, "id": new(), **bad})[0], 400)
+        expect("refuses a form post", call("POST", "/feedback/api/items", json.dumps(item).encode(),
+                                           ctype="application/x-www-form-urlencoded")[0], 400)
+        end = {"id": new(), "browser": me, "page": "/cursus/prep/", "kind": "end", "anchor": "einde",
+               "choice": "goed", "duration": "1.5-2.5"}
+        expect("the end question", call("POST", "/feedback/api/items", end)[0], 201)
+        expect("the end question without a face", call("POST", "/feedback/api/items",
+                                                       dict(end, id=new(), choice="", text="hoi"))[0], 400)
+        expect("list without logging in", call("GET", "/feedback/api/items")[0], 401)
+        expect("list with a made-up cookie", call("GET", "/feedback/api/items", cookie="docent=abc")[0], 401)
+        expect("log in with a wrong key", call("POST", "/feedback/api/login", {"key": "fout"})[0], 403)
+        status, headers, _ = call("POST", "/feedback/api/login", {"key": " test-docent-sleutel "})
+        set_cookie = headers.get("Set-Cookie") or ""
+        cookie = set_cookie.split(";")[0]
+        expect("log in", (status, cookie.startswith("docent="), "HttpOnly" in set_cookie, "SameSite=Strict" in set_cookie),
+               (200, True, True, True))
+        if "test-docent-sleutel" in set_cookie:
+            err("feedback: the cookie holds the key itself")
+        status, _, body = call("GET", "/feedback/api/items?page=/cursus/prep/", cookie=cookie)
+        items = json.loads(body).get("items", []) if status == 200 else []
+        expect("list", (status, len(items)), (200, 2))
+        got = next((i for i in items if i["id"] == item["id"]), {})
+        expect("stored as sent", (got.get("text"), got.get("quote"), got.get("anchor_title"), got.get("done")),
+               ("=1+1", item["quote"], "De computer", 0))
+        status, _, body = call("GET", "/feedback/api/items.csv", cookie=cookie)
+        expect("CSV, a formula is defused", (status, "'=1+1" in body.decode("utf-8-sig")), (200, True))
+        expect("mark done", call("PATCH", f"/feedback/api/items/{item['id']}", {"done": True}, cookie=cookie)[0], 200)
+        expect("mark done without logging in", call("PATCH", f"/feedback/api/items/{item['id']}", {"done": False})[0], 401)
+        expect("delete without logging in", call("DELETE", f"/feedback/api/items/{end['id']}")[0], 401)
+        expect("delete", call("DELETE", f"/feedback/api/items/{end['id']}", cookie=cookie)[0], 200)
+        status, _, body = call("GET", "/feedback/api/items", cookie=cookie)
+        items = json.loads(body).get("items", []) if status == 200 else []
+        expect("after done and delete", [(i["id"], i["done"]) for i in items], [(item["id"], 1)])
+        status, _, body = call("GET", "/feedback/")
+        expect("the instructor's page", (status, b"<title>Feedback</title>" in body), (200, True))
+        codes = [call("POST", "/feedback/api/items", dict(item, id=new()), xff="10.9.9.9, 172.16.0.1")[0]
+                 for _ in range(41)]
+        expect("rate limit, 40 per 10 minutes", (codes[39], codes[40]), (201, 429))
+        expect("rate limit with a made-up X-Forwarded-For", call(
+            "POST", "/feedback/api/items", dict(item, id=new()), xff="1.1.1.1, 10.9.9.9, 172.16.0.1")[0], 429)
+        stop_proc(proc)
+        proc = start_feedback(tmp / "data", port, "")
+        if proc:
+            expect("without DOCENT_KEY, list", call("GET", "/feedback/api/items", cookie=cookie)[0], 503)
+            expect("without DOCENT_KEY, log in", call("POST", "/feedback/api/login", {"key": ""})[0], 503)
+            expect("without DOCENT_KEY, feedback still comes in", call(
+                "POST", "/feedback/api/items", dict(item, id=new()), xff="10.7.7.7, 172.16.0.1")[0], 201)
+    finally:
+        stop_proc(proc)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def check_site_gate():
     nginx = os.environ.get("NGINX") or shutil.which("nginx") or next(
         (p for p in ("/usr/sbin/nginx",) if os.access(p, os.X_OK)), None)
@@ -205,29 +349,28 @@ def check_site_gate():
         return
     tmp = Path(tempfile.mkdtemp(prefix="courseware-gate-"))
     deploy = REPO / "deploy"
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
+    port, fb_port = free_port(), free_port()
     site = (deploy / "nginx.conf").read_text()
     for a, b in (("/etc/nginx/site-key.conf", f"{tmp}/site-key.conf"), ("/etc/nginx/snippets/", f"{deploy}/"),
                  ("/usr/share/nginx/gate", str(deploy)), ("/usr/share/nginx/html", f"{tmp}/dist"),
-                 ("listen 80;", f"listen 127.0.0.1:{port};")):
+                 ("listen 80;", f"listen 127.0.0.1:{port};"),
+                 ("proxy_pass http://127.0.0.1:8081;", f"proxy_pass http://127.0.0.1:{fb_port};")):
         if a not in site:
             err(f"site gate: deploy/nginx.conf no longer has '{a}'")
         site = site.replace(a, b)
     (tmp / "site.conf").write_text(site)
     (tmp / "nginx.conf").write_text(
         f"pid {tmp}/nginx.pid;\nevents {{}}\nhttp {{\n"
-        "  types { text/html html; image/png png; image/jpeg jpg; image/svg+xml svg; }\n"
+        "  types { text/html html; image/png png; image/jpeg jpg; image/svg+xml svg; text/css css;"
+        " application/javascript js; }\n"
         "  default_type application/octet-stream;\n  access_log off;\n"
         + "".join(f"  {d}_temp_path {tmp}/{d};\n" for d in ("client_body", "proxy", "fastcgi", "uwsgi", "scgi"))
         + f"  include {tmp}/site.conf;\n}}\n")
     proc = None
+    feedback = start_feedback(tmp / "feedback", fb_port, "test-docent-sleutel")
 
     def stop():
-        if proc and proc.poll() is None:
-            proc.terminate()
-            proc.wait(timeout=10)
+        stop_proc(proc)
 
     def start(key):
         nonlocal proc
@@ -239,25 +382,10 @@ def check_site_gate():
             return False
         proc = subprocess.Popen([nginx, "-p", str(tmp), "-c", str(tmp / "nginx.conf"), "-e", "stderr",
                                  "-g", "daemon off;"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        for _ in range(50):
-            if proc.poll() is not None:
-                err(f"site gate: nginx did not start: {proc.stderr.read().strip()}")
-                return False
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-                return True
-            except OSError:
-                time.sleep(0.1)
-        err("site gate: nginx did not listen")
-        return False
+        return wait_port(port, proc, "site gate: nginx")
 
     def get(path, cookie=None):
-        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-        c.request("GET", path, headers={"Cookie": f"toegang={cookie}"} if cookie is not None else {})
-        r = c.getresponse()
-        body = r.read()
-        c.close()
-        return r.status, r.headers, body
+        return request(port, "GET", path, headers={"Cookie": f"toegang={cookie}"} if cookie is not None else {})
 
     def expect(what, got, want):
         if got != want:
@@ -295,12 +423,30 @@ def check_site_gate():
                    "text/plain; charset=utf-8")
             status, _, body = get("/robots.txt")
             expect("robots.txt", (status, b"Disallow: /" in body), (200, True))
+            # The feedback service and its files, behind the same key.
+            fb = {"id": str(uuid.uuid4()), "browser": str(uuid.uuid4()), "page": "/ai-coding-voor-onderzoek/prep/",
+                  "kind": "section", "anchor": "h1", "choice": "goed"}
+            status, _, body = request(port, "POST", "/feedback/api/items", fb)
+            expect("feedback without the key", (status, b"Cursusmateriaal" in body), (401, True))
+            if feedback:
+                status, _, body = request(port, "POST", "/feedback/api/items", fb, {"Cookie": f"toegang={key}"})
+                expect("feedback with the key", (status, body), (201, json.dumps({"id": fb["id"]}).encode()))
+                status, _, body = get("/feedback/", key)
+                expect("the instructor's page with the key", (status, b"<title>Feedback</title>" in body), (200, True))
+                status, _, body = get("/feedback/api/items", key)
+                expect("the list with only the site key", (status, b"log in" in body), (401, True))
+            for path in ("/feedback/", "/feedback/static/feedback.js"):
+                expect(f"{path} without the key", get(path)[0], 401)
+            status, headers, _ = get("/feedback/static/feedback.js", key)
+            expect("the feedback script with the key",
+                   (status, (headers.get("Content-Type") or "").split(";")[0]), (200, "application/javascript"))
         for bad in ("", "kort", 'een "sleutel"; }', "met spatie erin"):
             if start(bad):
                 expect(f"SITE_KEY {bad!r}, the link", get(f"/?toegang={bad}".replace(" ", "+").replace('"', "%22"))[0], 401)
                 expect(f"SITE_KEY {bad!r}, an empty cookie", get("/", "")[0], 401)
     finally:
         stop()
+        stop_proc(feedback)
         shutil.rmtree(tmp, ignore_errors=True)
 
 
@@ -356,6 +502,7 @@ def main():
     check_courses(names)
     check_scripts()
     check_site()
+    check_feedback()
     check_site_gate()
     check_cloud_init()
     check_installer()

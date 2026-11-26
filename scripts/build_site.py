@@ -5,14 +5,19 @@
   dist/<course>/index.html           the course page: its workshops in order
   dist/<course>/<workshop>/...       a copy of courses/<course>/workshops/<workshop>/site/
   dist/server/cloud-init.yaml        the server setup, for download
+  dist/feedback/static/              the feedback script and styles for the workshop pages
 
 In copied HTML files, <pre ... data-include="path/from/repo/root"></pre> is filled with
 that file's text (HTML-escaped). That is how the setup page shows the cloud-init without
 keeping a second copy of it.
 
+Every workshop page also gets the feedback script (feedback/static/, served at
+/feedback/static/) and a hash of the page, so feedback says which version someone saw.
+
 Standard library only (Python 3.11+). Used by the Dockerfile and by scripts/check.py.
 """
 import argparse
+import hashlib
 import html
 import re
 import shutil
@@ -59,6 +64,21 @@ def fill_includes(text, source):
             sys.exit(f"build: {source}: data-include '{rel}' is not a file in the repository")
         return f'<pre{m.group(1)} data-include="{rel}"{m.group(3)}>{html.escape(path.read_text(encoding="utf-8"))}</pre>'
     return INCLUDE.sub(repl, text)
+
+
+def add_feedback(text, kind, source):
+    """Load the feedback script on a workshop page (feedback/README.md). ?v= changes with
+    the files, so browsers fetch them again after an update."""
+    version = hashlib.sha256(text.encode()).hexdigest()[:10]
+    static = REPO / "feedback" / "static"
+    v = hashlib.sha256(b"".join((static / f).read_bytes() for f in ("feedback.js", "feedback.css"))).hexdigest()[:8]
+    tags = (f'<meta name="feedback-version" content="{version}">\n'
+            f'<meta name="feedback-kind" content="{html.escape(kind)}">\n'
+            f'<link rel="stylesheet" href="/feedback/static/feedback.css?v={v}">\n'
+            f'<script src="/feedback/static/feedback.js?v={v}" defer></script>\n')
+    if "</head>" not in text:
+        sys.exit(f"build: {source}: no </head> to add the feedback script to")
+    return text.replace("</head>", tags + "</head>", 1)
 
 
 def page(lang, title, eyebrow, lead, items, back=None, outcomes=None):
@@ -160,9 +180,11 @@ def build(out):
             src = REPO / "courses" / slug / "workshops" / w / "site"
             dst = out / slug / w
             shutil.copytree(src, dst)
-            for f in dst.rglob("*.html"):
-                f.write_text(fill_includes(f.read_text(encoding="utf-8"), f.relative_to(out)), encoding="utf-8")
             kind = ws.get("kind", "self-study")
+            for f in dst.rglob("*.html"):
+                rel = f.relative_to(out)
+                text = fill_includes(f.read_text(encoding="utf-8"), rel)
+                f.write_text(add_feedback(text, kind, rel), encoding="utf-8")
             meta = (f'<span class="chip{" live" if kind == "live" else ""}">{html.escape(lab.get(kind, kind))}</span>'
                     f'{html.escape(ws.get("duration", ""))}')
             items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", ""), ws.get("highlight") is True))
@@ -174,6 +196,7 @@ def build(out):
         course_items.append((f"{slug}/", course.get("title", slug), "", course.get("summary", "")))
     (out / "index.html").write_text(
         page(SITE_LANG, site_labels["courses"], site_labels["site"], "", course_items), encoding="utf-8")
+    shutil.copytree(REPO / "feedback" / "static", out / "feedback" / "static")
     (out / "server").mkdir()
     shutil.copy2(REPO / "server" / "cloud-init.yaml", out / "server" / "cloud-init.yaml")
     return out

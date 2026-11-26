@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/feedback/static/feedback.css">
+<style>
+/* Tokens as on the course pages (prep/site/index.html) */
+:root{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--line-strong:#a3a3a3;--blue:#2563eb;--blue-soft:#eff4ff;--ochre:#c2410c;--ochre-soft:#fff3eb;
+  --green:#16a34a;--accent:#171717;--accent-soft:#f0f0f0;--on-accent:#fff;
+  --display:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:"Inter","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;--accent:#ededed;--accent-soft:#222;--on-accent:#0a0a0a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;--accent:#ededed;--accent-soft:#222;--on-accent:#0a0a0a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;padding:0 16px 4rem}
+.wrap{max-width:860px;margin:0 auto}
+header{padding:3rem 0 1.2rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.2rem}
+h1{font:500 clamp(2rem,6vw,2.8rem)/1.1 var(--display);letter-spacing:-.04em;margin:0;flex:1}
+h2{font:500 1.35rem/1.25 var(--display);letter-spacing:-.02em;margin:0}
+h3{font:600 1rem/1.35 var(--sans);margin:0;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+h3 a{color:inherit;text-decoration:none}
+h3 a:hover{color:var(--blue)}
+a{color:var(--blue)}
+.muted{color:var(--muted);font-size:.9rem}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.8rem 0 1.4rem;border-bottom:1px solid var(--line)}
+.tools select{font:500 .9rem var(--sans);color:var(--fg);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:.35rem .5rem;max-width:100%}
+.tools .sp{flex:1}
+.tools a,.linkbtn{font:500 .9rem var(--sans)}
+.linkbtn{all:unset;cursor:pointer;color:var(--muted)}
+.linkbtn:hover{color:var(--fg)}
+.warn{background:var(--ochre-soft);border:1px solid var(--ochre);border-radius:8px;padding:.7rem 1rem;margin:1rem 0 0;font-size:.95rem}
+.page{padding:2rem 0 .5rem;display:flex;flex-direction:column;gap:1.2rem}
+.page > .muted{margin-top:-.8rem}
+.anchor{display:flex;flex-direction:column;gap:.7rem;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem}
+.fb-items{margin-right:0}
+.fb-item{position:relative}
+.acts{display:flex;gap:.9rem;margin-left:auto}
+.acts button{all:unset;cursor:pointer;font:500 .82rem var(--sans);color:var(--muted)}
+.acts button:hover{color:var(--fg)}
+.acts button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sum{display:flex;flex-wrap:wrap;gap:.45rem}
+.empty{padding:3rem 0;color:var(--muted)}
+form.login{max-width:420px;margin:2rem 0;display:flex;flex-direction:column;gap:.6rem}
+form.login .row{display:flex;gap:.5rem}
+form.login input{flex:1;min-width:0;font:500 1rem var(--display);color:var(--fg);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:.55rem .7rem}
+form.login input:focus{outline:2px solid var(--blue);outline-offset:1px}
+form.login button{font:600 .95rem var(--sans);padding:.55rem 1.1rem;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.err{color:var(--ochre);margin:0;font-size:.92rem}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Feedback</h1><span class="muted" id="total"></span></header>
+
+<form class="login" id="login" hidden>
+  <label for="key">Docentsleutel (DOCENT_KEY)</label>
+  <div class="row"><input id="key" type="password" autocomplete="current-password" required><button type="submit">Open</button></div>
+  <p class="err" id="loginerr" role="alert"></p>
+</form>
+
+<div id="main" hidden>
+  <div class="tools">
+    <select id="page" aria-label="Pagina"></select>
+    <select id="status" aria-label="Status">
+      <option value="open">Open</option>
+      <option value="done">Afgehandeld</option>
+      <option value="all">Alles</option>
+    </select>
+    <span class="sp"></span>
+    <a href="/feedback/api/items.csv">CSV</a>
+    <button class="linkbtn" id="logout" type="button">Uitloggen</button>
+  </div>
+  <p class="warn" id="volume" hidden>De feedback staat niet op een volume. Na de volgende redeploy is hij weg. Voeg in Coolify bij Persistent Storage een volume toe met als pad <code>/data</code>.</p>
+  <div id="list"></div>
+</div>
+</div>
+<script src="/feedback/static/feedback.js"></script>
+<script>
+(function () {
+  var F = window.CoursewareFeedback, h = F.h;
+  function $(id) { return document.getElementById(id); }
+  var items = [];
+  var back = new URLSearchParams(location.search).get('terug');
+  if (!back || !/^\/(?![\/\\])/.test(back)) back = null;   // only back to a page on this site
+
+  function api(method, url, body) {
+    return fetch(url, { method: method, credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  }
+  function load() {
+    api('GET', '/feedback/api/items').then(function (r) {
+      if (r.status === 401) { showLogin(''); return null; }
+      if (r.status === 503) { showLogin('DOCENT_KEY ontbreekt in Coolify, of is korter dan 12 tekens.'); return null; }
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }).then(function (d) {
+      if (!d) return;
+      items = d.items || [];
+      $('volume').hidden = d.persistent;
+      showMain();
+    }).catch(function () { $('total').textContent = 'Ophalen lukte niet.'; });
+  }
+  function showLogin(msg) {
+    $('login').hidden = false; $('main').hidden = true;
+    $('loginerr').textContent = msg;
+    $('key').focus();
+  }
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    api('POST', '/feedback/api/login', { key: $('key').value }).then(function (r) {
+      if (r.ok) { if (back) location.href = back; else { $('login').hidden = true; load(); } return; }
+      $('loginerr').textContent = r.status === 429 ? 'Te vaak geprobeerd. Wacht tien minuten.'
+        : r.status === 503 ? 'DOCENT_KEY ontbreekt in Coolify, of is korter dan 12 tekens.' : 'Die sleutel klopt niet.';
+    });
+  });
+  $('logout').addEventListener('click', function () { api('POST', '/feedback/api/logout', {}).then(function () { location.reload(); }); });
+  $('page').addEventListener('change', render);
+  $('status').addEventListener('change', render);
+
+  function showMain() {
+    $('main').hidden = false;
+    var titles = {};
+    items.forEach(function (it) { titles[it.page] = it.page_title || it.page; });
+    var sel = $('page'), cur = sel.value;
+    sel.textContent = '';
+    sel.appendChild(new Option("Alle pagina's", ''));
+    Object.keys(titles).sort().forEach(function (p) { sel.appendChild(new Option(titles[p], p)); });
+    sel.value = titles[cur] ? cur : '';
+    render();
+  }
+
+  function tag(cls, icon, label, n) {
+    var t = h('span', 'fb-tag' + (cls ? ' fb-' + cls : ''));
+    t.innerHTML = (icon ? F.svg(icon) : '') + '<span></span>';
+    t.lastChild.textContent = label + (n != null ? '  ' + n : '');
+    return t;
+  }
+  function summary(list) {
+    var n = {}, row = h('div', 'sum');
+    list.forEach(function (it) { n[it.choice] = (n[it.choice] || 0) + 1; if (it.duration) n[it.duration] = (n[it.duration] || 0) + 1; });
+    F.choices.end.forEach(function (c) { row.appendChild(tag(c[3], c[2], c[1], n[c[0]] || 0)); });
+    F.durations.forEach(function (d) { if (n[d[0]]) row.appendChild(tag('', '', d[1], n[d[0]])); });
+    return row;
+  }
+  function itemRow(it) {
+    var li = F.itemEl(it), acts = h('span', 'acts');
+    var done = h('button', null, it.done ? 'Heropen' : 'Afgehandeld'), del = h('button', null, 'Verwijder');
+    done.type = del.type = 'button';
+    done.addEventListener('click', function () {
+      api('PATCH', '/feedback/api/items/' + it.id, { done: !it.done }).then(function (r) {
+        if (r.ok) { it.done = it.done ? 0 : 1; render(); }
+      });
+    });
+    del.addEventListener('click', function () {
+      if (!confirm('Deze reactie verwijderen? Dat kan niet ongedaan worden.')) return;
+      api('DELETE', '/feedback/api/items/' + it.id).then(function (r) {
+        if (r.ok) { items = items.filter(function (x) { return x !== it; }); showMain(); }
+      });
+    });
+    acts.appendChild(done); acts.appendChild(del);
+    li.querySelector('.fb-itop').appendChild(acts);
+    return li;
+  }
+  function render() {
+    var page = $('page').value, status = $('status').value;
+    var open = items.filter(function (it) { return !it.done; }).length;
+    $('total').textContent = items.length + (items.length === 1 ? ' reactie' : ' reacties') + ' · ' + open + ' open';
+    var list = $('list');
+    list.textContent = '';
+    var shown = items.filter(function (it) {
+      return (!page || it.page === page) && (status === 'all' || (status === 'done') === !!it.done);
+    });
+    if (!shown.length) {
+      list.appendChild(h('p', 'empty', items.length && status === 'open' ? 'Alles is afgehandeld.' : 'Nog geen feedback.'));
+      return;
+    }
+    var pages = {}, order = [];
+    shown.forEach(function (it) {
+      var p = pages[it.page];
+      if (!p) { p = pages[it.page] = { title: it.page_title || it.page, anchors: {} }; order.push(it.page); }
+      var a = p.anchors[it.anchor] = p.anchors[it.anchor] || { title: it.anchor_title || it.anchor, pos: it.pos, items: [] };
+      a.items.push(it);
+    });
+    order.forEach(function (path) {
+      var p = pages[path], sec = h('section', 'page');
+      sec.appendChild(h('h2', null, p.title));
+      var link = h('a', null, 'Bekijk op de pagina');
+      link.href = path + '?docent';
+      var sub = h('span', 'muted'); sub.appendChild(link);
+      sec.appendChild(sub);
+      Object.keys(p.anchors).map(function (k) { return [k, p.anchors[k]]; })
+        .sort(function (x, y) { return x[1].pos - y[1].pos; })
+        .forEach(function (e) {
+          var k = e[0], a = e[1], box = h('div', 'anchor'), h3 = h('h3');
+          var al = h('a', null, a.title);
+          al.href = path + '?docent' + (k === 'einde' ? '' : '#' + encodeURIComponent(k));
+          h3.appendChild(al);
+          h3.appendChild(h('span', 'muted', String(a.items.length)));
+          box.appendChild(h3);
+          if (k === 'einde') box.appendChild(summary(a.items));
+          var ul = h('ul', 'fb-items');
+          a.items.slice().reverse().forEach(function (it) { ul.appendChild(itemRow(it)); });
+          box.appendChild(ul);
+          sec.appendChild(box);
+        });
+      list.appendChild(sec);
+    });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
