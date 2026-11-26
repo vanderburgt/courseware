@@ -75,18 +75,11 @@ def page(lang, title, eyebrow, lead, items, back=None, outcomes=None):
                  f'<ul>\n{lis}\n</ul></section>')
     rows = []
     for i, (href, t, meta, s, *rest) in enumerate(items, 1):
-        hl = rest[0] if rest else {}
-        top = cta = ""
-        if hl.get("highlight"):
-            note = f'<span class="badge-note">{esc(hl["highlight_note"])}</span>' if hl.get("highlight_note") else ""
-            top = f'<span class="badge-row"><span class="badge">{esc(hl["highlight"])}</span>{note}</span>'
-        if hl.get("cta"):
-            cta = f'<span class="cta">{esc(hl["cta"])} <span aria-hidden="true">→</span></span>'
         meta_html = f'<span class="meta">{meta}</span>' if meta else ""
-        cls = ' class="hl"' if top or cta else ""
+        cls = ' class="hl"' if rest and rest[0] else ""
         rows.append(
             f'<li{cls}><a href="{esc(href)}"><span class="num">{i}</span><span class="txt">'
-            f'{top}<span class="title">{esc(t)}</span>{meta_html}<span class="sum">{esc(s)}</span>{cta}</span></a></li>')
+            f'<span class="title">{esc(t)}</span>{meta_html}<span class="sum">{esc(s)}</span></span></a></li>')
     rows = "\n".join(rows)
     nav = f'<a class="back" href="{esc(back[0])}">← {esc(back[1])}</a>' if back else ""
     return f"""<!doctype html>
@@ -98,10 +91,10 @@ def page(lang, title, eyebrow, lead, items, back=None, outcomes=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;--green:#16a34a;--green-soft:#e3f4e8;--on-blue:#fff;
+:root{{--bg:#fafafa;--panel:#fff;--fg:#171717;--muted:#666;--line:#e5e5e5;--blue:#2563eb;--ochre:#c2410c;--green:#16a34a;--green-soft:#e3f4e8;
   --display:"JetBrains Mono",ui-monospace,Menlo,monospace;--body:"Inter","Helvetica Neue",Arial,sans-serif}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--green-soft:#15291c;--on-blue:#0a0a0a;color-scheme:dark}}}}
-:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--green-soft:#15291c;--on-blue:#0a0a0a;color-scheme:dark}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--green-soft:#15291c;color-scheme:dark}}}}
+:root[data-theme="dark"]{{--bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--blue:#7aa2ff;--ochre:#fb923c;--green:#4ade80;--green-soft:#15291c;color-scheme:dark}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);-webkit-font-smoothing:antialiased;padding:0 16px 4rem}}
 .wrap{{max-width:760px;margin:0 auto}}
@@ -133,18 +126,9 @@ a:focus-visible{{outline:2px solid var(--blue);outline-offset:2px}}
 .check circle{{fill:var(--green-soft)}}
 .check path{{fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}}
 ol:has(> li.hl:first-child){{border-top:0}}
-li.hl a{{margin:0 0 .6rem;padding:1.4rem 1.4rem 1.5rem 1.1rem;border:2px solid var(--blue);border-radius:14px;background:var(--panel);
-  box-shadow:0 14px 34px -18px var(--blue)}}
+li.hl a{{margin:0 0 .6rem;padding:1.4rem 1.4rem 1.5rem 1.1rem;border:2px solid var(--blue);border-radius:14px;background:var(--panel)}}
 li.hl .num{{color:var(--blue)}}
 li.hl .title{{font-size:1.45rem}}
-.badge-row{{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;margin-bottom:.15rem}}
-.badge{{font:600 .7rem var(--body);letter-spacing:.09em;text-transform:uppercase;background:var(--blue);color:var(--on-blue);border-radius:4px;padding:.18rem .5rem}}
-.badge-note{{font-size:.9rem;font-weight:600;color:var(--blue)}}
-.cta{{align-self:flex-start;margin-top:.7rem;padding:.6rem 1.2rem;border-radius:999px;background:var(--blue);color:var(--on-blue);font-weight:600;font-size:.98rem;
-  transition:transform .15s ease}}
-li.hl a:hover .cta{{transform:translateX(3px)}}
-li.hl a:hover .title{{color:var(--fg)}}
-@media (prefers-reduced-motion:reduce){{.cta{{transition:none}}}}
 </style>
 </head>
 <body>
@@ -181,8 +165,7 @@ def build(out):
             kind = ws.get("kind", "self-study")
             meta = (f'<span class="chip{" live" if kind == "live" else ""}">{html.escape(lab.get(kind, kind))}</span>'
                     f'{html.escape(ws.get("duration", ""))}')
-            items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", ""),
-                          {k: ws[k] for k in ("highlight", "highlight_note", "cta") if ws.get(k)}))
+            items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", ""), ws.get("highlight") is True))
         (out / slug / "index.html").write_text(
             page(lang, course.get("title", slug), lab["course"], course.get("summary", ""), items,
                  back=("../", lab["all"]),

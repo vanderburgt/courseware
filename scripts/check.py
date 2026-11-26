@@ -116,6 +116,8 @@ def check_courses(skill_names):
                     err(f"{rel}/workshops/{w}/workshop.toml: missing '{key}'")
             if ws.get("kind") not in ("self-study", "live"):
                 err(f"{rel}/workshops/{w}/workshop.toml: kind must be self-study or live")
+            if "highlight" in ws and not isinstance(ws["highlight"], bool):
+                err(f"{rel}/workshops/{w}/workshop.toml: highlight must be true or false")
             if not (wd / "site" / "index.html").is_file():
                 err(f"{rel}/workshops/{w}: no site/index.html")
         for wd in sorted((d / "workshops").glob("*/")):

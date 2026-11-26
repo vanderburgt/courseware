@@ -18,7 +18,7 @@ courses/<course>/
   skills/<skill>/SKILL.md   skills only this course uses
   workshops/<workshop>/
     workshop.toml           title, kind (self-study | live), duration, summary;
-                            optional highlight, highlight_note, cta: a "start here" card on the course page
+                            optional highlight = true: a blue-bordered "start here" card on the course page
     site/                   published: index.html and its assets
     *.md                    not published: instructor notes, exercises in progress
 skills/<skill>/             shared skills (Agent Skills format: SKILL.md + scripts/ + bin/)

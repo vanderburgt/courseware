@@ -3,7 +3,5 @@ kind = "self-study"
 duration = "2 tot 2,5 uur"
 summary = "Voorbereiding thuis: hoe software, webapps, API's en Git werken, en de accounts die je voor de workshop nodig hebt."
 
-# Optional: show this workshop on the course page as the first thing to do.
-highlight = "Begin hier"
-highlight_note = "Doe dit vóór de workshopdag"
-cta = "Start de voorbereiding"
+# Optional: show this workshop on the course page as a blue-bordered card (the first thing to do).
+highlight = true
