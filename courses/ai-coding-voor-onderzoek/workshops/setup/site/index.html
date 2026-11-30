@@ -88,6 +88,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 .steps button::before{font-family:var(--mono) !important}
 .steps button:focus-visible{outline:2px solid var(--blue)}
 .steps .ref{grid-column:2;font-family:var(--mono);font-size:.8rem;color:var(--ochre);white-space:nowrap}
+/* Done: "Klaar" on the last step confirms the diagram, with a burst of confetti from the button */
+.fig.stepper{transition:border-color .45s ease}
+.fig.stepper.complete{border-color:var(--green)}
+.ctrl button.next.finished{display:inline-flex;align-items:center;gap:.4rem;background:color-mix(in srgb,var(--green) 12%,transparent);border-color:var(--green);color:var(--fg);cursor:default}
+.ctrl button.next.finished::before{display:none}
+.ctrl button.next.finished:hover{filter:none}
+.ctrl button.next.finished svg{width:1.05rem;height:1.05rem;fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.confetti{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;display:block;border-radius:1px}
 .remember{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.35rem}
 .label{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .remember p{font-family:var(--mono);font-weight:500;font-size:1.05rem;line-height:1.45;letter-spacing:-.01em}
@@ -627,14 +636,39 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
 </div>
 
 <script>
+/* A short burst of confetti from an element; none when the reader asked for less motion. */
+function confetti(from){
+  if(!from.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var r=from.getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height/2;
+  var layer=document.createElement('div');layer.className='confetti';layer.setAttribute('aria-hidden','true');
+  document.body.appendChild(layer);
+  var colors=['--blue','--ochre','--green','--term-ochre','--term-blue'],K=2.4,G=1000,end=0;
+  for(var i=0;i<60;i++){
+    var p=document.createElement('i'),w=5+Math.random()*4,round=Math.random()<.3;
+    p.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+(round?w:w*1.6)+'px;background:var('+colors[i%colors.length]+')'+(round?';border-radius:50%':'');
+    layer.appendChild(p);
+    var a=(-90+(Math.random()*2-1)*60)*Math.PI/180,v=450+Math.random()*650,vx=Math.cos(a)*v,vy=Math.sin(a)*v;
+    var spin=(Math.random()*2-1)*720,flip=4+Math.random()*8,dur=1400+Math.random()*900,frames=[];
+    for(var k=0;k<=16;k++){
+      var t=k/16*dur/1000,e=(1-Math.exp(-K*t))/K;
+      frames.push({transform:'translate('+(vx*e).toFixed(1)+'px,'+(vy*e+G/K*(t-e)).toFixed(1)+'px) rotate('+(spin*t).toFixed(0)+'deg) scaleY('+Math.cos(flip*t).toFixed(2)+')',opacity:k<11?1:(16-k)/5});
+    }
+    p.animate(frames,{duration:dur,fill:'forwards'});
+    end=Math.max(end,dur);
+  }
+  setTimeout(function(){layer.remove()},end+100);
+}
+
+/* Steppers: build a diagram up step by step. "Klaar" on the last step confirms it. */
 document.querySelectorAll('.stepper').forEach(function(fig){
   var items=[].slice.call(fig.querySelectorAll('.steps button'));
   var els=[].slice.call(fig.querySelectorAll('[data-s],[data-u]'));
   var prev=fig.querySelector('.prev'),next=fig.querySelector('.next'),count=fig.querySelector('.count');
-  var n=items.length,cur=0;
+  var n=items.length,cur=0,done=false;
+  var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function show(i){
     cur=Math.max(0,Math.min(n-1,i));
-    var step=cur+1;
+    var step=cur+1,last=cur===n-1,finished=last&&done;
     els.forEach(function(e){
       var s=e.hasAttribute('data-s')?+e.getAttribute('data-s'):1;
       var u=e.hasAttribute('data-u')?+e.getAttribute('data-u'):Infinity;
@@ -643,14 +677,20 @@ document.querySelectorAll('.stepper').forEach(function(fig){
       e.querySelectorAll('.draw').forEach(function(d){d.classList.toggle('off',off)});
     });
     items.forEach(function(b,k){b.classList.toggle('now',k===cur);b.classList.toggle('done',k<cur);b.setAttribute('aria-current',k===cur?'step':'false')});
-    prev.disabled=cur===0;next.disabled=cur===n-1;
-    next.textContent=cur===n-1?'Klaar':'Volgende →';
+    prev.disabled=cur===0;
+    next.classList.toggle('finished',finished);
+    if(finished)next.setAttribute('aria-disabled','true');else next.removeAttribute('aria-disabled');
+    next.innerHTML=finished?CHECK+'Klaar':last?'Klaar':'Volgende →';
     count.textContent='Stap '+step+' van '+n;
   }
   next.classList.add('hint');
   fig.addEventListener('click',function(){next.classList.remove('hint')});
   prev.addEventListener('click',function(){show(cur-1)});
-  next.addEventListener('click',function(){show(cur+1)});
+  next.addEventListener('click',function(){
+    if(cur<n-1)return show(cur+1);
+    if(done)return;
+    done=true;fig.classList.add('complete');show(cur);confetti(next);
+  });
   items.forEach(function(b,k){b.addEventListener('click',function(){show(k)})});
   show(0);
 });
