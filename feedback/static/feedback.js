@@ -142,13 +142,34 @@
     return null;
   }
 
-  /* -- quoting selected text: the text, plus a little before and after to find it again -- */
-  var NOQUOTE = 'pre, code, kbd, .code, .prompt, button, input, textarea, select, svg, .steps, .ctrl, .fb-panel, .fb-end, .fb-steprow, .fb-head';
+  /* -- quoting selected text: the text, plus a little before and after to find it again.
+     Text in the diagrams counts too: the SVG labels and the step list beside them. -- */
+  var NOQUOTE = 'pre, code, kbd, .code, .prompt, button:not(.steps button), input, textarea, select, .ctrl, .fb-panel, .fb-end, .fb-steprow, .fb-head';
+  // The text of a range as you read it. Range.toString() glues separate SVG labels together
+  // ("foto", "tekst" -> "fototekst") and includes diagram parts that are hidden at this step (.off).
+  function textOf(r) {
+    var root = r.commonAncestorContainer;
+    if (root.nodeType !== 1) root = root.parentNode;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), out = '', last = null, n;
+    while ((n = w.nextNode())) {
+      if (!r.intersectsNode(n)) continue;
+      var el = n.parentElement;
+      if (el && el.closest('.off')) continue;
+      var v = n.nodeValue;
+      if (n === r.endContainer) v = v.slice(0, r.endOffset);
+      if (n === r.startContainer) v = v.slice(r.startOffset);
+      var label = el && el.closest('text');
+      if (label !== last && out && !/\s$/.test(out)) out += ' ';
+      last = label;
+      out += v;
+    }
+    return out;
+  }
   function selectionIn(t) {
     var s = window.getSelection && getSelection();
     if (!s || s.isCollapsed || !s.rangeCount) return null;
     var r = s.getRangeAt(0);
-    if (clean(r.toString()).length < 3) return null;
+    if (clean(textOf(r)).length < 3) return null;
     if (targetFor(r.startContainer) !== t || targetFor(r.endContainer) !== t) return null;
     var common = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
     if (common && common.closest(NOQUOTE)) return null;
@@ -159,12 +180,12 @@
     var before = document.createRange(), after = document.createRange();
     before.selectNodeContents(root); before.setEnd(r.startContainer, r.startOffset);
     after.selectNodeContents(root); after.setStart(r.endContainer, r.endOffset);
-    var q = clean(r.toString());
+    var q = clean(textOf(r));
     if (q.length > 600) q = q.slice(0, 599) + '…';
     return {
       quote: q,
-      prefix: before.toString().replace(/\s+/g, ' ').slice(-40).replace(/^\s+/, ''),
-      suffix: after.toString().replace(/\s+/g, ' ').slice(0, 40).replace(/\s+$/, '')
+      prefix: textOf(before).replace(/\s+/g, ' ').slice(-40).replace(/^\s+/, ''),
+      suffix: textOf(after).replace(/\s+/g, ' ').slice(0, 40).replace(/\s+$/, '')
     };
   }
 

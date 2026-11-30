@@ -7,7 +7,7 @@ Participants can give feedback on any part of a workshop page, without being ask
 | Every chapter heading (`section.ch > .chhead h3`) | a faint speech bubble; it opens a panel under the heading |
 | A part heading (`.part h2`) whose next section has no chapter heading | the same bubble |
 | Every step (`.assign > div` with an `h4`) | "Lukt niet?" at the end of the step, next to "Dit deel is klaar als" when there is one |
-| Selected text, with a mouse | a "Feedback" button above the selection; the panel then quotes it. Not on touch screens (the phone's own selection menu is there) and not in code blocks |
+| Selected text, with a mouse | a "Feedback" button above the selection; the panel then quotes it. Also in the diagrams (SVG labels and the step list). Not on touch screens (the phone's own selection menu is there) and not in code blocks |
 | `<section class="ch" data-feedback-end="Vraag?">` | a question at the end: three faces, then optionally time spent (`data-feedback-time`), a comment and a name |
 
 The panel offers three choices (Onduidelijk / Klopt niet / Goed zo, on steps Lukt niet / Onduidelijk / Goed zo), a comment and an optional name. A face at the end counts as soon as it is clicked; the rest is extra. On a `live` workshop page, "Lukt niet" also says to raise your hand; on self-study pages, to e-mail.

@@ -66,6 +66,8 @@ section.ch:hover .fb-btn,.part:hover .fb-btn,.fb-btn:focus-visible,.fb-btn[aria-
 .fb-sel[hidden]{display:none}
 .fb-sel .fb-i{width:16px;height:16px}
 @keyframes fb-pop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* Diagrams: the step list's text can be selected too (buttons are not selectable by default); hidden steps cannot */
+@media (hover:hover) and (pointer:fine){.steps button{-webkit-user-select:text;user-select:text}.fig .off{-webkit-user-select:none;user-select:none}}
 
 /* The question at the end of the page */
 .fb-end{max-width:680px;background:var(--panel,#fff);border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.8rem}
