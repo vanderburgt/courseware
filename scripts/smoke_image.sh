@@ -28,7 +28,9 @@ start() {
 start
 [ "$(code $base/ai-coding-voor-onderzoek/prep/)" = 401 ] || fail "a page without the key"
 [ "$(code -b toegang=$key $base/ai-coding-voor-onderzoek/prep/)" = 200 ] || fail "a page with the key"
-curl -s -b toegang=$key $base/ai-coding-voor-onderzoek/prep/ | grep -q '/feedback/static/feedback.js' || fail "no feedback script on the page"
+# Read the whole page first: grep -q stops at the match, and with pipefail curl's broken pipe would fail the test.
+page=$(curl -s -b toegang=$key $base/ai-coding-voor-onderzoek/prep/)
+grep -q '/feedback/static/feedback.js' <<<"$page" || fail "no feedback script on the page"
 [ "$(code -b toegang=$key $base/feedback/static/feedback.js)" = 200 ] || fail "the feedback script"
 [ "$(code $base/feedback/api/health)" = 401 ] || fail "the feedback service without the key"
 
