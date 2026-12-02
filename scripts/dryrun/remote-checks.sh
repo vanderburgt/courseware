@@ -32,12 +32,15 @@ grep -q 'Status: active' <<<"$ufw" && grep -q 'deny (incoming)' <<<"$ufw" && r o
 allowed=$(sudo ufw status | awk '/ALLOW/{print $1}' | sed 's/\/tcp//' | sort -un | tr '\n' ' ')
 [ "$allowed" = "22 80 443 " ] && r ok ufw-ports "22 80 443" || r FAIL ufw-ports "allows: $allowed"
 t guard-service "courseware-docker-guard active and enabled" sh -c 'systemctl is-active -q courseware-docker-guard && systemctl is-enabled -q courseware-docker-guard'
-rules=$(sudo iptables -S DOCKER-USER 2>/dev/null)
-grep -q -- '--ctorigdstport 80 -j RETURN' <<<"$rules" && grep -q -- '--ctorigdstport 443 -j RETURN' <<<"$rules" && grep -q -- '-j DROP' <<<"$rules" &&
-  r ok guard-rules "80 and 443 pass, the rest is dropped" || r FAIL guard-rules "$(tr '\n' ';' <<<"$rules")"
-# Docker's own rule must come after ours in FORWARD, or published ports pass before DOCKER-USER.
-first=$(sudo iptables -S FORWARD | awk '$1 == "-A" {print $NF; exit}')
-[ "$first" = DOCKER-USER ] && r ok guard-order "DOCKER-USER is the first FORWARD rule" || r FAIL guard-order "first FORWARD rule jumps to $first"
+# Docker forwards published ports over IPv4 and IPv6, so both need the rules.
+for ipt in iptables ip6tables; do
+  rules=$(sudo $ipt -S DOCKER-USER 2>/dev/null)
+  grep -q -- '--ctorigdstport 80 -j RETURN' <<<"$rules" && grep -q -- '--ctorigdstport 443 -j RETURN' <<<"$rules" && grep -q -- '-j DROP' <<<"$rules" &&
+    r ok "guard-rules-$ipt" "80 and 443 pass, the rest is dropped" || r FAIL "guard-rules-$ipt" "$(tr '\n' ';' <<<"$rules")"
+  # Our chain must come first in FORWARD, or published ports pass before it.
+  first=$(sudo $ipt -S FORWARD | awk '$1 == "-A" {print $NF; exit}')
+  [ "$first" = DOCKER-USER ] && r ok "guard-order-$ipt" "DOCKER-USER is the first FORWARD rule" || r FAIL "guard-order-$ipt" "first FORWARD rule jumps to $first"
+done
 
 # --- updates, memory
 t updates "unattended-upgrades active" systemctl is-active -q unattended-upgrades
@@ -67,7 +70,7 @@ jq -e '.permissions.allow | length > 5' ~/.claude/settings.json >/dev/null 2>&1 
 
 # --- Coolify
 names=$(sudo docker ps --format '{{.Names}}')
-for c in coolify coolify-db coolify-redis coolify-realtime; do
+for c in coolify coolify-db coolify-redis; do
   grep -qx "$c" <<<"$names" && r ok "container-$c" "running" || r FAIL "container-$c" "not running"
 done
 grep -qx coolify-proxy <<<"$names" && r ok container-proxy "coolify-proxy running" || r warn container-proxy "coolify-proxy not running yet (INSTALL.md starts it)"

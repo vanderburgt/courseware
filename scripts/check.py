@@ -92,6 +92,7 @@ def check_skills():
 
 def check_courses(skill_names):
     shared = {p.name for p in (REPO / "skills").glob("*/") if (p / "SKILL.md").is_file()}
+    used = set()
     for d in sorted((REPO / "courses").glob("*/")):
         rel = d.relative_to(REPO)
         if not (d / "course.toml").is_file():
@@ -108,6 +109,7 @@ def check_courses(skill_names):
                 err(f"{rel}/course.toml: outcome {i} needs a title (and optionally a text), nothing else")
         if not (d / "workspace.md").is_file():
             err(f"{rel}: no workspace.md (the participant's AGENTS.md block)")
+        used |= set(c.get("skills", {}).get("shared", []))
         for s in c.get("skills", {}).get("shared", []):
             if s not in shared:
                 err(f"{rel}/course.toml: shared skill '{s}' not in skills/")
@@ -130,6 +132,9 @@ def check_courses(skill_names):
         for wd in sorted((d / "workshops").glob("*/")):
             if wd.name not in listed:
                 warn(f"{rel}/workshops/{wd.name} is not listed in course.toml, so not published")
+    # A shared skill no course lists reaches no participant: that is how the list was once lost unnoticed.
+    for s in sorted(shared - used):
+        err(f"skills/{s}: no course.toml lists it under [skills] shared, so no participant gets it")
 
 
 def check_scripts():

@@ -8,7 +8,7 @@
 |---|---|
 | User | `dev` with passwordless sudo; the SSH keys chosen at Hetzner are copied from root; login shells start in `~/work` |
 | SSH | keys only (`PasswordAuthentication no`); root keeps key login because Coolify manages the host as root over SSH |
-| Firewall | ufw: deny incoming except 22, 80, 443. `courseware-docker-guard` (systemd, `DOCKER-USER` chain): from the internet only ports 80 and 443 reach containers, because Docker-published ports bypass ufw |
+| Firewall | ufw: deny incoming except 22, 80, 443. `courseware-docker-guard` (systemd, `DOCKER-USER` chain in iptables and ip6tables): from the internet only ports 80 and 443 reach containers, because Docker-published ports bypass ufw, over IPv4 and IPv6 |
 | Updates | unattended-upgrades daily, automatic reboot at 04:00 when a kernel update needs it |
 | Memory | 4 GB swap file |
 | Tools | git, gh, Node.js 24, uv, Claude Code (native installer, auto-updates), jq, sqlite3, ripgrep, tmux, build-essential |

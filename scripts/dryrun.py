@@ -11,7 +11,7 @@
 Stages, in the order `up` runs them:
   setup     wait for cloud-init, time every step, read the log
   inside    remote-checks.sh on the server: users, ssh, ufw, docker guard, tools, Coolify
-  outside   from here: 22 open, 8000/6001/6002 closed, also with those ports opened in the
+  outside   from here, over IPv4 and IPv6: 22 open, 8000/6001/6002/8080 closed, also with those ports opened in the
             Hetzner firewall (that tests the rule on the server alone); password login refused
   install   copy this checkout to ~/courseware, `courseware install`, connect an sslip.io
             domain to Coolify as INSTALL.md does, run the server-check skill
@@ -56,7 +56,8 @@ LABEL = {"managed-by": "courseware-dryrun"}
 SELECTOR = "managed-by=courseware-dryrun"
 COURSE = "ai-coding-voor-onderzoek"
 STAGES = ["setup", "inside", "outside", "install", "app", "rerun", "reboot"]
-CLOSED_PORTS = [8000, 6001, 6002]
+# Coolify's dashboard, realtime and terminal, and Traefik's own dashboard: all published by Docker.
+CLOSED_PORTS = [8000, 6001, 6002, 8080]
 # The firewall of step 2 on the setup page.
 RULES = [
     {"direction": "in", "protocol": "tcp", "port": "22", "source_ips": ["0.0.0.0/0", "::/0"]},
@@ -110,6 +111,11 @@ def api(method, path, body=None):
     return json.loads(raw) if raw else {}
 
 
+def place(server):
+    """The location name; older API versions had it under datacenter."""
+    return (server.get("location") or (server.get("datacenter") or {}).get("location") or {}).get("name", "?")
+
+
 def labelled(kind):
     return api("GET", f"/{kind}?label_selector={SELECTOR}&per_page=50")[kind]
 
@@ -129,7 +135,15 @@ def save_state(state):
 def need_server():
     state = load_state()
     if not state.get("ip"):
-        die("no test server; start one with: dryrun.py up")
+        # No state file (another machine, or `up` was interrupted): take the server from the project.
+        servers, firewalls = labelled("servers"), labelled("firewalls")
+        if not servers or not firewalls or not KEY.is_file():
+            die("no test server; start one with: dryrun.py up")
+        s = servers[0]
+        state = {"server": s["id"], "name": s["name"], "ip": s["public_net"]["ipv4"]["ip"], "firewall": firewalls[0]["id"],
+                 "location": place(s), "type": s["server_type"]["name"], "coolify_version": "as in the file",
+                 "created": datetime.fromisoformat(s["created"].replace("Z", "+00:00")).timestamp()}
+        save_state(state)
     return state
 
 
@@ -246,7 +260,7 @@ def create(args):
     if not server:
         die(f"no {args.type} available in {args.location}")
     state = {"server": server["id"], "name": server["name"], "ip": server["public_net"]["ipv4"]["ip"],
-             "firewall": fw, "location": server["datacenter"]["location"]["name"], "type": args.type,
+             "firewall": fw, "location": place(server), "type": args.type,
              "created": time.time(), "coolify_version": args.coolify_version or "as in the file"}
     save_state(state)
     say(f"server {state['name']} ({args.type}, {state['location']}) at {state['ip']}")
@@ -308,19 +322,35 @@ def stage_inside(state, rep):
     remote_script(state, rep, "inside", "remote-checks.sh")
 
 
+def addresses(state):
+    """[(label, address)]: IPv4, and IPv6 when this machine has a route for it."""
+    out = [("v4", state["ip"])]
+    net = api("GET", f"/servers/{state['server']}")["server"]["public_net"].get("ipv6") or {}
+    if net.get("ip"):
+        v6 = net["ip"].split("/")[0] + "1"
+        if port_open(v6, 22):
+            out.append(("v6", v6))
+    return out
+
+
 def stage_outside(state, rep):
     ip, fw = state["ip"], state["firewall"]
-    rep.check("outside", port_open(ip, 22), "port-22", "open")
-    for p in CLOSED_PORTS:
-        rep.check("outside", not port_open(ip, p), f"port-{p}", "closed")
-    # Now without the Hetzner firewall in the way: only the rule on the server protects them.
+    addrs = addresses(state)
+    if len(addrs) == 1:
+        rep.add("outside", "warn", "ipv6", "not reachable from here, so only IPv4 was tested")
+    for label, a in addrs:
+        rep.check("outside", port_open(a, 22), f"{label}-port-22", "open")
+        for p in CLOSED_PORTS:
+            rep.check("outside", not port_open(a, p), f"{label}-port-{p}", "closed")
+    # Now without the Hetzner firewall in the way: only the rules on the server protect them.
     opened = RULES + [{"direction": "in", "protocol": "tcp", "port": str(p), "source_ips": ["0.0.0.0/0", "::/0"]}
                       for p in CLOSED_PORTS]
     try:
         api("POST", f"/firewalls/{fw}/actions/set_rules", {"rules": opened})
         time.sleep(12)
-        for p in CLOSED_PORTS:
-            rep.check("outside", not port_open(ip, p), f"guard-{p}", "closed with the Hetzner firewall open")
+        for label, a in addrs:
+            for p in CLOSED_PORTS:
+                rep.check("outside", not port_open(a, p), f"{label}-guard-{p}", "closed with the Hetzner firewall open")
     finally:
         api("POST", f"/firewalls/{fw}/actions/set_rules", {"rules": RULES})
     got = api("GET", f"/firewalls/{fw}")["firewall"]["rules"]
@@ -465,7 +495,7 @@ def cmd_status(_):
         say("no dry-run server in this project")
     for s in servers:
         ip = s["public_net"]["ipv4"]["ip"]
-        say(f"{s['name']}  {s['status']}  {s['server_type']['name']}  {s['datacenter']['location']['name']}  {ip}  created {s['created'][:16]}")
+        say(f"{s['name']}  {s['status']}  {s['server_type']['name']}  {place(s)}  {ip}  created {s['created'][:16]}")
         say(f"  from here:        {sys.argv[0]} ssh")
         say(f"  with your own key (when given with --authorize):  ssh dev@{ip}")
     for kind in ("firewalls", "ssh_keys"):

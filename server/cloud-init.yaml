@@ -106,24 +106,31 @@ write_files:
       /usr/local/bin/server-status
       echo
 
-  # Docker publishes container ports past ufw. This keeps every container
-  # port closed to the internet except Traefik's 80 and 443, also when the
-  # Hetzner firewall is missing or wrong. Coolify's 8000, 6001 and 6002 stay closed.
+  # Docker publishes container ports past ufw, over IPv4 and IPv6. This keeps every
+  # container port closed to the internet except Traefik's 80 and 443, also when the
+  # Hetzner firewall is missing or wrong. Coolify's 8000, 6001 and 6002 and Traefik's
+  # own 8080 stay closed.
   - path: /usr/local/sbin/courseware-docker-guard
     permissions: "0755"
     content: |
       #!/bin/bash
       set -eu
-      ext=$(ip -o -4 route show to default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit }}')
-      [ -n "$ext" ] || { echo "no default route"; exit 1; }
-      iptables -N DOCKER-USER 2>/dev/null || true
-      iptables -F DOCKER-USER
-      iptables -A DOCKER-USER -i "$ext" -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
-      iptables -A DOCKER-USER -i "$ext" -p tcp -m conntrack --ctorigdstport 80 -j RETURN
-      iptables -A DOCKER-USER -i "$ext" -p tcp -m conntrack --ctorigdstport 443 -j RETURN
-      iptables -A DOCKER-USER -i "$ext" -p udp -m conntrack --ctorigdstport 443 -j RETURN
-      iptables -A DOCKER-USER -i "$ext" -j DROP
-      iptables -A DOCKER-USER -j RETURN
+      dev() { ip -o "$1" route show to default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit }}'; }
+      ext4=$(dev -4); ext6=$(dev -6)
+      [ -n "$ext4$ext6" ] || { echo "no default route"; exit 1; }
+      guard() {
+        local ipt=$1 ext=$2
+        $ipt -N DOCKER-USER 2>/dev/null || true
+        $ipt -F DOCKER-USER
+        $ipt -A DOCKER-USER -i "$ext" -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+        $ipt -A DOCKER-USER -i "$ext" -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+        $ipt -A DOCKER-USER -i "$ext" -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+        $ipt -A DOCKER-USER -i "$ext" -p udp -m conntrack --ctorigdstport 443 -j RETURN
+        $ipt -A DOCKER-USER -i "$ext" -j DROP
+        $ipt -A DOCKER-USER -j RETURN
+      }
+      guard iptables "${ext4:-$ext6}"
+      guard ip6tables "${ext6:-$ext4}"
 
   - path: /etc/systemd/system/courseware-docker-guard.service
     permissions: "0644"

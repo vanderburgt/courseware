@@ -33,3 +33,8 @@ text = "In je eigen repositories, met de geschiedenis van elke wijziging."
 [[outcomes]]
 title = "Kun je zelf verder bouwen"
 text = "De setup blijft van jou: ook na de cursus werk je verder aan tools voor je eigen onderzoek."
+
+[skills]
+# Shared skills from skills/ that participants of this course get.
+# Course-specific skills live in this course's skills/ folder and are always included.
+shared = ["courseware", "server-check", "github-login", "coolify", "new-project"]

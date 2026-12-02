@@ -68,7 +68,7 @@ if [ -n "$SUDO" ]; then
   running=$($SUDO docker ps --format '{{.Names}}' 2>/dev/null | grep -c '^coolify')
   [ "${running:-0}" -ge 4 ] && ok coolify "$running coolify containers running" || fail coolify "only ${running:-0} coolify containers running"
   $SUDO docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^coolify-proxy$' && ok proxy "coolify-proxy running" || warn proxy "coolify-proxy not running (skill coolify: proxy/restart)"
-  if $SUDO iptables -S DOCKER-USER 2>/dev/null | grep -q -- '-j DROP'; then ok docker-guard "only 80 and 443 reach containers"
+  if $SUDO iptables -S DOCKER-USER 2>/dev/null | grep -q -- '-j DROP' && $SUDO ip6tables -S DOCKER-USER 2>/dev/null | grep -q -- '-j DROP'; then ok docker-guard "only 80 and 443 reach containers (IPv4 and IPv6)"
   else fail docker-guard "Coolify's ports are not blocked on the server (sudo systemctl restart courseware-docker-guard)"; fi
   signup=$(timeout 30 $SUDO docker exec coolify php artisan tinker --execute='echo "SIGNUP=" . (App\Models\InstanceSettings::find(0)->is_registration_enabled ? "open" : "closed") . PHP_EOL;' 2>/dev/null | sed -n 's/^SIGNUP=//p')
   case $signup in
