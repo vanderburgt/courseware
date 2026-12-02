@@ -41,13 +41,31 @@ Hetzner's *Coolify* app ([hetznercloud/apps](https://github.com/hetznercloud/app
 ## Testing a change
 
 1. `python3 scripts/check.py` runs `cloud-init schema` on the file (when cloud-init is installed) and checks the 32 KiB user-data limit.
-2. Create a CX23 in a test project with the file as user data, for example with the [hcloud CLI](https://github.com/hetznercloud/cli):
-   ```bash
-   hcloud server create --name cw-test --type cx23 --image ubuntu-24.04 --location nbg1 \
-     --ssh-key laptop --firewall ai-setup --user-data-from-file server/cloud-init.yaml
-   ```
-3. `ssh dev@<ip>`, wait for `server-status`, then follow the setup page to the end and run `~/courseware/skills/server-check/scripts/check.sh`.
-4. From outside: `curl -m 5 http://<ip>:8000` must time out. Open 8000 in the Hetzner firewall for a minute and try again: it must still time out (the host rule).
-5. `hcloud server delete cw-test`.
+2. `python3 scripts/dryrun.py up` creates a real CX23 with the file as user data and tests it. It needs the API token of a Hetzner project (`HCLOUD_TOKEN`, or the file `/work/state/hcloud-token`); everything it creates is labelled `managed-by=courseware-dryrun`, and `dryrun.py down` deletes only that. What it checks:
+
+   | Stage | |
+   |---|---|
+   | `setup` | cloud-init finishes, the log ends with `== done`; seconds per step and until `dev` can log in |
+   | `inside` | on the server (`scripts/dryrun/remote-checks.sh`): user, key-only SSH, ufw, the docker guard and its place in the FORWARD chain, updates, swap, tools, the bootstrap `AGENTS.md`, Coolify's containers, the token, the stored admin login, sign-up closed, API on |
+   | `outside` | port 22 open; 8000, 6001 and 6002 closed, also with those ports opened in the Hetzner firewall (the rule on the server alone); password login refused |
+   | `install` | this checkout copied to `~/courseware`, `courseware install`, a domain connected to Coolify as `INSTALL.md` does (on sslip.io), the `server-check` skill |
+   | `app` | a small app built and deployed through `coolify-api`, fetched from outside over http |
+   | `rerun` | `sudo courseware-setup` a second time ends ready and keeps the token |
+   | `reboot` | after a reboot (as at 04:00 for a kernel update): `inside`, `outside` and the app again |
+
+   `--coolify-version X` tests another Coolify version than the pinned one; `--authorize ~/.ssh/authorized_keys` also lets your own key log in.
+3. By hand, on that server (`dryrun.py status` shows the address): the steps a person does, which the script cannot: Claude login, the GitHub code, and the first app over https on a real domain (setup page, steps 6 to 9).
+4. `python3 scripts/dryrun.py down`.
+
+After a clean run with a newer Coolify, set `COOLIFY_VERSION` in `cloud-init.yaml` to the version tested. The admin and token step uses Coolify internals (`artisan tinker`), so a new version needs a new dry run.
 
 Recovering the Coolify admin password if it is ever lost: `sudo docker exec -it coolify php artisan root:reset-password`.
+
+## Security model
+
+- **Network.** The Hetzner Cloud Firewall lets in only 22, 80, 443 and ICMP. On the server, ufw does the same for host services, and `courseware-docker-guard` (a `DOCKER-USER` rule) lets the internet reach containers only on 80 and 443, because Docker-published ports bypass ufw. So Coolify's own ports (8000, 6001, 6002) are closed twice, even if a participant gets the Hetzner firewall wrong.
+- **Coolify.** No public dashboard and no public API. The admin account is created by the setup with a random password, so the "first visitor becomes admin" race does not exist; sign-up is off. The agent uses the API on `http://localhost:8000` with a root token in `~/.config/coolify/env` (mode 600). That adds no privilege: `dev` already has sudo. The participant sees the admin login only in their own terminal (`coolify-api admin`), never in the chat.
+- **Deployments.** Coolify pulls private repositories with a read-only deploy key per repository. GitHub cannot reach Coolify, so there are no webhooks; the agent deploys after each push.
+- **SSH.** Port 22 is open to any source on purpose: participants work from the venue, home and the office, and cannot maintain an IP allowlist. What protects it is key-only login (no password to guess, so mass brute-forcing gets nowhere) and daily security updates for OpenSSH itself. The step up, for participants who want it later, is Tailscale: SSH only over their private tailnet, port 22 closed in the Hetzner firewall, and the Hetzner web console as the way back in. Keys only. Root keeps key login because Coolify manages its host over SSH as root (`PermitRootLogin prohibit-password`). Participants log in as `dev`. The participant's laptop key has no passphrase, a deliberate simplification: the key is as safe as their laptop login.
+- **The agent.** `dev` has passwordless sudo so the agent does not get stuck on password prompts. Claude Code still asks before each command that changes something (read-only setup commands are pre-approved in `~/.claude/settings.json`), and the workspace AGENTS.md tells it to keep away from Coolify internals, firewall and SSH settings.
+- **Updates.** Unattended security upgrades daily, automatic reboot at 04:00 when needed. Coolify updates itself.

@@ -11,7 +11,10 @@ In copied HTML files, <pre ... data-include="path/from/repo/root"></pre> is fill
 that file's text (HTML-escaped). That is how the setup page shows the cloud-init without
 keeping a second copy of it.
 
-Every workshop page also gets the feedback script (feedback/static/, served at
+A workshop of kind "instructor" is copied like the others, but not listed on the course
+page and without the feedback script: the instructor finds it by its address.
+
+Every other workshop page also gets the feedback script (feedback/static/, served at
 /feedback/static/) and a hash of the page, so feedback says which version someone saw.
 
 Standard library only (Python 3.11+). Used by the Dockerfile and by scripts/check.py.
@@ -184,7 +187,9 @@ def build(out):
             for f in dst.rglob("*.html"):
                 rel = f.relative_to(out)
                 text = fill_includes(f.read_text(encoding="utf-8"), rel)
-                f.write_text(add_feedback(text, kind, rel), encoding="utf-8")
+                f.write_text(text if kind == "instructor" else add_feedback(text, kind, rel), encoding="utf-8")
+            if kind == "instructor":    # published, but not on the course page
+                continue
             meta = (f'<span class="chip{" live" if kind == "live" else ""}">{html.escape(lab.get(kind, kind))}</span>'
                     f'{html.escape(ws.get("duration", ""))}')
             items.append((f"{w}/", ws.get("title", w), meta, ws.get("summary", ""), ws.get("highlight") is True))

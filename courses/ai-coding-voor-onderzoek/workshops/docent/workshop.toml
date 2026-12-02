@@ -1,0 +1,5 @@
+title = "Draaiboek workshopdag"
+# instructor: published at /<course>/docent/, but not listed on the course page and without the feedback script.
+kind = "instructor"
+duration = "3 uur"
+summary = "Voor de docent: wat klaar moet staan, wie waar is, het draaiboek met tijden en wat je doet als het misgaat."

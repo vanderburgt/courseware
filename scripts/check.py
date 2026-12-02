@@ -121,8 +121,8 @@ def check_courses(skill_names):
             for key in ("title", "kind", "duration", "summary"):
                 if key not in ws:
                     err(f"{rel}/workshops/{w}/workshop.toml: missing '{key}'")
-            if ws.get("kind") not in ("self-study", "live"):
-                err(f"{rel}/workshops/{w}/workshop.toml: kind must be self-study or live")
+            if ws.get("kind") not in ("self-study", "live", "instructor"):
+                err(f"{rel}/workshops/{w}/workshop.toml: kind must be self-study, live or instructor")
             if "highlight" in ws and not isinstance(ws["highlight"], bool):
                 err(f"{rel}/workshops/{w}/workshop.toml: highlight must be true or false")
             if not (wd / "site" / "index.html").is_file():
@@ -135,6 +135,7 @@ def check_courses(skill_names):
 def check_scripts():
     exe = list((REPO / "bin").glob("*")) + list(REPO.glob("skills/*/bin/*")) + list(REPO.glob("courses/*/skills/*/bin/*"))
     exe += list(REPO.glob("skills/*/scripts/*.sh")) + list(REPO.glob("courses/*/skills/*/scripts/*.sh"))
+    exe += [REPO / "scripts" / "dryrun.py"] + list(REPO.glob("scripts/dryrun/*.sh"))
     for f in exe:
         rel = f.relative_to(REPO)
         if not os.access(f, os.X_OK):
@@ -166,19 +167,25 @@ def check_site():
     out = Path(tempfile.mkdtemp(prefix="courseware-site-"))
     try:
         build_site.build(out)
+        instructor = {(slug, w) for slug, _, workshops in build_site.courses()
+                      for w, ws in workshops if ws.get("kind") == "instructor"}
         for page in out.rglob("*.html"):
             rel = page.relative_to(out)
             text = page.read_text(encoding="utf-8")
             if re.search(r'data-include="[^"]+"[^>]*></pre>', text):
                 err(f"site {rel}: an empty data-include")
-            if len(rel.parts) > 2 and "/feedback/static/feedback.js" not in text:
+            if len(rel.parts) > 2 and rel.parts[:2] not in instructor and "/feedback/static/feedback.js" not in text:
                 err(f"site {rel}: the feedback script was not added")
+            if len(rel.parts) == 2 and any(f'href="{w}/"' in text for c, w in instructor if c == rel.parts[0]):
+                err(f"site {rel}: the course page lists an instructor page")
             p = Refs()
             p.feed(text)
             for ref in p.refs:
                 if re.match(r"^([a-z][a-z0-9+.-]*:|//|#)", ref, re.I):
                     continue
                 path = ref.split("#")[0].split("?")[0]
+                if path == "/feedback/":    # the instructor's list, served by feedback/server.py
+                    continue
                 target = (out / path.lstrip("/") if path.startswith("/") else page.parent / path).resolve()
                 if target.is_dir():
                     target = target / "index.html"

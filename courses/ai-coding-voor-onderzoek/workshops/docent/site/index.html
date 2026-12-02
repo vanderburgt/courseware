@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Draaiboek workshopdag</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Shared with the prep page (prep/site/index.html): tokens, layout, stepper, cards */
+:root{
+  --bg:#fafafa;--panel:#ffffff;--fg:#171717;--muted:#666666;--line:#e5e5e5;--line-strong:#a3a3a3;
+  --blue:#2563eb;--blue-soft:#eff4ff;--ochre:#c2410c;--ochre-soft:#fff3eb;--green:#16a34a;
+  --accent:#171717;--accent-soft:#f0f0f0;--on-accent:#ffffff;--chip:#f2f2f2;
+  --term-bg:#151c2a;--term-fg:#d6dfec;--term-green:#82d9a6;--term-blue:#9cc0ff;--term-ochre:#f0c27a;--term-muted:#8793a8;
+  --bezel:#1c222c;--alu:#c7ccd4;--alu-dark:#9aa1ad;
+  --display:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;
+  --accent:#ededed;--accent-soft:#222222;--on-accent:#0a0a0a;--chip:#1f1f1f;
+  --term-bg:#090d14;--bezel:#06080c;--alu:#6f7887;--alu-dark:#525a68;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0a0a;--panel:#141414;--fg:#ededed;--muted:#a1a1a1;--line:#2a2a2a;--line-strong:#6b6b6b;
+  --blue:#7aa2ff;--blue-soft:#172036;--ochre:#fb923c;--ochre-soft:#2e1a0e;--green:#4ade80;
+  --accent:#ededed;--accent-soft:#222222;--on-accent:#0a0a0a;--chip:#1f1f1f;
+  --term-bg:#090d14;--bezel:#06080c;--alu:#6f7887;--alu-dark:#525a68;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0;font-weight:500;letter-spacing:-.02em}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.8rem,4.6vw,2.5rem);letter-spacing:-.035em}
+h3{font-size:clamp(1.35rem,3.2vw,1.65rem);letter-spacing:-.03em}
+h4{font-family:var(--sans);font-size:1.02rem;font-weight:600;letter-spacing:0}
+p{margin:0}
+a{color:var(--blue)}
+code{font-family:var(--mono);font-size:.9em}
+.eyebrow{font-family:var(--sans);font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chhead .eyebrow{font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);align-self:flex-start;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:.05rem .45rem}
+.hero{display:grid;grid-template-columns:minmax(0,680px);gap:2.5rem;align-items:center;padding-block:3.5rem 2.5rem}
+.hero > div{min-width:0;display:flex;flex-direction:column;gap:1.1rem}
+.hero .lead{font-size:1.15rem;color:var(--muted)}
+.heroart{width:100%;height:auto;max-width:100%}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;padding-block:1rem 2rem}
+.intro > div{min-width:0;display:flex;flex-direction:column;gap:.9rem}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc a{display:grid;grid-template-columns:5.6rem 1fr auto;gap:.5rem;padding:.6rem 0;text-decoration:none;color:var(--fg);font-family:var(--sans);font-size:1rem}
+.toc a:hover span:nth-child(2){color:var(--blue)}
+.toc .n{font-family:var(--sans);font-size:.88rem;color:var(--muted);padding-top:.15rem}
+.toc .min{font-family:var(--sans);font-size:.88rem;color:var(--muted)}
+.part{padding-block:3.5rem 1rem;display:flex;flex-direction:column;gap:.6rem;border-top:1px solid var(--line);margin-top:2.5rem;scroll-margin-top:1rem}
+.part p{max-width:680px;color:var(--muted);font-size:1.1rem}
+section.ch{padding-block:2.5rem 1rem;display:flex;flex-direction:column;gap:1.3rem;scroll-margin-top:1rem}
+section.ch + section.ch{border-top:1px solid var(--line)}
+.chhead{display:flex;flex-direction:column;gap:.4rem}
+.prose{max-width:680px;display:flex;flex-direction:column;gap:1rem}
+.prose ol,.prose ul{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem}
+figure{margin:0}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.fig figcaption{font-size:.95rem;color:var(--muted)}
+.canvas{overflow-x:auto}
+.canvas svg{display:block;width:100%;min-width:600px;height:auto}
+.ctrl{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.ctrl button{font:500 .95rem var(--sans);padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);cursor:pointer}
+.ctrl button.next{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;padding:.55rem 1.2rem;box-shadow:none}
+.ctrl button.next::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--green);margin-right:.5rem;vertical-align:.05rem}
+.ctrl button.next:disabled::before{display:none}
+.ctrl button.next:not(:disabled):hover{filter:brightness(1.08)}
+.ctrl button.next.hint{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--green) 0%,transparent)}}
+.ctrl button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.ctrl button.next:disabled{background:transparent;color:var(--muted);border-color:var(--line-strong);opacity:1}
+.ctrl .count{font-family:var(--sans);font-size:.88rem;color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;counter-reset:st}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1.8rem 1fr;gap:.6rem;align-items:start;width:100%;padding:.4rem .5rem;border-radius:8px;cursor:pointer;color:var(--muted);font-size:.97rem;line-height:1.5}
+.steps button::before{counter-increment:st;content:counter(st);font-family:var(--sans);font-size:.8rem;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);margin-top:.05rem}
+.steps button.done{color:var(--fg)}
+.steps button.now{color:var(--fg);background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--green)}
+.steps button.now::before{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.steps button::before{font-family:var(--mono) !important}
+.steps button:focus-visible{outline:2px solid var(--blue)}
+.steps .ref{grid-column:2;font-family:var(--mono);font-size:.8rem;color:var(--ochre);white-space:nowrap}
+/* Done: "Klaar" on the last step confirms the diagram, with a burst of confetti from the button */
+.fig.stepper{transition:border-color .45s ease}
+.fig.stepper.complete{border-color:var(--green)}
+.ctrl button.next.finished{display:inline-flex;align-items:center;gap:.4rem;background:color-mix(in srgb,var(--green) 12%,transparent);border-color:var(--green);color:var(--fg);cursor:default}
+.ctrl button.next.finished::before{display:none}
+.ctrl button.next.finished:hover{filter:none}
+.ctrl button.next.finished svg{width:1.05rem;height:1.05rem;fill:none;stroke:var(--green);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.confetti{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;display:block;border-radius:1px}
+.remember{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.label{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.remember p{font-family:var(--mono);font-weight:500;font-size:1.05rem;line-height:1.45;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.cards.web{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.cards > div{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.25rem;font-size:.95rem}
+.cards strong{font-family:var(--sans);font-weight:600;font-size:1rem}
+.cards span{color:var(--muted)}
+.cards.big > div{padding:1.1rem 1.2rem;gap:.5rem}
+.cards.big span{color:var(--fg)}
+.cards .src{font-family:var(--sans);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.duo > div{min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.duo h4 span{font-family:var(--mono);font-size:.75rem;font-weight:400;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-left:.4rem}
+.browser{border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--panel)}
+.browser .chrome{background:var(--line);padding:.45rem .6rem;display:flex;align-items:center;gap:.4rem}
+.browser .chrome i{width:.6rem;height:.6rem;border-radius:50%;background:var(--line-strong);display:block}
+.browser .url{flex:1;min-width:0;background:var(--bg);border-radius:999px;padding:.1rem .7rem;font-family:var(--mono);font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser .page{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.browser .page h5{font-family:var(--display);font-weight:500;font-size:1.15rem;margin:0}
+.todo{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;font-size:.95rem}
+.todo b{width:1rem;height:1rem;border:1.5px solid var(--line-strong);border-radius:4px;display:grid;place-items:center;font-size:.7rem;color:var(--panel)}
+.todo.done b{background:var(--green);border-color:var(--green)}
+.todo.done span{text-decoration:line-through;color:var(--muted)}
+.addrow{display:flex;gap:.5rem}
+.addrow span{flex:1;border:1px solid var(--line-strong);border-radius:8px;padding:.35rem .6rem;color:var(--muted);font-size:.9rem;background:var(--bg)}
+.addrow em{font-style:normal;background:var(--ochre-soft);border:1px solid var(--ochre);border-radius:8px;padding:.35rem .8rem;font-weight:600;font-size:.9rem}
+.code{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:1rem;font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;margin:0}
+.code .k{color:var(--term-blue)}.code .v{color:var(--term-ochre)}.code .m{color:var(--term-muted)}.code .g{color:var(--term-green)}
+.screencast{display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:start}
+.screencast > *{min-width:0}
+.tw{background:var(--term-bg);border-radius:12px;overflow:hidden}
+.tw .bar{display:flex;gap:.4rem;padding:.55rem .8rem;background:rgba(127,140,160,.18)}
+.tw .bar i{width:.6rem;height:.6rem;border-radius:50%;background:var(--term-muted);display:block}
+.tw .bar span{font-family:var(--mono);font-size:.75rem;color:var(--term-muted);margin-left:.4rem}
+.tw .body{padding:.9rem 1rem;font-family:var(--mono);font-size:.8rem;line-height:1.55;color:var(--term-fg);display:flex;flex-direction:column;gap:.45rem;min-height:30rem}
+.tw .body div{white-space:pre-wrap}
+.tw .you{color:var(--term-fg)}.tw .you::before{content:"> ";color:var(--term-green)}
+.tw .ag{color:var(--term-blue)}.tw .ok{color:var(--term-green)}.tw .ask{color:var(--term-ochre)}.tw .dim{color:var(--term-muted)}
+.tw .box{border:1px solid var(--term-ochre);border-radius:6px;padding:.4rem .6rem}
+.tw [data-s].off{transform:none}
+.assign{display:flex;flex-direction:column;gap:1rem}
+.assign > div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.2rem 1.3rem;display:grid;grid-template-columns:3rem 1fr;gap:1rem}
+.assign .num{font-family:var(--mono);font-size:1.6rem;font-weight:500;line-height:1;color:var(--fg)}
+.assign .body{min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.assign .theory{background:var(--blue-soft);border-radius:8px;padding:.6rem .8rem;font-size:.95rem}
+.assign .theory strong{font-family:var(--sans);font-size:.85rem;font-weight:600;color:var(--blue);display:block}
+.assign ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.3rem}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.2rem 2rem;margin:0}
+.gloss div{display:flex;flex-direction:column;padding:.6rem 0;border-bottom:1px solid var(--line);min-width:0}
+.gloss dt{font-family:var(--sans);font-weight:600}
+.gloss dd{margin:0;color:var(--muted);font-size:.95rem}
+.prompt{background:var(--term-bg);color:var(--term-fg);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem}
+.prompt pre{margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:.85rem;line-height:1.6;max-height:26rem;overflow:auto}
+.prompt button{align-self:flex-start;font:600 .95rem var(--body);padding:.5rem 1.1rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.webcard{flex-direction:row !important;gap:.75rem !important;align-items:flex-start}
+.webcard > div{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.logo{flex:none;width:30px;height:30px;display:grid;place-items:center}
+.logo svg{width:26px;height:26px;display:block}
+.logo .mono{fill:var(--fg)}
+.logo .ic{fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.watch{max-width:680px;display:flex;gap:.9rem;align-items:center;text-decoration:none;color:var(--fg);border:1px dashed var(--line-strong);border-radius:6px;padding:.75rem 1rem}
+.watch:hover{border-style:solid;border-color:var(--accent)}
+.watch{padding:.6rem;border-style:solid !important;border-color:var(--line) !important;background:var(--panel)}
+.watch:hover{border-color:var(--line-strong) !important}
+.poster{flex:none;width:176px;aspect-ratio:16/9;border-radius:6px;background:#111;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:.5rem .6rem}
+.poster i{font-style:normal;font-family:var(--mono);font-size:.62rem;line-height:1.25;opacity:.85}
+.poster b{font-family:var(--mono);font-size:.72rem;font-weight:600;line-height:1.2;padding-right:2.6rem}
+.poster em{position:absolute;right:.4rem;bottom:.4rem;font-style:normal;font-family:var(--mono);font-size:.62rem;background:rgba(0,0,0,.75);padding:0 .3rem;border-radius:3px}
+.poster .pb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:26px;border-radius:7px;background:#ff0033;display:grid;place-items:center}
+.poster .pb svg{width:11px;height:12px;fill:#fff;margin-left:2px}
+.poster.p1{background:linear-gradient(135deg,#1e293b,#0f172a)}.poster.p2{background:linear-gradient(135deg,#27272a,#111)}.poster.p3{background:linear-gradient(135deg,#14322a,#0b1a16)}.poster.p4{background:linear-gradient(135deg,#2b1d3a,#120c1a)}
+@media (max-width:520px){.watch{flex-direction:column;align-items:stretch}.poster{width:100%}}
+.watch .wt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.watch .wt small{font-family:var(--sans);font-size:.85rem;color:var(--muted)}
+.watch .wt b{font-weight:600}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.photos > div{min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.photos .photo img{aspect-ratio:4/3;object-fit:cover}
+.photos.four{grid-template-columns:1fr 1fr}
+.photos.four .photo img{aspect-ratio:3/2}
+.logo img{width:26px;height:26px;display:block;object-fit:contain}
+.shot{display:block;border:1px solid var(--line);border-radius:4px;overflow:hidden;line-height:0;margin-bottom:.4rem}
+.shot img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;object-position:top left}
+.gloss dd a{font-family:var(--sans);font-size:.85rem;margin-right:.6rem;white-space:nowrap}
+.gloss dd .lk{display:block;margin-top:.15rem}
+@media (min-width:960px){
+  .fig.stepper{display:grid;grid-template-columns:minmax(250px,290px) minmax(0,1fr);grid-template-areas:"ctrl vis" "steps vis";grid-template-rows:auto 1fr;column-gap:1.8rem;row-gap:1rem;align-items:start;
+    width:min(1200px,calc(100vw - 32px));margin-inline:calc((100% - min(1200px,calc(100vw - 32px))) / 2);padding:1.4rem}
+  .fig.stepper .canvas{grid-area:vis;align-self:center}
+  .fig.stepper .canvas svg{min-width:0}
+  .fig.stepper .ctrl{grid-area:ctrl}
+  .fig.stepper .steps{grid-area:steps}
+}
+.cards.one{grid-template-columns:1fr}
+.shot.idea svg{width:100%;height:auto;display:block;aspect-ratio:16/9}
+.idbg{fill:var(--bg)}.idwin{fill:var(--panel);stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 4}
+.idln{stroke:var(--line);stroke-width:1}.iddot{fill:var(--line)}.idbar{fill:var(--line)}.idbar.s{opacity:.7}
+.idbox{fill:none;stroke:var(--line-strong);stroke-width:1;stroke-dasharray:4 4}.idq{fill:var(--muted);font:500 34px var(--mono)}
+footer{padding-block:3rem 0;color:var(--muted);font-size:.95rem}
+/* SVG */
+.box{fill:var(--panel);stroke:var(--line-strong);stroke-width:1.5}
+.box.b{fill:var(--blue-soft);stroke:var(--blue)}
+.box.o{fill:var(--ochre-soft);stroke:var(--ochre)}
+.box.dash{fill:none;stroke-dasharray:6 6}
+.glow{fill:none;stroke:var(--ochre);stroke-width:3}
+.bar{fill:var(--line)}
+.term{fill:var(--term-bg)}
+.field{fill:var(--bg);stroke:var(--line-strong)}
+.dot{fill:var(--blue)}
+.bezel{fill:var(--bezel)}.alu{fill:var(--alu)}.alud{fill:var(--alu-dark)}.screen{fill:var(--panel)}
+.pf0{fill:var(--fg)}.pf1{fill:var(--blue)}.pf2{fill:var(--green)}.pf3{fill:var(--ochre)}.pf4{fill:var(--line-strong)}
+.photo{border-radius:10px;overflow:hidden;line-height:0}
+.photo svg,.photo img{width:100%;height:auto;display:block}
+.cursor{fill:var(--fg);stroke:var(--panel);stroke-width:1.5}
+.t{fill:var(--fg);font-family:var(--sans);font-weight:600;font-size:17px}
+.t.sm{font-size:15px}
+.s{fill:var(--muted);font-family:var(--body);font-size:13px}
+.s.fg{fill:var(--fg);font-size:14px}
+.c{fill:var(--fg);font-family:var(--mono);font-size:13px}
+.c.x{font-size:12px}
+.mut{fill:var(--muted)}.oc{fill:var(--ochre)}.bl{fill:var(--blue)}.inv{fill:var(--panel)}
+.termtxt{fill:var(--term-fg)}.termok{fill:var(--term-green)}
+.ln{stroke:var(--line-strong);stroke-width:2;fill:none}
+.ln.thin{stroke-width:1}
+.ln.b{stroke:var(--blue)}.ln.o{stroke:var(--ochre)}.ln.dash{stroke-dasharray:5 6}
+.ahp{fill:var(--line-strong)}.ahb{fill:var(--blue)}.aho{fill:var(--ochre)}
+[data-s],[data-u]{transition:opacity .45s ease,transform .45s ease}
+.off{opacity:0;transform:translateY(8px)}
+.draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .8s ease,opacity .2s}
+.draw.off{stroke-dashoffset:1;opacity:0;transform:none}
+@media (prefers-reduced-motion: reduce){[data-s],[data-u],.draw{transition:none}}
+/* Heads-up: a hatched frame for the one thing nobody may skip */
+.heads-up{max-width:680px;margin-top:1rem;padding:9px;border-radius:14px;background:repeating-linear-gradient(-45deg,var(--ochre) 0 7px,var(--ochre-soft) 7px 16px)}
+.heads-up > div{background:var(--panel);border-radius:7px;padding:1rem 1.2rem 1.1rem;display:flex;flex-direction:column;gap:.5rem}
+.heads-up .tag{align-self:flex-start;font:700 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--ochre);border-radius:4px;padding:.15rem .5rem;transform:rotate(-2deg)}
+.heads-up h4{font-size:1.15rem}
+.part .heads-up p,.heads-up p{margin:0;color:var(--fg);font-size:1rem}
+@media (max-width:760px){
+  .hero,.intro,.duo,.screencast,.photos{grid-template-columns:1fr}
+  .hero{padding-block:2rem 1rem}
+  .assign > div{grid-template-columns:1fr}
+  .tw .body{min-height:0}
+  body{font-size:16px}
+}
+/* Setup page additions */
+.mine{max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.7rem}
+.mine .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.mine label,.inline label{display:flex;flex-direction:column;gap:.25rem;font-family:var(--sans);font-size:.85rem;font-weight:500;color:var(--muted)}
+.mine input,.inline input{font:500 1rem var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;padding:.45rem .6rem;width:100%}
+.mine input:focus,.inline input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.mine small{color:var(--muted);font-size:.85rem}
+.inline{max-width:340px}
+.cmd{position:relative;max-width:680px}
+.cmd .code{padding-right:5.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd .code.tall{white-space:pre;overflow-wrap:normal}
+.code,code,pre,kbd,input,.c,.fill{font-variant-ligatures:none}
+.cmd .cp{position:absolute;top:.55rem;right:.55rem;font:600 .8rem var(--sans);padding:.3rem .7rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.code.tall{max-height:22rem;overflow:auto}
+.fill{color:var(--term-ochre)}
+.prose .fill,.assign .fill,.gloss .fill{color:var(--ochre);font-family:var(--mono);font-size:.92em}
+.done-when{display:flex;gap:.5rem;align-items:baseline;font-size:.95rem;border-top:1px dashed var(--line);padding-top:.6rem;margin-top:.2rem}
+@media (max-width:560px){.done-when{flex-direction:column;gap:.15rem}}
+.done-when b{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.assign .body > p{margin:0}
+.assign .note{font-size:.92rem;color:var(--muted)}
+details.what{max-width:680px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:.6rem .9rem}
+details.what summary{cursor:pointer;font-weight:600;font-family:var(--sans)}
+details.what ul{margin:.6rem 0 .2rem;padding-left:1.2rem;display:flex;flex-direction:column;gap:.25rem}
+.prompt .cp{align-self:flex-start;font:600 .95rem var(--body);padding:.5rem 1.1rem;border-radius:999px;border:0;background:var(--term-green);color:var(--term-bg);cursor:pointer}
+.warn{max-width:680px;background:var(--ochre-soft);border:1px solid var(--ochre);border-radius:8px;padding:.8rem 1rem;font-size:.95rem}
+.warn strong{font-family:var(--sans)}
+kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 .3rem;background:var(--panel)}
+/* Instructor page additions */
+.checks{list-style:none;margin:0;padding:0;max-width:680px;display:flex;flex-direction:column;gap:.15rem}
+.checks label{display:grid;grid-template-columns:1.5rem 1fr;gap:.5rem;align-items:start;padding:.35rem .4rem;border-radius:6px;cursor:pointer}
+.checks label:hover{background:var(--accent-soft)}
+.checks input{margin:.3rem 0 0;width:1rem;height:1rem;accent-color:var(--green)}
+.checks input:checked + span{color:var(--muted);text-decoration:line-through}
+.checks small{display:block;color:var(--muted);font-size:.88rem}
+.sheet{overflow-x:auto}
+.sheet table,.plan{border-collapse:collapse;font-family:var(--sans);font-size:.92rem}
+.sheet table{min-width:860px;width:100%}
+.sheet th,.sheet td{border-bottom:1px solid var(--line);padding:.3rem .35rem;text-align:left;vertical-align:middle}
+.sheet th{font-weight:600;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.sheet th.s,.sheet td.s{text-align:center;width:2.1rem;padding-inline:0}
+.sheet td input[type=text]{font:500 .9rem var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:.3rem .45rem;width:100%;min-width:7rem;font-variant-ligatures:none}
+.sheet td input[type=text]:focus{outline:2px solid var(--blue);outline-offset:1px}
+.sheet td input[type=checkbox]{width:1.05rem;height:1.05rem;accent-color:var(--green)}
+.sheet td.links{white-space:nowrap;font-size:.85rem}
+.sheet td.links a{margin-right:.5rem}
+.sheet tr.all td{background:color-mix(in srgb,var(--green) 9%,transparent)}
+.bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-family:var(--sans);font-size:.9rem;color:var(--muted)}
+.bar button{font:500 .88rem var(--sans);padding:.35rem .8rem;border-radius:6px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);cursor:pointer}
+.bar input[type=time]{font:500 .95rem var(--mono);color:var(--fg);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:.25rem .45rem}
+.plan{width:100%;max-width:860px}
+.plan td,.plan th{border-bottom:1px solid var(--line);padding:.6rem .6rem .6rem 0;text-align:left;vertical-align:top}
+.plan th{font-weight:600;font-size:.78rem;color:var(--muted)}
+.plan td.t{font-family:var(--mono);white-space:nowrap;width:4.2rem;color:var(--muted)}
+.plan td.w{white-space:nowrap;font-weight:600;width:11rem}
+.plan td.w small{display:block;font-weight:400;color:var(--muted)}
+.plan tr.break td{color:var(--muted);background:var(--accent-soft)}
+.plan tr.break td.t{padding-left:.5rem}
+.plan ul{margin:0;padding-left:1.1rem}
+.plan .say{color:var(--muted)}
+@media (max-width:760px){.plan td.w{white-space:normal;width:auto}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <span class="eyebrow">Voor de docent</span>
+    <h1>Draaiboek workshopdag</h1>
+    <p class="lead">Je loopt met vier tot zes deelnemers samen door <a href="../setup/">Je eigen AI-setup</a>. Jij laat elke stap zien op het grote scherm, daarna doet iedereen hem zelf. Jullie gaan pas verder als iedereen bij <b>Dit deel is klaar als</b> is.</p>
+  </div>
+</header>
+
+<div class="intro">
+  <div>
+    <h4>Bij de hand</h4>
+    <ul class="prose" style="margin:0;padding-left:1.2rem">
+      <li><a href="../setup/">De deelnemerspagina</a>, op het grote scherm.</li>
+      <li><a href="../setup/?docent">Dezelfde pagina met feedback erbij</a>: je ziet per stap wie op Lukt niet heeft geklikt.</li>
+      <li><a href="/feedback/">Alle feedback</a> (inloggen met de docentsleutel).</li>
+      <li><a href="../prep/">De voorbereiding</a>, om een begrip terug te halen.</li>
+    </ul>
+  </div>
+  <div>
+    <span class="label">Op deze pagina</span>
+    <ol class="toc">
+      <li><a href="#vooraf"><span class="n">Vooraf</span><span>Wat klaar moet staan</span><span class="min"></span></a></li>
+      <li><a href="#deelnemers"><span class="n">Tijdens</span><span>Wie is waar</span><span class="min"></span></a></li>
+      <li><a href="#draaiboek"><span class="n">Tijdens</span><span>Draaiboek met tijden</span><span class="min"></span></a></li>
+      <li><a href="#mis"><span class="n">Naslag</span><span>Als het misgaat</span><span class="min"></span></a></li>
+      <li><a href="#uitwijk"><span class="n">Naslag</span><span>Uitwijken</span><span class="min"></span></a></li>
+      <li><a href="#beveiliging"><span class="n">Naslag</span><span>Vragen over beveiliging</span><span class="min"></span></a></li>
+      <li><a href="#na"><span class="n">Na afloop</span><span>Afsluiten</span><span class="min"></span></a></li>
+    </ol>
+  </div>
+</div>
+
+<section class="ch" id="vooraf">
+  <div class="chhead"><span class="eyebrow">Vooraf</span><h3>Wat klaar moet staan</h3></div>
+  <div class="prose"><p>Vink af wat je hebt gedaan. Het blijft bewaard in deze browser.</p></div>
+  <h4>Een week ervoor</h4>
+  <ul class="checks">
+    <li><label><input type="checkbox" data-todo="dryrun"><span>Testserver gedraaid: <code>python3 scripts/dryrun.py up</code> eindigt zonder FAIL.<small>Maakt een echte server bij Hetzner met de cloud-config, controleert hem van binnen en van buiten en zet een testapp online. Daarna <code>dryrun.py down</code>.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="hand"><span>Op een testserver zelf stap 6 tot en met 9 gedaan, met een echt domein.<small>Inloggen bij Claude, de GitHub-code, de eerste app met een slotje: dat kan de test niet zelf.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="cx23"><span>CX23 is te bestellen in Nuremberg en Falkenstein.<small>De goedkoopste types zijn soms uitverkocht. Kies vooraf een andere locatie of een type met minstens 4 GB.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="site"><span>De cursussite staat online en de link met sleutel is verstuurd.</span></label></li>
+    <li><label><input type="checkbox" data-todo="rondvraag"><span>Nagevraagd wie Hetzner, het domein of de terminaltest nog niet af heeft.<small>Voor hen staat hieronder een uitwijk klaar.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="collab"><span>Niemand toegevoegd als collaborator op de repository.<small>De repository is openbaar: lezen kan zonder toegang. Een collaborator kan schrijven in de skills die bij elke deelnemer draaien.</small></span></label></li>
+  </ul>
+  <h4>Op de dag zelf, voor de start</h4>
+  <ul class="checks">
+    <li><label><input type="checkbox" data-todo="scherm"><span>Groot scherm met de deelnemerspagina, en een eigen terminal ernaast.</span></label></li>
+    <li><label><input type="checkbox" data-todo="wifi"><span>Wifi getest: <code>ssh</code> naar buiten werkt (poort 22 is op gastnetwerken soms dicht).<small>Dicht? Laat deelnemers hun telefoon als hotspot gebruiken.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="reserve"><span>Een reserveserver klaar in je eigen Hetzner-project, voor wie nog niet geverifieerd is.</span></label></li>
+    <li><label><input type="checkbox" data-todo="docent"><span>Ingelogd op <a href="/feedback/">de feedback</a> met de docentsleutel.</span></label></li>
+  </ul>
+</section>
+
+<section class="ch" id="deelnemers">
+  <div class="chhead"><span class="eyebrow">Tijdens</span><h3>Wie is waar</h3></div>
+  <div class="prose"><p>Vink per deelnemer af welke stap klaar is. Zo zie je wie achterloopt voordat je verdergaat. Alles blijft in deze browser en gaat nergens heen.</p></div>
+  <div class="sheet"><table id="sheet">
+    <thead><tr><th>Naam</th><th>IP-adres</th><th>Domein</th><th class="s">1</th><th class="s">2</th><th class="s">3</th><th class="s">4</th><th class="s">5</th><th class="s">6</th><th class="s">7</th><th class="s">8</th><th class="s">9</th><th>Controle</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="bar"><button type="button" id="addrow">+ deelnemer</button><button type="button" id="clearsheet">Leegmaken</button><span>Controle: de app moet laden, poort 8000 juist niet.</span></div>
+</section>
+
+<section class="ch" id="draaiboek">
+  <div class="chhead"><span class="eyebrow">Tijdens</span><h3>Draaiboek met tijden</h3></div>
+  <div class="bar"><label>Start om <input type="time" id="start" value="09:30"></label><span>Drie uur, met ongeveer een uur speling. Die gebruikt een groep beginners.</span></div>
+  <table class="plan">
+    <thead><tr><th>Tijd</th><th>Onderdeel</th><th>Let op</th></tr></thead>
+    <tbody>
+      <tr><td class="t" data-min="0">0:00</td><td class="w">Welkom en overzicht<small>het schema, stap voor stap</small></td><td><ul><li>Klik samen door het schema bovenaan de pagina. Benoem bij elk blok het hoofdstuk uit de voorbereiding.</li><li>Laat iedereen de pagina openen en zeg: de velden IP-adres en domein vullen de opdrachten straks vanzelf in.</li></ul></td></tr>
+      <tr><td class="t" data-min="5">0:05</td><td class="w">Stap 1<small>sleutel maken</small></td><td><ul><li>Windows zonder <code>ssh-keygen</code>: de OpenSSH-client staat uit. Instellingen › Apps › Optionele onderdelen.</li><li>Vraag over Overwrite: <code>n</code>. Wie al een sleutel heeft, gebruikt die.</li><li>Drie keer Enter, dus geen wachtwoord op de sleutel. Dat is hier een bewuste keuze.</li></ul></td></tr>
+      <tr><td class="t" data-min="15">0:15</td><td class="w">Stap 2 en 3<small>Hetzner, server aanmaken</small></td><td><ul><li>Firewall: vier regels (22, 80, 443, ICMP), bron overal Any. Niet beperken tot het IP van de locatie.</li><li>Image Ubuntu 24.04, niet de app Coolify. Type CX23. Sleutel aangevinkt. Firewall gekozen.</li><li>Cloud config: de knop Kopieer, en alles plakken. Controleer dat de eerste regel <code>#cloud-config</code> is.</li><li>Laat iedereen het IP-adres op de pagina invullen.</li></ul></td></tr>
+      <tr><td class="t" data-min="35">0:35</td><td class="w">Stap 4<small>domein, terwijl de server inricht</small></td><td><ul><li>De parkeerrecords van TransIP moeten weg: A en AAAA voor <code>@</code>, <code>*</code> en <code>www</code>.</li><li>Een vergeten AAAA-record geeft later een certificaatfout.</li></ul></td></tr>
+      <tr><td class="t" data-min="45">0:45</td><td class="w">Stap 5 en 6<small>inloggen, Claude Code</small></td><td><ul><li>Het inrichten duurt ongeveer <span id="setup-min">10</span> minuten vanaf het aanmaken. <code>server-status</code> moet klaar zeggen voordat iemand <code>claude</code> start.</li><li>De lange link van Claude: venster breed maken, dan pas kopiëren.</li></ul></td></tr>
+      <tr><td class="t" data-min="60">1:00</td><td class="w">Stap 7<small>de agent stelt in</small></td><td><ul><li>Vanaf hier werkt de agent. Laat deelnemers hardop lezen wat hij vraagt voordat ze Yes kiezen.</li><li>De GitHub-code verloopt na 15 minuten.</li><li>Na <code>/exit</code> en <code>claude</code>: de vraag naar de skills is de controle.</li></ul></td></tr>
+      <tr class="break"><td class="t" data-min="75">1:15</td><td class="w">Pauze</td><td>DNS krijgt de tijd om overal bekend te worden.</td></tr>
+      <tr><td class="t" data-min="90">1:30</td><td class="w">Stap 8<small>eerste app online</small></td><td><ul><li>Dit is het moment van de dag. Laat iemand zijn pagina op het grote scherm openen.</li><li>Geen slotje: DNS of een AAAA-record. Zie Als het misgaat.</li><li>Wie klaar is, laat de agent iets veranderen en ziet de nieuwe versie online komen.</li></ul></td></tr>
+      <tr><td class="t" data-min="110">1:50</td><td class="w">Stap 9<small>afronden</small></td><td><ul><li>server-check, en de proef op de som: <code>http://IP:8000</code> laadt niet.</li><li>Kosten: de server kost geld zolang hij bestaat. Vertel hoe je hem verwijdert.</li><li>Vraag iedereen het gezichtje onderaan de pagina aan te klikken.</li></ul></td></tr>
+      <tr class="break"><td class="t" data-min="120">2:00</td><td class="w">Speling<small>tot 3:00</small></td><td>Achterstand inlopen. Wie klaar is, werkt zijn idee uit met de skill idea-brief.</td></tr>
+      <tr class="break"><td class="t" data-min="180">3:00</td><td class="w">Einde</td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ch" id="mis">
+  <div class="chhead"><span class="eyebrow">Naslag</span><h3>Als het misgaat</h3></div>
+  <dl class="gloss">
+    <div><dt>Permission denied (publickey)</dt><dd>De gebruiker dev bestaat pas een minuut of twee na de start. Blijft het? Dan was de sleutel niet aangevinkt bij het aanmaken. Server verwijderen en opnieuw aanmaken met de sleutel. Nieuw IP-adres, dus ook de DNS-records aanpassen.</dd></div>
+    <div><dt>Inrichting MISLUKT</dt><dd>Op de server: <code>less /var/log/courseware-setup.log</code>. Meestal een download die haperde. <code>sudo courseware-setup</code> draait alle stappen opnieuw en dat kan geen kwaad.</dd></div>
+    <div><dt>De agent kan de cursus niet ophalen</dt><dd>Bijna altijd het netwerk. Test op de server: <code>git ls-remote https://github.com/vanderburgt/courseware</code></dd></div>
+    <div><dt>Geen slotje</dt><dd>DNS is er nog niet, of er staat nog een AAAA-record naar TransIP. Test op de server: <code>getent ahostsv4 test.domein.nl</code> moet het IP-adres van de server geven.</dd></div>
+    <div><dt>Iedereen komt van één IP-adres</dt><dd>Geen probleem. Er draait bewust niets dat adressen blokkeert, dus typefouten sluiten de zaal niet buiten.</dd></div>
+    <div><dt>Limiet van Claude Pro bereikt</dt><dd>Kan bij zwaar gebruik, per vijf uur. Stap 7 en 8 zijn licht. Laat de deelnemer meekijken bij een buur.</dd></div>
+    <div><dt>De server is traag</dt><dd>Claude Code, Coolify en een build samen passen net in 4 GB. Traag, niet kapot. Voor latere projecten kan de deelnemer bij Hetzner een groter type kiezen (Rescale).</dd></div>
+    <div><dt>server-check waarschuwt over coolify-token</dt><dd>Open het beheerscherm via de tunnel (onderaan de deelnemerspagina), log in met <code>coolify-api admin</code>, zet registratie uit, zet API Access aan, maak een token met het recht root en bewaar dat met <code>coolify-api login</code> in de terminal van de deelnemer.</dd></div>
+  </dl>
+</section>
+
+<section class="ch" id="uitwijk">
+  <div class="chhead"><span class="eyebrow">Naslag</span><h3>Uitwijken</h3></div>
+  <dl class="gloss">
+    <div><dt>Nog geen domein</dt><dd>De agent laat het domein leeg. Apps krijgen dan een adres op sslip.io, zonder slotje. Later: DNS-records maken en de agent vragen het domein te koppelen.</dd></div>
+    <div><dt>Hetzner nog niet geverifieerd</dt><dd>De deelnemer werkt vandaag op je reserveserver, of samen met een buur. Later maakt hij een eigen server met dezelfde cloud-config. De code staat op GitHub, de agent zet de apps opnieuw online.</dd></div>
+    <div><dt>Laptop zonder werkende terminal</dt><dd>Hetzner heeft een terminal in de browser (server › Console). Kopiëren en plakken gaat daar slecht, dus laat de deelnemer samenwerken met een buur.</dd></div>
+    <div><dt>CX23 uitverkocht</dt><dd>Andere locatie, of een type met minstens 4 GB geheugen.</dd></div>
+  </dl>
+</section>
+
+<section class="ch" id="beveiliging">
+  <div class="chhead"><span class="eyebrow">Naslag</span><h3>Vragen over beveiliging</h3></div>
+  <dl class="gloss">
+    <div><dt>Wat staat er open?</dt><dd>Drie poorten: 22 voor ssh, 80 en 443 voor websites. Dat is twee keer geregeld: in de firewall van Hetzner en op de server zelf. Docker omzeilt de gewone firewall van de server (ufw), daarom is er een extra regel (<code>courseware-docker-guard</code>) die van buiten alleen 80 en 443 doorlaat naar containers.</dd></div>
+    <div><dt>Kan iemand bij Coolify?</dt><dd>Nee. Het beheerscherm en de API zijn alleen vanaf de server zelf bereikbaar. Het beheerdersaccount is bij de installatie gemaakt met een willekeurig wachtwoord en registreren staat uit. De agent gebruikt een token dat in een bestand op de server staat. Dat geeft de agent niets extra's: hij is op die server al beheerder.</dd></div>
+    <div><dt>Waarom staat ssh voor iedereen open?</dt><dd>Deelnemers werken thuis, op kantoor en hier. Een lijst met toegestane adressen houden ze niet bij. Inloggen kan alleen met een sleutel, dus wachtwoorden raden heeft geen zin, en updates voor ssh komen elke dag vanzelf. Wie verder wil: Tailscale, en poort 22 dicht.</dd></div>
+    <div><dt>Waarom geen wachtwoord op de sleutel?</dt><dd>Een bewuste vereenvoudiging. De sleutel is zo veilig als de laptop zelf. Zet dus een schermvergrendeling op de laptop.</dd></div>
+    <div><dt>Mag de agent alles?</dt><dd>Op de server wel: hij werkt als dev, met sudo zonder wachtwoord, anders loopt hij vast. Claude Code vraagt toestemming voor elke opdracht die iets verandert. Alleen opdrachten die uitsluitend lezen zijn vooraf goedgekeurd. In de instructies staat dat hij van de firewall, ssh en Coolify zelf afblijft.</dd></div>
+    <div><dt>Hoe komt code bij Coolify?</dt><dd>Coolify haalt een privé repository op met een sleutel die alleen mag lezen, één per repository. GitHub kan Coolify niet bereiken, dus de agent start zelf de nieuwe versie na elke push.</dd></div>
+    <div><dt>En updates?</dt><dd>Beveiligingsupdates elke dag. Als het nodig is, herstart de server om 4 uur 's nachts. Coolify werkt zichzelf bij.</dd></div>
+  </dl>
+</section>
+
+<section class="ch" id="na">
+  <div class="chhead"><span class="eyebrow">Na afloop</span><h3>Afsluiten</h3></div>
+  <ul class="checks">
+    <li><label><input type="checkbox" data-todo="na-kosten"><span>Verteld wat het per maand kost en hoe je de server verwijdert.<small>Server, back-ups, domein en Claude: samen ongeveer 30 euro per maand.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="na-feedback"><span><a href="/feedback/">De feedback</a> gelezen en per stap genoteerd wat er misging.</span></label></li>
+    <li><label><input type="checkbox" data-todo="na-reserve"><span>Reserveserver en testservers verwijderd.</span></label></li>
+  </ul>
+  <div class="prose"><p>De repository blijft openbaar. Deelnemers halen later nieuw materiaal op door hun agent te vragen de cursus bij te werken (<code>courseware update</code>).</p></div>
+</section>
+
+<footer>Deze pagina staat niet in het overzicht van de cursus. Het draaiboek is geen geheim: de bron staat in de openbare repository.</footer>
+
+</div>
+
+<script>
+/* Checklists: remember what is ticked, in this browser only. */
+(function(){
+  var KEY='courseware-docent-todo',done={};
+  try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  document.querySelectorAll('input[data-todo]').forEach(function(b){
+    var k=b.getAttribute('data-todo');b.checked=!!done[k];
+    b.addEventListener('change',function(){done[k]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}});
+  });
+})();
+
+/* Participants: one row each, a tick per step, links to check their app and the closed port. */
+(function(){
+  var KEY='courseware-docent-sheet',STEPS=9,rows=[];
+  var body=document.querySelector('#sheet tbody');
+  try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){}
+  if(!Array.isArray(rows)||!rows.length)rows=[];
+  while(rows.length<6)rows.push({});
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+  function host(v){return String(v||'').trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').replace(/[^a-z0-9.:-].*$/,'')}
+  function links(td,r){
+    td.textContent='';
+    var d=host(r.domain),ip=host(r.ip);
+    function a(href,text){var x=document.createElement('a');x.href=href;x.target='_blank';x.rel='noopener';x.textContent=text;td.appendChild(x)}
+    if(d)a('https://hallo.'+d+'/','app');
+    if(ip)a('http://'+ip+':8000/','8000');
+  }
+  function draw(){
+    body.textContent='';
+    rows.forEach(function(r){
+      r.steps=r.steps||[];
+      var tr=document.createElement('tr'),last=document.createElement('td');
+      last.className='links';
+      ['name','ip','domain'].forEach(function(k){
+        var td=document.createElement('td'),i=document.createElement('input');
+        i.type='text';i.value=r[k]||'';i.autocomplete='off';i.spellcheck=false;
+        i.setAttribute('aria-label',{name:'Naam',ip:'IP-adres',domain:'Domein'}[k]);
+        i.addEventListener('input',function(){r[k]=i.value;save();links(last,r)});
+        td.appendChild(i);tr.appendChild(td);
+      });
+      function mark(){tr.classList.toggle('all',r.steps.filter(Boolean).length===STEPS)}
+      for(var s=0;s<STEPS;s++)(function(s){
+        var td=document.createElement('td'),c=document.createElement('input');
+        td.className='s';c.type='checkbox';c.checked=!!r.steps[s];c.setAttribute('aria-label','Stap '+(s+1));
+        c.addEventListener('change',function(){r.steps[s]=c.checked;save();mark()});
+        td.appendChild(c);tr.appendChild(td);
+      })(s);
+      links(last,r);tr.appendChild(last);mark();body.appendChild(tr);
+    });
+  }
+  document.getElementById('addrow').addEventListener('click',function(){rows.push({});save();draw()});
+  document.getElementById('clearsheet').addEventListener('click',function(){
+    if(!confirm('Alle namen, adressen en vinkjes wissen?'))return;
+    rows=[];while(rows.length<6)rows.push({});save();draw();
+  });
+  draw();
+})();
+
+/* Timetable: clock times from the start time. */
+(function(){
+  var KEY='courseware-docent-start',start=document.getElementById('start');
+  try{var v=localStorage.getItem(KEY);if(/^\d\d:\d\d$/.test(v||''))start.value=v}catch(e){}
+  function show(){
+    var m=/^(\d\d):(\d\d)$/.exec(start.value);
+    document.querySelectorAll('.plan td[data-min]').forEach(function(td){
+      var off=+td.getAttribute('data-min');
+      if(!m){td.textContent=Math.floor(off/60)+':'+('0'+off%60).slice(-2);return}
+      var t=(+m[1]*60+ +m[2]+off)%1440;
+      td.textContent=('0'+Math.floor(t/60)).slice(-2)+':'+('0'+t%60).slice(-2);
+    });
+    try{localStorage.setItem(KEY,start.value)}catch(e){}
+  }
+  start.addEventListener('input',show);show();
+})();
+</script>
+</body>
+</html>

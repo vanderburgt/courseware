@@ -7,7 +7,8 @@ Journalists and researchers without programming experience build their own resea
 | # | Folder | Title | Kind | Participant page |
 |---|---|---|---|---|
 | 1 | `workshops/prep` | Hoe software werkt + voorbereidingen | self-study at home, 2–2.5 h | `site/index.html` |
-| 2 | `workshops/setup` | Je setup installeren + je eerste tool | live, 3 h, under supervision | `site/index.html`, instructor notes in `instructor.md` |
+| 2 | `workshops/setup` | Je setup installeren + je eerste tool | live, 3 h, the instructor and 4 to 6 participants go through the page together | `site/index.html` |
+| | `workshops/docent` | Draaiboek workshopdag | for the instructor: published at `/ai-coding-voor-onderzoek/docent/`, not listed on the course page | `site/index.html` |
 
 The order and the shared skills are set in `course.toml`.
 
@@ -18,7 +19,7 @@ The order and the shared skills are set in `course.toml`.
 - `~/courseware` (this repository) and `courseware install ai-coding-voor-onderzoek`, done by their agent after one sentence from them: the skills below plus `~/work/AGENTS.md`.
 - Apps at `https://<app>.<domain>`, a first app `hallo` online.
 
-Participants have no technical background. They do six hands-on steps; the agent does the rest. See `workshops/setup/instructor.md` for the design and the security model.
+Participants have no technical background. They do six hands-on steps; the agent does the rest. The cloud-init installs everything, creates the Coolify admin account and stores an API token for the agent; its placeholder `~/work/AGENTS.md` tells the agent how to set up the workspace after one sentence from the participant. The run sheet for the day is `workshops/docent`, the security model is in `server/README.md`.
 
 Monthly cost for a participant, as of November 2026: CX23 about €5.50–6 plus VAT, backups 20% of that, Claude Pro, a domain at a few euros per year; together about €30. Check Hetzner's prices before quoting them; they rose in June 2026.
 

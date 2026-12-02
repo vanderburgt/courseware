@@ -17,10 +17,11 @@ courses/<course>/
   workspace-notes.md        written once below it ("Mijn AI-setup"), then the participant's
   skills/<skill>/SKILL.md   skills only this course uses
   workshops/<workshop>/
-    workshop.toml           title, kind (self-study | live), duration, summary;
+    workshop.toml           title, kind (self-study | live | instructor), duration, summary;
+                            instructor: published, but not listed on the course page, no feedback script;
                             optional highlight = true: a blue-bordered "start here" card on the course page
     site/                   published: index.html and its assets
-    *.md                    not published: instructor notes, exercises in progress
+    *.md                    not published: notes, exercises in progress
 skills/<skill>/             shared skills (Agent Skills format: SKILL.md + scripts/ + bin/)
 server/cloud-init.yaml      the participant server setup (Hetzner, Ubuntu 24.04, Coolify)
 bin/courseware              installs a course for the harnesses on a participant's server

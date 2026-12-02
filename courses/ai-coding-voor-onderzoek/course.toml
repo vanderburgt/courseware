@@ -4,7 +4,8 @@ summary = "Bouw met een AI coding agent je eigen tools voor onderzoek: van idee 
 audience = "Journalisten en onderzoekers zonder programmeerervaring"
 
 # Order of the workshops on the course page; each is a folder in workshops/.
-workshops = ["prep", "setup"]
+# A workshop of kind "instructor" is published but not listed there.
+workshops = ["prep", "setup", "docent"]
 
 # What participants can do at the end, shown with checkmarks on the course page under the summary.
 outcomes_heading = "Aan het eind van de workshop"
