@@ -28,8 +28,8 @@ Seen during the runs: a CX23 was refused in nbg1 once ("error during placement")
 - [x] cloud-init installs pi on every server.
 - [x] Permission extension for pi (`harness/pi/extensions/courseware-toestemming.ts`), linked by `courseware install`. Tests: `scripts/test_pi_gate.mjs` (decisions); in real pi on the devbox: refused without a screen, and in the terminal screen (tmux) "Nee" blocked and "Ja" ran.
 - [x] Real question to pi through OpenRouter after `courseware install` in a throwaway home: names the six skills, reads `AGENTS.md`, read-only command runs, changing command held back.
-- [x] Hetzner dry run with pi in the cloud-init (nbg1, 2026-12-02): 137 checks, 0 FAIL; ready after 3.1 min, pi adds about 10 s. Not yet done on a server: a real question to pi (needs an OpenRouter key: `OPENROUTER_API_KEY=... dryrun.py check install`).
-- [ ] Which model the pi participant uses: chosen and tried by the instructor (instructor page, "Een deelnemer met pi").
+- [x] Hetzner dry run with pi in the cloud-init (nbg1, 2026-12-02): 137 checks, 0 FAIL; ready after 3.1 min, pi adds about 10 s. A real question to pi on that server (`OPENROUTER_API_KEY=... PI_MODEL=... dryrun.py check install`): skills, `AGENTS.md`, read-only command and the held-back command all as expected; no key left on the server.
+- [x] Model for the pi participant, decided 2026-12-02: `moonshotai/kimi-k2.6` (the tests ran on it); named on the instructor page.
 - [ ] By hand: step 6 (pi block) to 9 on a test server with a real OpenRouter key.
 
 ## 3. Setup page (`workshops/setup`)
