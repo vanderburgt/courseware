@@ -25,15 +25,15 @@ Seen during the runs: a CX23 was refused in nbg1 once ("error during placement")
 ## 3. Setup page (`workshops/setup`)
 
 - [x] Browser test: values fill the commands, cloud-init on the page, stepper, phone width, dark mode. Test: `scripts/browser_test.py`.
-- [ ] Text matches what the dry run showed (Hetzner console labels, times, messages on the server).
-- [ ] Reads well for a group going through it together with the instructor (now written for working alone with a raised hand).
-- [ ] Open question: which changes does the instructor still want on this page?
+- [x] Times and server messages match the dry run. The Hetzner console labels are checked in the test by hand (section 2).
+- [x] Decided 2026-12-02: no changes for going through it together; the page stays as it is.
 
 ## 4. Instructor page (`workshops/docent`)
 
 - [x] First version: checklists, participant sheet, run sheet with clock times, what goes wrong, fallbacks, security questions. Replaces `workshops/setup/instructor.md`. Test: `scripts/browser_test.py`.
 - [x] Published at `/ai-coding-voor-onderzoek/docent/`, not listed on the course page, no feedback script. Test: `scripts/check.py`.
-- [ ] Reviewed by the instructor: content, times, and whether "behind the site key, unlisted" is closed enough (the alternative is behind `DOCENT_KEY`).
+- [x] Decided 2026-12-02: no key of its own; behind the site key and unlisted is enough.
+- [ ] Content and times read by the instructor.
 - [x] Setup time updated from the dry run (about 5 minutes).
 
 ## 5. Guardrails repository for participants (interactive session, after 1 to 4)
