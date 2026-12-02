@@ -7,7 +7,7 @@ Needs Playwright's chromium-headless-shell (python -m playwright install chromiu
 On a machine without the browser's system libraries, point LD_LIBRARY_PATH and FONTCONFIG_FILE
 at unpacked copies. Not part of scripts/check.py: that one runs everywhere without a browser.
 
-Checks, for the setup and the instructor page, in light and dark, wide and phone width:
+Checks, for the prep, setup and instructor pages, in light and dark, wide and phone width:
 no script errors, no horizontal scrolling; setup: IP and domain fill every command, the
 cloud-init is on the page, the stepper reaches "Klaar"; instructor: ticks, the participant
 sheet and the start time survive a reload, the clock times follow the start time, and the
@@ -100,6 +100,32 @@ def test_setup(browser, base, shots):
     check(not errors, f"no script errors {errors[:2] if errors else ''}")
 
 
+def test_prep(browser, base, shots):
+    print("prep page")
+    errors = []
+    ctx, page = new_page(browser, 1200, "light", errors)
+    page.goto(f"{base}/{COURSE}/prep/")
+    check(page.inner_text(".intro .label").strip().lower() == "45 tot 60 minuten", "the page says 45 to 60 minutes")
+    mins = sum(int(t.split()[0]) for t in page.locator(".toc .min").all_inner_texts() if t.strip())
+    check(45 <= mins <= 60, f"the parts add up to that ({mins} min)")
+    check(page.locator(".remember", has_text="user interface").count() == 1, "UI is explained as user interface where it is used")
+    check(page.locator("dl.gloss dt", has_text="UI").count() >= 1, "UI is in the word list")
+    step = page.locator(".assign > div", has_text="Claude Pro-abonnement")
+    check(all(w in step.inner_text() for w in ("pi", "open source", "open weights", "OpenRouter", "EdenAI")),
+          "the Claude step says pi with OpenRouter or EdenAI is the open alternative")
+    if shots:
+        step.screenshot(path=str(shots / "prep-claude-step.png"))
+    no_overflow(page, "wide")
+    page.goto(f"{base}/{COURSE}/")
+    check("45 tot 60 minuten" in page.inner_text("body") and "pi" in page.inner_text(".outcomes"), "the course page: new duration, pi among the outcomes")
+    ctx.close()
+    ctx, page = new_page(browser, 390, "dark", errors)
+    page.goto(f"{base}/{COURSE}/prep/")
+    no_overflow(page, "phone, dark")
+    ctx.close()
+    check(not errors, f"no script errors {errors[:2] if errors else ''}")
+
+
 def test_docent(browser, base, shots):
     print("instructor page")
     errors = []
@@ -160,6 +186,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="courseware-site-") as tmp, serve(build_site.build(Path(tmp) / "dist")) as base, \
             sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
+        test_prep(browser, base, args.shots)
         test_setup(browser, base, args.shots)
         test_docent(browser, base, args.shots)
         browser.close()

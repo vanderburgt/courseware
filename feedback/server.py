@@ -59,7 +59,9 @@ CHOICES = {
     "step": {"lukt-niet", "onduidelijk", "goed"},
     "end": {"moeilijk", "ging-wel", "goed"},
 }
-DURATIONS = {"", "lt1.5", "1.5-2.5", "2.5-3.5", "gt3.5"}
+# The second row are the answers offered before December 2026; kept so older feedback can still be edited.
+DURATIONS = {"", "lt45", "45-60", "60-90", "gt90",
+             "lt1.5", "1.5-2.5", "2.5-3.5", "gt3.5"}
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 PAGE = re.compile(r"^/[a-z0-9/_-]{0,200}$")
 ANCHOR = re.compile(r"^[A-Za-z0-9_-]{1,80}$")

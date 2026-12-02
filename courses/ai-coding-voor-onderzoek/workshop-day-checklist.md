@@ -2,7 +2,7 @@
 
 The working list while we prepare the workshop day. Tick an item only when its test passed; the test is named behind it. Not published on the site.
 
-Started 2026-12-02. Out of scope for now: the self-study page (`workshops/prep`).
+Started 2026-12-02. The self-study page (`workshops/prep`) was out of scope, except for three changes asked for on 2026-12-02: 45 to 60 minutes instead of two hours, UI explained, and pi named as the open alternative to Claude.
 
 ## 1. Hetzner test project
 
@@ -17,8 +17,8 @@ Started 2026-12-02. Out of scope for now: the self-study page (`workshops/prep`)
 - [x] Final run with the file as committed (nbg1, 4.7.10): 131 checks, 0 FAIL.
 - [x] Setup duration measured: `dev` can log in after 67 to 106 s, ready after 2.9 to 4.7 min. The pages and `server-status` now say "ongeveer 5 minuten".
 - [x] Warnings explained: `github` and `git-identity` are the steps a person does.
-- [ ] By hand on a test server, with a real domain: steps 6 to 9 of the setup page (Claude login, the sentence of step 7, GitHub code, `hallo` over https, server-check). Needs this branch on `main` first (the agent clones `main`), and the owner's GitHub account while the repository is private.
-- [ ] Test servers removed. Test: `dryrun.py down` says nothing is left.
+- [x] By hand on a test server, with a real domain (2026-12-02, with Claude Code): steps 6 to 9 of the setup page. `hallo` came online over https with a Let's Encrypt certificate, server-check without warnings.
+- [x] Test servers removed. Test: `dryrun.py down` says nothing is left.
 
 Seen during the runs: a CX23 was refused in nbg1 once ("error during placement") and available there fifteen minutes later. Participants may have to pick the other location; step 3 of the setup page says so.
 
@@ -31,6 +31,8 @@ Seen during the runs: a CX23 was refused in nbg1 once ("error during placement")
 - [x] Hetzner dry run with pi in the cloud-init (nbg1, 2026-12-02): 137 checks, 0 FAIL; ready after 3.1 min, pi adds about 10 s. A real question to pi on that server (`OPENROUTER_API_KEY=... PI_MODEL=... dryrun.py check install`): skills, `AGENTS.md`, read-only command and the held-back command all as expected; no key left on the server.
 - [x] Model for the pi participant, decided 2026-12-02: `moonshotai/kimi-k2.6` (the tests ran on it); named on the instructor page.
 - [ ] By hand: step 6 (pi block) to 9 on a test server with a real OpenRouter key.
+- [x] Pages say pi (with OpenRouter or EdenAI) is the open source / open weights alternative: prep step 4, setup intro and step 6, course page, instructor page.
+- [ ] EdenAI with pi: not built into pi; works through `~/.pi/agent/models.json` (OpenAI-compatible endpoint `https://api.edenai.run/v3`) according to both docs, but untested here (no EdenAI key). Try it before promising it to a participant.
 
 ## 3. Setup page (`workshops/setup`)
 
@@ -61,6 +63,6 @@ To put together with the instructor; nothing built yet.
 ## 6. Before the day
 
 - [ ] Repository public, ruleset and push protection verified (they only work once it is public).
-- [ ] Course site redeployed from `main`; setup, instructor and feedback pages checked on the live site.
+- [ ] Course site redeployed from `main` (done 2026-12-02 for the state of that afternoon; again after later changes); setup, instructor and feedback pages checked on the live site.
 - [ ] CX23 orderable in Nuremberg and Falkenstein. Test: `dryrun.py up` on the day before.
 - [ ] The checklists on the instructor page done.

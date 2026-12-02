@@ -297,7 +297,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <h4>Wat je nodig hebt</h4>
     <ul class="prose" style="margin:0;padding-left:1.2rem">
       <li>Je laptop, met de terminal: op een Mac het programma Terminal, op Windows PowerShell.</li>
-      <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro. Werk je met pi en OpenRouter in plaats van Claude? Dan heb je een OpenRouter-account met tegoed nodig. Zie stap 6.</li>
+      <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro. In plaats van Claude kun je ook pi gebruiken, met open source modellen en modellen met open weights via bijvoorbeeld OpenRouter of EdenAI. Dan heb je een account met tegoed bij die aanbieder nodig. Zie stap 6.</li>
       <li>Een idee voor een tool voor je eigen onderzoek, als je dat al hebt.</li>
     </ul>
     <p>Werk de stappen op volgorde af. Onder elke stap staat <b style="color:var(--green)">Dit deel is klaar als:</b> met daarachter wat je dan ziet. Zo weet je of je door kunt. Kom je vast te zitten, steek dan je hand op.</p>
@@ -532,8 +532,8 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li>Claude vraagt of je de map vertrouwt. Kies <b>Yes</b>.</li>
         </ol>
         <details class="what" id="pi">
-          <summary>Werk je met pi en OpenRouter in plaats van Claude?</summary>
-          <p>pi is een andere AI coding agent. Hij staat ook al op je server. Via OpenRouter kies je zelf welk AI-model hij gebruikt, en betaal je per gebruik uit een tegoed. Sla de stappen hierboven over en doe dit:</p>
+          <summary>Werk je met pi in plaats van Claude?</summary>
+          <p>pi is een open source AI coding agent. Hij staat ook al op je server. Je kiest zelf welk AI-model hij gebruikt, ook open source modellen en modellen met open weights: modellen die iedereen mag downloaden en zelf mag draaien. Je betaalt per gebruik uit een tegoed bij een aanbieder, zoals OpenRouter of EdenAI. De stappen hieronder zijn voor OpenRouter. Gebruik je EdenAI of een andere aanbieder? Vraag de begeleider: die stelt het met je in. Sla de stappen hierboven over en doe dit:</p>
           <ol>
             <li>Maak op je laptop een sleutel (API key) op <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Geef hem de naam <b>ai-setup</b> en kies een limiet (credit limit), bijvoorbeeld 10 dollar per maand. Meer dan dat kan er dan niet af. Kopieer de sleutel: hij begint met <code>sk-or-v1-</code>.</li>
             <li>Geef de sleutel aan pi. Typ op je server:</li>

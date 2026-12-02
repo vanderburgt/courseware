@@ -52,7 +52,9 @@
     step: [['lukt-niet', 'Lukt niet', 'stop', 'ochre'], ['onduidelijk', 'Onduidelijk', 'question', 'blue'], ['goed', 'Goed zo', 'thumb', 'green']],
     end: [['moeilijk', 'Moeilijk', 'sad', 'ochre'], ['ging-wel', 'Ging wel', 'meh', 'blue'], ['goed', 'Goed', 'happy', 'green']]
   };
-  var DURATIONS = [['lt1.5', 'Korter dan 1,5 uur'], ['1.5-2.5', '1,5 tot 2,5 uur'], ['2.5-3.5', '2,5 tot 3,5 uur'], ['gt3.5', 'Langer']];
+  var DURATIONS = [['lt45', 'Korter dan 45 minuten'], ['45-60', '45 tot 60 minuten'], ['60-90', '1 tot 1,5 uur'], ['gt90', 'Langer dan 1,5 uur']];
+  /* Answers from before December 2026, when the page was estimated at two hours or more: still shown, no longer offered. */
+  var OLD_DURATIONS = [['lt1.5', 'Korter dan 1,5 uur'], ['1.5-2.5', '1,5 tot 2,5 uur'], ['2.5-3.5', '2,5 tot 3,5 uur'], ['gt3.5', 'Langer dan 3,5 uur']];
   function choice(kind, v) { return CHOICES[kind].filter(function (c) { return c[0] === v; })[0]; }
 
   function h(tag, cls, text) {
@@ -472,7 +474,7 @@
     var top = h('div', 'fb-itop');
     var c = it.choice && (choice(it.kind, it.choice));
     if (c) { var tag = h('span', 'fb-tag fb-' + c[3]); tag.innerHTML = svg(c[2]) + '<span></span>'; tag.lastChild.textContent = c[1]; top.appendChild(tag); }
-    if (it.duration) top.appendChild(h('span', 'fb-tag', (DURATIONS.filter(function (d) { return d[0] === it.duration; })[0] || ['', it.duration])[1]));
+    if (it.duration) top.appendChild(h('span', 'fb-tag', (DURATIONS.concat(OLD_DURATIONS).filter(function (d) { return d[0] === it.duration; })[0] || ['', it.duration])[1]));
     top.appendChild(h('span', 'fb-who', (it.name || 'anoniem') + ' · ' + when(it.created) + (it.done ? ' · afgehandeld' : '')));
     li.appendChild(top);
     if (it.quote) li.appendChild(h('blockquote', null, '“' + it.quote + '”'));
@@ -542,5 +544,5 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) closePanel(true); });
 
   /* for the instructor's list page (feedback/docent.html) */
-  window.CoursewareFeedback = { svg: svg, h: h, itemEl: itemEl, choices: CHOICES, durations: DURATIONS };
+  window.CoursewareFeedback = { svg: svg, h: h, itemEl: itemEl, choices: CHOICES, durations: DURATIONS.concat(OLD_DURATIONS) };
 })();

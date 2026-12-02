@@ -6,7 +6,7 @@ Journalists and researchers without programming experience build their own resea
 
 | # | Folder | Title | Kind | Participant page |
 |---|---|---|---|---|
-| 1 | `workshops/prep` | Hoe software werkt + voorbereidingen | self-study at home, 2–2.5 h | `site/index.html` |
+| 1 | `workshops/prep` | Hoe software werkt + voorbereidingen | self-study at home, 45 to 60 minutes | `site/index.html` |
 | 2 | `workshops/setup` | Je setup installeren + je eerste tool | live, 3 h, the instructor and 4 to 6 participants go through the page together | `site/index.html` |
 | | `workshops/docent` | Draaiboek workshopdag | for the instructor: published at `/ai-coding-voor-onderzoek/docent/`, not listed on the course page | `site/index.html` |
 
