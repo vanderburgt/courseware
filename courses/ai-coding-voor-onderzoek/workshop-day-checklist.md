@@ -6,18 +6,21 @@ Started 2026-12-02. Out of scope for now: the self-study page (`workshops/prep`)
 
 ## 1. Hetzner test project
 
-- [ ] API token of the Momus Hetzner project on the devbox, in `/work/state/hcloud-token` (mode 600). Test: `python3 scripts/dryrun.py status` answers without an error.
-- [ ] Token is read-write (creating servers needs that). Test: `dryrun.py up` gets past `== create`.
+- [x] API token of the Momus Hetzner project on the devbox, in `/work/state/hcloud-token` (mode 600). Test: `python3 scripts/dryrun.py status` answers without an error.
+- [x] Token is read-write. Test: `dryrun.py up` created servers (2026-12-02).
 
 ## 2. Cloud-init (`server/cloud-init.yaml`)
 
-- [x] Dry-run script: `scripts/dryrun.py` (stages setup, inside, outside, install, app, rerun, reboot; see `server/README.md`). Test: `scripts/check.py` parses it; refuses to run without a token.
-- [ ] First real run with the pinned Coolify (4.7.8). Test: `dryrun.py up`, 0 FAIL.
-- [ ] Run with the current stable Coolify (4.7.10 on 2026-12-02). Test: `dryrun.py up --coolify-version 4.7.10`, 0 FAIL; then set `COOLIFY_VERSION`.
-- [ ] Setup duration measured, and the pages say the measured time (setup page step 3 and 5, `server-status`, instructor page `#setup-min`).
-- [ ] Every FAIL and warning from the runs fixed or explained here.
-- [ ] By hand on a test server, with a real domain: steps 6 to 9 of the setup page (Claude login, the sentence of step 7, GitHub code, `hallo` over https, server-check). Needs the owner's GitHub account while the repository is private.
+- [x] Dry-run script: `scripts/dryrun.py` (stages setup, inside, outside, install, app, rerun, reboot; see `server/README.md`).
+- [x] Run with the then pinned Coolify 4.7.8 (fsn1). Found and fixed: the shared skills list was gone from `course.toml`; the docker guard did not cover IPv6. After the fixes 0 FAIL.
+- [x] Run with Coolify 4.7.10 from scratch (nbg1): 131 checks, 0 FAIL. `COOLIFY_VERSION` is now 4.7.10.
+- [x] Final run with the file as committed (nbg1, 4.7.10): 131 checks, 0 FAIL.
+- [x] Setup duration measured: `dev` can log in after 67 to 106 s, ready after 2.9 to 4.7 min. The pages and `server-status` now say "ongeveer 5 minuten".
+- [x] Warnings explained: `github` and `git-identity` are the steps a person does.
+- [ ] By hand on a test server, with a real domain: steps 6 to 9 of the setup page (Claude login, the sentence of step 7, GitHub code, `hallo` over https, server-check). Needs this branch on `main` first (the agent clones `main`), and the owner's GitHub account while the repository is private.
 - [ ] Test servers removed. Test: `dryrun.py down` says nothing is left.
+
+Seen during the runs: a CX23 was refused in nbg1 once ("error during placement") and available there fifteen minutes later. Participants may have to pick the other location; step 3 of the setup page says so.
 
 ## 3. Setup page (`workshops/setup`)
 
@@ -31,7 +34,7 @@ Started 2026-12-02. Out of scope for now: the self-study page (`workshops/prep`)
 - [x] First version: checklists, participant sheet, run sheet with clock times, what goes wrong, fallbacks, security questions. Replaces `workshops/setup/instructor.md`. Test: `scripts/browser_test.py`.
 - [x] Published at `/ai-coding-voor-onderzoek/docent/`, not listed on the course page, no feedback script. Test: `scripts/check.py`.
 - [ ] Reviewed by the instructor: content, times, and whether "behind the site key, unlisted" is closed enough (the alternative is behind `DOCENT_KEY`).
-- [ ] Times and pitfalls updated from the dry run.
+- [x] Setup time updated from the dry run (about 5 minutes).
 
 ## 5. Guardrails repository for participants (interactive session, after 1 to 4)
 

@@ -3,7 +3,7 @@
 # Security basics, the tools a coding agent needs, and Coolify, closed to the internet.
 # Source and explanation: https://github.com/vanderburgt/courseware/tree/main/server
 #
-# Setup takes about 10 minutes after the server boots.
+# Setup takes about 5 minutes after the server boots.
 # Log in with:   ssh dev@<server-ip>
 # Progress:      server-status   (or: tail -f /var/log/courseware-setup.log)
 
@@ -92,7 +92,7 @@ write_files:
         echo "Inrichting MISLUKT bij: $(cat "$S/failed"). Roep de begeleider."
         echo "Opnieuw proberen: sudo courseware-setup   Logboek: less /var/log/courseware-setup.log"
       elif [ -f "$S/step" ]; then
-        echo "De server wordt nog ingericht, nu: $(cat "$S/step"). Totaal ongeveer 10 minuten."
+        echo "De server wordt nog ingericht, nu: $(cat "$S/step"). Totaal ongeveer 5 minuten."
         echo "Kijk zo nog eens met:  server-status"
       else
         echo "De inrichting is nog niet begonnen. Wacht een minuut en log opnieuw in."
@@ -207,7 +207,7 @@ write_files:
       USER_NAME=dev
       HOME_DIR=/home/$USER_NAME
       # The Coolify version tested in the last dry run; Coolify updates itself afterwards.
-      COOLIFY_VERSION=4.7.8
+      COOLIFY_VERSION=4.7.10
       STATE=/var/lib/courseware
       LOG=/var/log/courseware-setup.log
       mkdir -p "$STATE"

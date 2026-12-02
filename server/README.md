@@ -19,7 +19,7 @@
 | Claude Code | `~dev/.claude/settings.json` pre-approves the read-only commands of the setup, so permission prompts are about changes |
 | Status | `server-status` (also at every login), log in `/var/log/courseware-setup.log`, rerun with `sudo courseware-setup` (every step is safe to repeat) |
 
-Expected run time: about 10 minutes after boot (measure it in the dry run).
+Measured in the dry runs of 2026-12-02 (CX23, Coolify 4.7.8 and 4.7.10): `dev` can log in after 1 to 2 minutes, the setup is ready after 3 to 5 minutes; the Coolify install is the longest step.
 
 ## Coolify stays off the internet
 

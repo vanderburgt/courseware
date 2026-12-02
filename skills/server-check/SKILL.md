@@ -17,7 +17,7 @@ Each line is `OK`, `WARN` or `FAIL` with a short detail. Tell the participant in
 
 | Line | Meaning | What to do |
 |---|---|---|
-| setup still running | cloud-init is busy (about 10 minutes after boot) | wait; `server-status` shows the step |
+| setup still running | cloud-init is busy (about 5 minutes after boot) | wait; `server-status` shows the step |
 | setup failed | a step of the cloud-init broke | show the last 30 lines of `/var/log/courseware-setup.log`, explain, ask the participant before `sudo courseware-setup` (it reruns all steps; safe) |
 | ufw not active / extra ports | host firewall off or opened | do not change it yourself; explain and ask. The Hetzner firewall still protects the server |
 | ssh-passwords / ssh-root | SSH accepts passwords | ask, then restore `/etc/ssh/sshd_config.d/01-courseware.conf` from `~/courseware/server/cloud-init.yaml`, `sudo sshd -t`, `sudo systemctl restart ssh` |
