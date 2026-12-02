@@ -111,8 +111,8 @@ def test_prep(browser, base, shots):
     check(page.locator(".remember", has_text="user interface").count() == 1, "UI is explained as user interface where it is used")
     check(page.locator("dl.gloss dt", has_text="UI").count() >= 1, "UI is in the word list")
     step = page.locator(".assign > div", has_text="Claude Pro-abonnement")
-    check(all(w in step.inner_text() for w in ("pi", "open source", "open weights", "OpenRouter", "EdenAI")),
-          "the Claude step says pi with OpenRouter or EdenAI is the open alternative")
+    check(all(w in step.inner_text() for w in ("pi", "open source", "open weights", "OpenRouter")),
+          "the Claude step says pi with OpenRouter is the open alternative")
     if shots:
         step.screenshot(path=str(shots / "prep-claude-step.png"))
     no_overflow(page, "wide")

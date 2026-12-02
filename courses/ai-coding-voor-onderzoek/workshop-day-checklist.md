@@ -31,8 +31,8 @@ Seen during the runs: a CX23 was refused in nbg1 once ("error during placement")
 - [x] Hetzner dry run with pi in the cloud-init (nbg1, 2026-12-02): 137 checks, 0 FAIL; ready after 3.1 min, pi adds about 10 s. A real question to pi on that server (`OPENROUTER_API_KEY=... PI_MODEL=... dryrun.py check install`): skills, `AGENTS.md`, read-only command and the held-back command all as expected; no key left on the server.
 - [x] Model for the pi participant, decided 2026-12-02: `moonshotai/kimi-k2.6` (the tests ran on it); named on the instructor page.
 - [ ] By hand: step 6 (pi block) to 9 on a test server with a real OpenRouter key.
-- [x] Pages say pi (with OpenRouter or EdenAI) is the open source / open weights alternative: prep step 4, setup intro and step 6, course page, instructor page.
-- [ ] EdenAI with pi: not built into pi; works through `~/.pi/agent/models.json` (OpenAI-compatible endpoint `https://api.edenai.run/v3`) according to both docs, but untested here (no EdenAI key). Try it before promising it to a participant.
+- [x] Pages say pi (with OpenRouter) is the open source / open weights alternative: prep step 4, setup intro and step 6, course page, instructor page.
+- EdenAI was considered and dropped on 2026-12-02: pi 1.7.0 has no built-in support for it, so the pages name OpenRouter only.
 
 ## 3. Setup page (`workshops/setup`)
 
