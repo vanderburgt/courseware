@@ -263,9 +263,11 @@ write_files:
       curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
       apt-get install -y -q nodejs
 
-      step "uv en Claude Code"
+      step "uv, Claude Code en pi"
       as_dev 'curl -LsSf https://astral.sh/uv/install.sh | sh'
       as_dev 'curl -fsSL https://claude.ai/install.sh | bash'
+      # pi: for participants who use OpenRouter (or another provider) instead of a Claude subscription.
+      npm install -g --ignore-scripts --no-fund --no-audit @earendil-works/pi-coding-agent
 
       step "Coolify"
       # The admin account is made here, with a random password, so nobody can

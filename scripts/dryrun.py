@@ -19,6 +19,10 @@ Stages, in the order `up` runs them:
   rerun     `sudo courseware-setup` a second time: must end ready, with the same token
   reboot    reboot (as the 04:00 kernel reboot does), then inside + outside + app again
 
+With OPENROUTER_API_KEY in the environment (and optionally PI_MODEL), the install stage also
+asks pi a real question on the server: does it see the skills and AGENTS.md, and does the
+permission extension hold back a changing command. The key is not stored on the server.
+
 What it cannot test: the steps a person does (Claude login, the GitHub code) and https with
 a real domain. For those, log in on the test server (`dryrun.py status` shows how) and follow
 the setup page from step 6.
@@ -373,7 +377,12 @@ def stage_install(state, rep):
                        input=tar, capture_output=True, timeout=120)
     if not rep.check("install", p.returncode == 0, "copy", "this checkout is ~/courseware on the server (stands in for git clone)"):
         return
-    remote_script(state, rep, "install", "remote-install.sh", {"COURSE": COURSE, "DOMAIN": f"{ip}.sslip.io"})
+    env = {"COURSE": COURSE, "DOMAIN": f"{ip}.sslip.io"}
+    # Optional: a real question to pi. The key is passed to that one script and not stored on the server.
+    for k in ("OPENROUTER_API_KEY", "PI_MODEL"):
+        if os.environ.get(k):
+            env[k] = os.environ[k]
+    remote_script(state, rep, "install", "remote-install.sh", env)
 
 
 def stage_app(state, rep):

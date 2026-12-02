@@ -9,13 +9,16 @@
 
 Options for install:
   --harness LIST     comma-separated: claude, agents, codex, hermes, pi
-                     default: claude,agents (+ codex and hermes when ~/.codex or ~/.hermes exists)
+                     default: claude,agents (+ pi, codex and hermes when installed or ~/.pi, ~/.codex
+                     or ~/.hermes exists)
   --workspace DIR    where the participant starts the agent (default: ~/work)
 
 Harnesses and what install does for them:
   claude   skills -> ~/.claude/skills/<name>, <workspace>/CLAUDE.md imports AGENTS.md
   agents   skills -> ~/.agents/skills/<name> (pi, Codex, OpenCode and other Agent Skills readers)
-  pi       same as agents; pi finds <workspace>/AGENTS.md by walking up from its directory
+  pi       same as agents, plus harness/pi/extensions/* -> ~/.pi/agent/extensions/: pi never asks
+           before a command, the extension makes it ask as Claude Code does; pi finds
+           <workspace>/AGENTS.md by walking up from its directory
   codex    agents + ~/.codex/AGENTS.md -> <workspace>/AGENTS.md (Codex does not walk above a git root)
   hermes   skills -> ~/.hermes/skills/<name>; Hermes reads AGENTS.md from the directory it starts in
 
@@ -45,6 +48,7 @@ SKILL_DIRS = {
     "agents": HOME / ".agents" / "skills",
     "hermes": HOME / ".hermes" / "skills",
 }
+PI_EXTENSIONS = HOME / ".pi" / "agent" / "extensions"
 KNOWN_HARNESSES = {"claude", "agents", "codex", "hermes", "pi"}
 
 
@@ -215,6 +219,8 @@ def save_state(state):
 
 def default_harnesses():
     h = ["claude", "agents"]
+    if (HOME / ".pi").is_dir() or shutil.which("pi"):
+        h.append("pi")
     if (HOME / ".codex").is_dir() or shutil.which("codex"):
         h.append("codex")
     if (HOME / ".hermes").is_dir() or shutil.which("hermes"):
@@ -250,6 +256,9 @@ def cmd_install(args):
         for tool in sorted((d / "bin").glob("*")) if (d / "bin").is_dir() else []:
             if tool.is_file() and os.access(tool, os.X_OK):
                 link(tool, BIN_DIR / tool.name, made, state)
+    if "pi" in harnesses:
+        for ext in sorted((REPO / "harness" / "pi" / "extensions").glob("*.ts")):
+            link(ext, PI_EXTENSIONS / ext.name, made, state)
     agents_md = write_agents_md(course, skills, workspace)
     if "codex" in harnesses:
         link(agents_md, HOME / ".codex" / "AGENTS.md", made, state)

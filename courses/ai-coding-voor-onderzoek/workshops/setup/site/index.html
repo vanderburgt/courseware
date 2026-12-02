@@ -297,7 +297,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <h4>Wat je nodig hebt</h4>
     <ul class="prose" style="margin:0;padding-left:1.2rem">
       <li>Je laptop, met de terminal: op een Mac het programma Terminal, op Windows PowerShell.</li>
-      <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro.</li>
+      <li>De accounts uit de voorbereiding: Hetzner (geverifieerd), TransIP met je domeinnaam, GitHub en Claude Pro. Werk je met pi en OpenRouter in plaats van Claude? Dan heb je een OpenRouter-account met tegoed nodig. Zie stap 6.</li>
       <li>Een idee voor een tool voor je eigen onderzoek, als je dat al hebt.</li>
     </ul>
     <p>Werk de stappen op volgorde af. Onder elke stap staat <b style="color:var(--green)">Dit deel is klaar als:</b> met daarachter wat je dan ziet. Zo weet je of je door kunt. Kom je vast te zitten, steek dan je hand op.</p>
@@ -531,6 +531,30 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
           <li>Log in met je Claude Pro-account en klik op <b>Authorize</b>. Je krijgt een code. Plak die in de terminal en druk op Enter.</li>
           <li>Claude vraagt of je de map vertrouwt. Kies <b>Yes</b>.</li>
         </ol>
+        <details class="what" id="pi">
+          <summary>Werk je met pi en OpenRouter in plaats van Claude?</summary>
+          <p>pi is een andere AI coding agent. Hij staat ook al op je server. Via OpenRouter kies je zelf welk AI-model hij gebruikt, en betaal je per gebruik uit een tegoed. Sla de stappen hierboven over en doe dit:</p>
+          <ol>
+            <li>Maak op je laptop een sleutel (API key) op <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Geef hem de naam <b>ai-setup</b> en kies een limiet (credit limit), bijvoorbeeld 10 dollar per maand. Meer dan dat kan er dan niet af. Kopieer de sleutel: hij begint met <code>sk-or-v1-</code>.</li>
+            <li>Geef de sleutel aan pi. Typ op je server:</li>
+          </ol>
+          <div class="cmd"><pre class="code">pi auth login openrouter --api-key</pre><button class="cp" type="button">Kopieer</button></div>
+          <ol start="3">
+            <li>Plak de sleutel en druk op Enter. Je ziet niet wat je plakt, dat hoort zo. Plak de sleutel nooit in een gesprek met je agent.</li>
+            <li>Start pi:</li>
+          </ol>
+          <div class="cmd"><pre class="code">pi</pre><button class="cp" type="button">Kopieer</button></div>
+          <ol start="5">
+            <li>Typ <code>/model</code> en druk op Enter. Typ de naam van het model dat de begeleider noemt, tot het bovenaan staat, en druk op <kbd>Ctrl</kbd>+<kbd>S</kbd>. Dan onthoudt pi je keuze.</li>
+          </ol>
+          <p>Waar op deze pagina Claude staat, gebruik jij pi. Drie dingen gaan anders:</p>
+          <ul>
+            <li><b>Opnieuw starten</b> (stap 7): typ <code>/quit</code> en daarna <code>pi</code>.</li>
+            <li><b>Toestemming</b>: tijdens stap 7 vraagt pi nog niets. Na de herstart vraagt hij <i>Mag dit?</i> bij elke opdracht die iets verandert. Kies <b>Ja</b>, of <b>Nee</b> als je twijfelt.</li>
+            <li><b>Je gesprek hervatten</b> (stap 9): <code>pi --continue</code>.</li>
+          </ul>
+          <p>Krijg je bij je eerste vraag een foutmelding over de sleutel? Dan is hij niet goed geplakt. Typ <code>/quit</code> en doe stap 2 en 3 opnieuw.</p>
+        </details>
         <div class="done-when"><b>Dit deel is klaar als:</b><span>je onderin een invoerveld ziet waarin je kunt typen.</span></div>
       </div>
     </div>
@@ -610,7 +634,8 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <div><dt>De Claude-link werkt niet</dt><dd>De link liep over meerdere regels. Maak het venster breder en kopieer hem helemaal.</dd></div>
     <div><dt>De GitHub-code is verlopen</dt><dd>Vraag Claude om opnieuw te beginnen met inloggen bij GitHub.</dd></div>
     <div><dt>Geen slotje of een certificaatfout</dt><dd>DNS is nog niet klaar (stap 4), of er staat nog een AAAA-record bij TransIP. Wacht even en probeer het opnieuw.</dd></div>
-    <div><dt>Claude vraagt steeds toestemming</dt><dd>Dat hoort zo: zo houd jij de controle. Bij twijfel kies je No en vraag je wat de opdracht doet.</dd></div>
+    <div><dt>Claude vraagt steeds toestemming</dt><dd>Dat hoort zo: zo houd jij de controle. Bij twijfel kies je No en vraag je wat de opdracht doet. Bij pi is dat de vraag <i>Mag dit?</i>.</dd></div>
+    <div><dt>pi geeft een foutmelding over je sleutel of je tegoed</dt><dd>De sleutel is niet goed geplakt, of je tegoed of limiet bij OpenRouter is op. Kijk op openrouter.ai, en geef de sleutel zo nodig opnieuw met <code>pi auth login openrouter --api-key</code>.</dd></div>
   </dl>
 </section>
 

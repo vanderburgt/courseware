@@ -25,6 +25,7 @@ courses/<course>/
 skills/<skill>/             shared skills (Agent Skills format: SKILL.md + scripts/ + bin/)
 server/cloud-init.yaml      the participant server setup (Hetzner, Ubuntu 24.04, Coolify)
 bin/courseware              installs a course for the harnesses on a participant's server
+harness/pi/extensions/      what pi needs beyond skills: the permission extension
 INSTALL.md                  what a participant's agent follows to install a course
 scripts/build_site.py       builds dist/ (the public site)
 scripts/check.py            checks manifests, skills, pages, links, cloud-init, installer and feedback
@@ -52,10 +53,12 @@ Coolify is never reachable from the internet: the cloud-init creates its admin a
 | Harness | Skills | Workspace instructions |
 |---|---|---|
 | Claude Code | `~/.claude/skills/<name>` | `~/work/CLAUDE.md` imports `@AGENTS.md` |
-| pi | `~/.agents/skills/<name>` | walks up from its directory to `~/work/AGENTS.md` |
+| pi | `~/.agents/skills/<name>`, and `harness/pi/extensions/*.ts` in `~/.pi/agent/extensions/` | walks up from its directory to `~/work/AGENTS.md` |
 | Codex | `~/.agents/skills/<name>` | `~/.codex/AGENTS.md` links to `~/work/AGENTS.md` |
 | Hermes | `~/.hermes/skills/<name>` | reads `AGENTS.md` in the directory it starts in |
 | Others reading Agent Skills | `~/.agents/skills` | `AGENTS.md` |
+
+pi runs every command without asking. `harness/pi/extensions/courseware-toestemming.ts` makes it ask the participant before each command that changes something (not before commands that only read), as Claude Code does; `scripts/test_pi_gate.mjs` tests its decisions, and `courseware install` links it whenever pi is installed.
 
 Codex and Hermes do not look above a project's git root, so each project's own `AGENTS.md` (made by the `new-project` skill) points back to `~/work/AGENTS.md`. Skills are symlinks into the checkout, so `courseware update` (a `git pull`) updates them in place; restart the agent afterwards.
 

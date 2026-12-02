@@ -11,7 +11,7 @@ Instructions for a coding agent (Claude Code, pi, Hermes, Codex or another) on a
 ~/courseware/bin/courseware install <course>
 ```
 
-This links the course's skills for Claude Code (`~/.claude/skills`), for agents that read `~/.agents/skills` (pi, Codex and others) and for Hermes when it is installed, puts `courseware` and `coolify-api` in `~/.local/bin`, and replaces the placeholder `~/work/AGENTS.md` with the course's own (plus `~/work/CLAUDE.md`).
+This links the course's skills for Claude Code (`~/.claude/skills`), for agents that read `~/.agents/skills` (pi, Codex and others) and for Hermes when it is installed, puts `courseware` and `coolify-api` in `~/.local/bin`, and replaces the placeholder `~/work/AGENTS.md` with the course's own (plus `~/work/CLAUDE.md`). For pi it also links the course's permission extension (`~/.pi/agent/extensions/`): pi itself never asks before a command, with the extension it asks the participant before every command that changes something, as Claude Code does. It starts working after the restart in step 6.
 
 ## 2. Git identity
 
@@ -57,7 +57,7 @@ Tell them only the result: "alles in orde", or what is wrong in one sentence eac
 Skills and AGENTS.md are read when the agent starts. Tell them:
 
 - Claude Code: type `/exit`, then `claude`
-- pi: Ctrl+C twice, then `pi`
+- pi: type `/quit`, then `pi`
 - Hermes, Codex, others: quit, then start the agent again
 
 The login shell starts in `~/work`, so a plain restart is enough. Then they continue with the next step on the tutorial page.

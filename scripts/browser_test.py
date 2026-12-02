@@ -85,6 +85,10 @@ def test_setup(browser, base, shots):
         page.click(".stepper .next")
     check(page.locator(".stepper.complete").count() == 1, f"the diagram reaches 'Klaar' after {n} steps")
     check(page.locator("button.cp").count() >= 8, "copy buttons on the commands")
+    check(not page.is_visible("#pi pre.code"), "the pi block in step 6 is closed at first")
+    page.click("#pi summary")
+    check(page.locator("#pi pre.code").first.inner_text() == "pi auth login openrouter --api-key" and page.is_visible("#pi pre.code"),
+          "opened, it gives the command that stores the OpenRouter key")
     no_overflow(page, "wide")
     if shots:
         page.screenshot(path=str(shots / "setup-wide.png"), full_page=True)
@@ -127,6 +131,7 @@ def test_docent(browser, base, shots):
     page.click("#clearsheet")
     check(page.locator("#sheet tbody tr").count() == 6 and row.locator("input[type=text]").nth(0).input_value() == "", "the sheet can be emptied")
     check(page.locator("script[src*=feedback]").count() == 0, "no feedback script on the instructor page")
+    check(page.locator("#pi dl.gloss > div").count() >= 5 and page.locator('.toc a[href="#pi"]').count() == 1, "a section on a participant with pi")
     no_overflow(page, "wide")
     if shots:
         page.screenshot(path=str(shots / "docent-wide.png"), full_page=True)

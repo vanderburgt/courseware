@@ -22,6 +22,16 @@ Started 2026-12-02. Out of scope for now: the self-study page (`workshops/prep`)
 
 Seen during the runs: a CX23 was refused in nbg1 once ("error during placement") and available there fifteen minutes later. Participants may have to pick the other location; step 3 of the setup page says so.
 
+## 2b. A participant on pi + OpenRouter (added 2026-12-02)
+
+- [x] Facts checked against pi 1.7.0's own docs: npm package `@earendil-works/pi-coding-agent`, `pi auth login openrouter --api-key` (no echo), skills in `~/.agents/skills`, `AGENTS.md` from the working folder upwards, no permission prompts.
+- [x] cloud-init installs pi on every server.
+- [x] Permission extension for pi (`harness/pi/extensions/courseware-toestemming.ts`), linked by `courseware install`. Tests: `scripts/test_pi_gate.mjs` (decisions); in real pi on the devbox: refused without a screen, and in the terminal screen (tmux) "Nee" blocked and "Ja" ran.
+- [x] Real question to pi through OpenRouter after `courseware install` in a throwaway home: names the six skills, reads `AGENTS.md`, read-only command runs, changing command held back.
+- [x] Hetzner dry run with pi in the cloud-init (nbg1, 2026-12-02): 137 checks, 0 FAIL; ready after 3.1 min, pi adds about 10 s. Not yet done on a server: a real question to pi (needs an OpenRouter key: `OPENROUTER_API_KEY=... dryrun.py check install`).
+- [ ] Which model the pi participant uses: chosen and tried by the instructor (instructor page, "Een deelnemer met pi").
+- [ ] By hand: step 6 (pi block) to 9 on a test server with a real OpenRouter key.
+
 ## 3. Setup page (`workshops/setup`)
 
 - [x] Browser test: values fill the commands, cloud-init on the page, stepper, phone width, dark mode. Test: `scripts/browser_test.py`.

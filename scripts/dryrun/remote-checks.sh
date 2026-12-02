@@ -52,11 +52,17 @@ free_gb=$(( $(df -Pm / | awk 'NR==2{print $4}') / 1024 ))
 [ -f /var/run/reboot-required ] && r warn reboot-pending "a reboot is pending (04:00)" || r ok reboot-pending "none"
 
 # --- tools
-for tool in git gh node npm python3 uv claude jq sqlite3 rg tmux curl unzip make gcc; do
+for tool in git gh node npm python3 uv claude pi jq sqlite3 rg tmux curl unzip make gcc; do
   if command -v "$tool" >/dev/null 2>&1; then r ok "tool-$tool" "$("$tool" --version 2>/dev/null | head -1 | cut -c1-60)"; else r FAIL "tool-$tool" "not on PATH"; fi
 done
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' 2>/dev/null && r ok node-version "$(node --version)" || r FAIL node-version "$(node --version 2>&1)"
 timeout 60 claude --version >/dev/null 2>&1 && r ok claude-runs "$(claude --version 2>/dev/null | head -1)" || r FAIL claude-runs "claude --version failed"
+timeout 60 pi --version >/dev/null 2>&1 && r ok pi-runs "pi $(pi --version 2>/dev/null | head -1)" || r FAIL pi-runs "pi --version failed"
+# Without a key pi must say so, not hang: this is what a participant sees before step 6.
+out=$(timeout 60 pi auth check --provider openrouter 2>&1); code=$?
+if [ "$out" = ready ]; then r ok pi-auth "an OpenRouter key is stored"
+elif [ "$code" = 1 ] && [ "$out" = not_ready ]; then r ok pi-auth "no key yet: 'pi auth check' says not_ready"
+else r FAIL pi-auth "pi auth check gave '${out:0:80}' (exit $code)"; fi
 bash -lc 'command -v claude && command -v uv' >/dev/null 2>&1 && r ok login-path "claude and uv on the PATH of a login shell" || r FAIL login-path "claude or uv missing in a login shell"
 [ "$(git config --system init.defaultBranch)" = main ] && r ok git-branch "main" || r FAIL git-branch "init.defaultBranch is not main"
 

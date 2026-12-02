@@ -202,6 +202,19 @@ def check_site():
         shutil.rmtree(out, ignore_errors=True)
 
 
+def check_pi_extension():
+    """The decisions of the pi permission extension, in Node (which runs the TypeScript file as it is)."""
+    node = shutil.which("node")
+    version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip() if node else ""
+    m = re.match(r"v(\d+)\.(\d+)", version)
+    if not m or (int(m.group(1)), int(m.group(2))) < (22, 18):
+        warn(f"node 22.18 or newer not installed here ({version or 'no node'}): the pi permission extension was not tested")
+        return
+    r = subprocess.run([node, str(REPO / "scripts" / "test_pi_gate.mjs")], capture_output=True, text=True)
+    if r.returncode:
+        err("pi permission extension: " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-5:]))
+
+
 def check_cloud_init():
     f = REPO / "server" / "cloud-init.yaml"
     if f.stat().st_size > 32 * 1024:
@@ -495,7 +508,7 @@ def check_installer():
             agents = home / "work" / "AGENTS.md"
             agents.parent.mkdir(parents=True, exist_ok=True)
             agents.write_text("<!-- courseware:bootstrap - replaced -->\n# Workspace not set up yet\n")
-            run("install", course, "--harness", "claude,agents,codex,hermes")
+            run("install", course, "--harness", "claude,agents,codex,hermes,pi")
             text = agents.read_text(encoding="utf-8") if agents.is_file() else ""
             if "<!-- courseware:begin" not in text or "{{" in text:
                 err(f"install {course}: AGENTS.md block missing or placeholders left")
@@ -509,16 +522,21 @@ def check_installer():
                 got = {p.name for p in (home / h).iterdir()} if (home / h).is_dir() else set()
                 if got != names:
                     err(f"install {course}: ~/{h} has {sorted(got)}, expected {sorted(names)}")
+            want = {f.name for f in (REPO / "harness" / "pi" / "extensions").glob("*.ts")}
+            ext = home / ".pi" / "agent" / "extensions"
+            got = {f.name for f in ext.iterdir() if f.is_symlink() and f.exists()} if ext.is_dir() else set()
+            if not want or got != want:
+                err(f"install {course}: ~/.pi/agent/extensions has {sorted(got)}, expected {sorted(want)}")
             if not (home / ".codex" / "AGENTS.md").is_symlink():
                 err(f"install {course}: ~/.codex/AGENTS.md not linked")
             if not (home / ".local" / "bin" / "courseware").is_symlink():
                 err(f"install {course}: courseware not linked into ~/.local/bin")
             agents.write_text(text + "\nmy own note\n", encoding="utf-8")
-            run("install", course, "--harness", "claude,agents,codex,hermes")
+            run("install", course, "--harness", "claude,agents,codex,hermes,pi")
             if "my own note" not in agents.read_text(encoding="utf-8"):
                 err(f"reinstall {course}: participant notes were lost")
             run("uninstall")
-            left = [p for h in (".claude/skills", ".agents/skills", ".hermes/skills") for p in (home / h).glob("*")]
+            left = [p for h in (".claude/skills", ".agents/skills", ".hermes/skills", ".pi/agent/extensions") for p in (home / h).glob("*")]
             if left or "courseware:begin" in agents.read_text(encoding="utf-8"):
                 err(f"uninstall {course}: left {left or 'the AGENTS.md block'}")
     finally:
@@ -533,6 +551,7 @@ def main():
     check_feedback()
     check_site_gate()
     check_cloud_init()
+    check_pi_extension()
     check_installer()
     for w in warnings:
         print(f"warn  {w}")

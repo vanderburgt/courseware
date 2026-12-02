@@ -335,6 +335,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
       <li><a href="#deelnemers"><span class="n">Tijdens</span><span>Wie is waar</span><span class="min"></span></a></li>
       <li><a href="#draaiboek"><span class="n">Tijdens</span><span>Draaiboek met tijden</span><span class="min"></span></a></li>
       <li><a href="#mis"><span class="n">Naslag</span><span>Als het misgaat</span><span class="min"></span></a></li>
+      <li><a href="#pi"><span class="n">Naslag</span><span>Een deelnemer met pi</span><span class="min"></span></a></li>
       <li><a href="#uitwijk"><span class="n">Naslag</span><span>Uitwijken</span><span class="min"></span></a></li>
       <li><a href="#beveiliging"><span class="n">Naslag</span><span>Vragen over beveiliging</span><span class="min"></span></a></li>
       <li><a href="#na"><span class="n">Na afloop</span><span>Afsluiten</span><span class="min"></span></a></li>
@@ -352,6 +353,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <li><label><input type="checkbox" data-todo="cx23"><span>CX23 is te bestellen in Nuremberg en Falkenstein.<small>De goedkoopste types zijn soms uitverkocht. Kies vooraf een andere locatie of een type met minstens 4 GB.</small></span></label></li>
     <li><label><input type="checkbox" data-todo="site"><span>De cursussite staat online en de link met sleutel is verstuurd.</span></label></li>
     <li><label><input type="checkbox" data-todo="rondvraag"><span>Nagevraagd wie Hetzner, het domein of de terminaltest nog niet af heeft.<small>Voor hen staat hieronder een uitwijk klaar.</small></span></label></li>
+    <li><label><input type="checkbox" data-todo="pi"><span>Voor wie met pi en OpenRouter werkt: model gekozen en zelf geprobeerd.<small>De deelnemer heeft een OpenRouter-account met tegoed nodig en maakt in stap 6 zelf een sleutel met een limiet. Zie <a href="#pi">Een deelnemer met pi</a>.</small></span></label></li>
     <li><label><input type="checkbox" data-todo="collab"><span>Niemand toegevoegd als collaborator op de repository.<small>De repository is openbaar: lezen kan zonder toegang. Een collaborator kan schrijven in de skills die bij elke deelnemer draaien.</small></span></label></li>
   </ul>
   <h4>Op de dag zelf, voor de start</h4>
@@ -408,6 +410,19 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
   </dl>
 </section>
 
+<section class="ch" id="pi">
+  <div class="chhead"><span class="eyebrow">Naslag</span><h3>Een deelnemer met pi</h3></div>
+  <div class="prose"><p>Wie geen Claude-abonnement wil, werkt met pi en OpenRouter. pi staat op elke server. De deelnemer volgt dezelfde pagina en klapt in stap 6 het blok over pi open. Alles daarna is gelijk: dezelfde zin in stap 7, dezelfde skills, dezelfde instructies.</p></div>
+  <dl class="gloss">
+    <div><dt>Wat is anders?</dt><dd>Inloggen gaat met een sleutel van OpenRouter in plaats van een account: <code>pi auth login openrouter --api-key</code>. Herstarten is <code>/quit</code> en <code>pi</code>. Hervatten is <code>pi --continue</code>.</dd></div>
+    <div><dt>Toestemming</dt><dd>pi vraagt uit zichzelf nooit toestemming. De cursus zet er een uitbreiding bij die dat wel doet: <i>Mag dit?</i> bij elke opdracht die iets verandert, niet bij opdrachten die alleen lezen. Die werkt pas na de herstart aan het eind van stap 7. Tijdens stap 7 zelf voert pi dus alles uit zonder te vragen. Zeg dat vooraf.</dd></div>
+    <div><dt>Kosten</dt><dd>OpenRouter is vooraf betaald: de deelnemer koopt tegoed en betaalt per gebruik. Laat een limiet op de sleutel zetten. Wat een middag kost, hangt af van het model.</dd></div>
+    <div><dt>Welk model?</dt><dd>Kies het vooraf en probeer het zelf: niet elk model werkt goed met gereedschap en lange instructies. De deelnemer kiest het met <code>/model</code> en bewaart de keuze met Ctrl+S.</dd></div>
+    <div><dt>Foutmelding over de sleutel</dt><dd>pi controleert de sleutel niet bij het inloggen. Een verkeerde sleutel geeft pas een fout bij de eerste vraag. Opnieuw: <code>pi auth login openrouter --api-key</code>. Controleren zonder de sleutel te tonen: <code>pi auth check --provider openrouter</code> zegt <code>ready</code> als er een sleutel staat.</dd></div>
+    <div><dt>De vraag Mag dit? verschijnt niet</dt><dd>De deelnemer heeft pi niet opnieuw gestart, of de cursus is niet geïnstalleerd. Op de server moet <code>ls ~/.pi/agent/extensions/</code> het bestand <code>courseware-toestemming.ts</code> tonen. Zo niet: laat de agent <code>courseware update</code> draaien en start pi opnieuw.</dd></div>
+  </dl>
+</section>
+
 <section class="ch" id="uitwijk">
   <div class="chhead"><span class="eyebrow">Naslag</span><h3>Uitwijken</h3></div>
   <dl class="gloss">
@@ -425,7 +440,7 @@ kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line-strong);
     <div><dt>Kan iemand bij Coolify?</dt><dd>Nee. Het beheerscherm en de API zijn alleen vanaf de server zelf bereikbaar. Het beheerdersaccount is bij de installatie gemaakt met een willekeurig wachtwoord en registreren staat uit. De agent gebruikt een token dat in een bestand op de server staat. Dat geeft de agent niets extra's: hij is op die server al beheerder.</dd></div>
     <div><dt>Waarom staat ssh voor iedereen open?</dt><dd>Deelnemers werken thuis, op kantoor en hier. Een lijst met toegestane adressen houden ze niet bij. Inloggen kan alleen met een sleutel, dus wachtwoorden raden heeft geen zin, en updates voor ssh komen elke dag vanzelf. Wie verder wil: Tailscale, en poort 22 dicht.</dd></div>
     <div><dt>Waarom geen wachtwoord op de sleutel?</dt><dd>Een bewuste vereenvoudiging. De sleutel is zo veilig als de laptop zelf. Zet dus een schermvergrendeling op de laptop.</dd></div>
-    <div><dt>Mag de agent alles?</dt><dd>Op de server wel: hij werkt als dev, met sudo zonder wachtwoord, anders loopt hij vast. Claude Code vraagt toestemming voor elke opdracht die iets verandert. Alleen opdrachten die uitsluitend lezen zijn vooraf goedgekeurd. In de instructies staat dat hij van de firewall, ssh en Coolify zelf afblijft.</dd></div>
+    <div><dt>Mag de agent alles?</dt><dd>Op de server wel: hij werkt als dev, met sudo zonder wachtwoord, anders loopt hij vast. Claude Code vraagt toestemming voor elke opdracht die iets verandert, en pi doet dat met de uitbreiding van de cursus. Alleen opdrachten die uitsluitend lezen zijn vooraf goedgekeurd. In de instructies staat dat hij van de firewall, ssh en Coolify zelf afblijft.</dd></div>
     <div><dt>Hoe komt code bij Coolify?</dt><dd>Coolify haalt een privé repository op met een sleutel die alleen mag lezen, één per repository. GitHub kan Coolify niet bereiken, dus de agent start zelf de nieuwe versie na elke push.</dd></div>
     <div><dt>En updates?</dt><dd>Beveiligingsupdates elke dag. Als het nodig is, herstart de server om 4 uur 's nachts. Coolify werkt zichzelf bij.</dd></div>
   </dl>

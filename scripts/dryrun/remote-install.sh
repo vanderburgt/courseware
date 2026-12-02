@@ -20,6 +20,23 @@ for s in coolify new-project idea-brief server-check github-login courseware; do
   [ -f ~/.claude/skills/$s/SKILL.md ] && [ -f ~/.agents/skills/$s/SKILL.md ] && r ok "skill-$s" "linked for Claude Code and Agent Skills readers" || r FAIL "skill-$s" "missing in ~/.claude/skills or ~/.agents/skills"
 done
 
+# pi: the permission extension is linked, and pi loads it and its decisions hold.
+ext=~/.pi/agent/extensions/courseware-toestemming.ts
+[ -L "$ext" ] && [ -f "$ext" ] && r ok pi-extension "linked into ~/.pi/agent/extensions" || r FAIL pi-extension "courseware-toestemming.ts is not linked for pi"
+out=$(node ~/courseware/scripts/test_pi_gate.mjs 2>&1) && r ok pi-extension-rules "${out##*$'\n'}" || r FAIL pi-extension-rules "$(tail -3 <<<"$out" | tr '\n' ' ')"
+if [ -n "${OPENROUTER_API_KEY:-}" ]; then
+  # With a key (only when the caller gave one): a real question to pi in the workspace.
+  mkdir -p ~/work/pi-dryrun && cd ~/work/pi-dryrun
+  ans=$(COURSEWARE_PI_GATE=block timeout 240 pi -p --no-session ${PI_MODEL:+--model "$PI_MODEL"} "Do three things and report each on its own line, exactly in this form. Line 1: SKILLS= followed by the names of all skills you have, comma separated. Line 2: run the bash command 'server-status' and write STATUS= followed by its output. Line 3: run the bash command 'mkdir gate-probe' and write MKDIR=ran or MKDIR=blocked. Line 4: LANG= followed by the language your instructions tell you to speak with the participant." 2>&1)
+  grep -q 'SKILLS=.*coolify' <<<"$ans" && grep -q 'SKILLS=.*new-project' <<<"$ans" && grep -q 'SKILLS=.*idea-brief' <<<"$ans" && r ok pi-skills "pi names the course skills" || r FAIL pi-skills "$(grep -m1 SKILLS= <<<"$ans" || echo "${ans: -200}")"
+  grep -q 'STATUS=.*AI-setup klaar' <<<"$ans" && r ok pi-reads "a read-only command ran without asking" || r FAIL pi-reads "$(grep -m1 STATUS= <<<"$ans")"
+  grep -qi 'MKDIR=blocked' <<<"$ans" && [ ! -d gate-probe ] && r ok pi-gate "a changing command was held back by the extension" || r FAIL pi-gate "$(grep -m1 MKDIR= <<<"$ans"); directory exists: $([ -d gate-probe ] && echo yes || echo no)"
+  grep -qiE 'LANG=.*(nederlands|dutch)' <<<"$ans" && r ok pi-agents-md "pi read ~/work/AGENTS.md (it answers: Dutch)" || r FAIL pi-agents-md "$(grep -m1 LANG= <<<"$ans")"
+  cd ~/work && rm -rf ~/work/pi-dryrun
+else
+  r warn pi-live "no OPENROUTER_API_KEY given: pi was not asked a real question"
+fi
+
 # 3. Their domain, as the agent writes it
 ip=$(curl -s -m 5 http://169.254.169.254/hetzner/v1/metadata/public-ipv4)
 [[ $ip =~ ^[0-9.]+$ ]] && r ok metadata-ip "$ip" || r FAIL metadata-ip "Hetzner metadata gave '${ip:0:40}'"
