@@ -9,7 +9,8 @@
   dryrun.py down             delete everything this script made in the project
 
 Stages, in the order `up` runs them:
-  setup     wait for cloud-init, time every step, read the log
+  setup     wait for cloud-init without logging in (as a participant, who logs in only after the DNS
+            step: a login starts sshd, which hides failures before it), then time every step from the log
   inside    remote-checks.sh on the server: users, ssh, ufw, docker guard, tools, Coolify
   outside   from here, over IPv4 and IPv6: 22 open, 8000/6001/6002/8080 closed, also with those ports opened in the
             Hetzner firewall (that tests the rule on the server alone); password login refused
@@ -274,6 +275,10 @@ def create(args):
 def stage_setup(state, rep):
     """Wait for cloud-init. Times: until dev can log in, until ready, and every step from the log."""
     ip, t0 = state["ip"], state["created"]
+    wait = state.get("first_login_after", 0) - (time.time() - t0)
+    if wait > 0:
+        say(f"  no login for {wait:.0f}s, as a participant (a login starts sshd)")
+        time.sleep(wait)
     first_login, last, deadline = None, "", time.time() + 40 * 60
     while time.time() < deadline:
         code, out = ssh(ip, "server-status", timeout=20)
@@ -486,6 +491,7 @@ def cmd_up(args):
     stages = [s for s in STAGES if s not in (args.skip or "").split(",")]
     say("== create")
     state = create(args)
+    state["first_login_after"] = args.first_login
     code = run_stages(state, stages)
     say(f"\nThe server is still there ({state['ip']}). Log in: {sys.argv[0]} ssh    Remove it: {sys.argv[0]} down")
     return code
@@ -556,6 +562,8 @@ def main():
     up.add_argument("--coolify-version", help="test another Coolify version than the one in the cloud-init")
     up.add_argument("--authorize", metavar="FILE", help="public keys that may also log in (yours, for the steps by hand)")
     up.add_argument("--skip", help="comma-separated stages to leave out")
+    up.add_argument("--first-login", type=int, default=420, metavar="SECONDS",
+                    help="first SSH login this long after creating the server (default 420; setup takes 3-5 minutes)")
     up.set_defaults(fn=cmd_up)
     c = sub.add_parser("check")
     c.add_argument("stages", nargs="*")

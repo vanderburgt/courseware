@@ -237,6 +237,9 @@ write_files:
         printf '\n# courseware: start in ~/work\ncase $- in *i*) cd ~/work 2>/dev/null ;; esac\n' >>"$HOME_DIR/.bashrc"
 
       step "SSH alleen met sleutel"
+      # Ubuntu 24.04 starts sshd at the first SSH connection (ssh.socket), and only then creates
+      # /run/sshd. Without it `sshd -t` fails, so the setup failed whenever nobody had logged in yet.
+      install -d -m 0755 /run/sshd
       sshd -t
       systemctl try-restart ssh.service || true
 
