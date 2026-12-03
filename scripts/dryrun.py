@@ -29,7 +29,7 @@ a real domain. For those, log in on the test server (`dryrun.py status` shows ho
 the setup page from step 6.
 
 The token of the Hetzner project comes from HCLOUD_TOKEN or from the file HCLOUD_TOKEN_FILE
-(default /work/state/hcloud-token). Everything the script creates carries the label
+(default ~/.config/courseware/hcloud-token). Everything the script creates carries the label
 managed-by=courseware-dryrun, and `down` deletes only what has that label, so it is safe in
 a project that also holds other servers. A CX23 costs about a cent per hour.
 
@@ -91,7 +91,7 @@ class ApiError(Exception):
 def token():
     t = os.environ.get("HCLOUD_TOKEN", "").strip()
     if not t:
-        f = Path(os.environ.get("HCLOUD_TOKEN_FILE", "/work/state/hcloud-token"))
+        f = Path(os.environ.get("HCLOUD_TOKEN_FILE", Path.home() / ".config" / "courseware" / "hcloud-token"))
         if not f.is_file():
             die(f"no Hetzner token: set HCLOUD_TOKEN or put it in {f}")
         t = f.read_text().strip()

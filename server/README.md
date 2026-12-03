@@ -42,7 +42,7 @@ Hetzner's *Coolify* app ([hetznercloud/apps](https://github.com/hetznercloud/app
 ## Testing a change
 
 1. `python3 scripts/check.py` runs `cloud-init schema` on the file (when cloud-init is installed) and checks the 32 KiB user-data limit.
-2. `python3 scripts/dryrun.py up` creates a real CX23 with the file as user data and tests it. It needs the API token of a Hetzner project (`HCLOUD_TOKEN`, or the file `/work/state/hcloud-token`); everything it creates is labelled `managed-by=courseware-dryrun`, and `dryrun.py down` deletes only that. What it checks:
+2. `python3 scripts/dryrun.py up` creates a real CX23 with the file as user data and tests it. It needs the API token of a Hetzner project (`HCLOUD_TOKEN`, or the file `~/.config/courseware/hcloud-token`); everything it creates is labelled `managed-by=courseware-dryrun`, and `dryrun.py down` deletes only that. What it checks:
 
    | Stage | |
    |---|---|
