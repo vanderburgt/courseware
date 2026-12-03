@@ -88,6 +88,11 @@ write_files:
       S=/var/lib/courseware
       if [ -f "$S/ready" ]; then
         echo "AI-setup klaar. Start je agent met: claude"
+        # Ubuntu puts ~/.local/bin (claude, uv) on the PATH at login, and only if it existed then.
+        case ":$PATH:" in
+          *":$HOME/.local/bin:"*) ;;
+          *) [ "$(id -un)" = dev ] && echo "Je bent ingelogd voordat de setup klaar was. Typ eerst:  source ~/.profile" ;;
+        esac
       elif [ -f "$S/failed" ]; then
         echo "Inrichting MISLUKT bij: $(cat "$S/failed"). Roep de begeleider."
         echo "Opnieuw proberen: sudo courseware-setup   Logboek: less /var/log/courseware-setup.log"
@@ -226,7 +231,8 @@ write_files:
       chown "$USER_NAME:$USER_NAME" "$HOME_DIR/.ssh/authorized_keys"
       chmod 600 "$HOME_DIR/.ssh/authorized_keys"
       [ -s "$HOME_DIR/.ssh/authorized_keys" ] || echo "!! no SSH key at Hetzner: $USER_NAME cannot log in"
-      as_dev 'mkdir -p ~/work ~/.config ~/.cache ~/.claude'
+      # ~/.local/bin now, not when Claude Code arrives: a login only puts it on the PATH if it exists.
+      as_dev 'mkdir -p ~/work ~/.config ~/.cache ~/.claude ~/.local/bin'
       [ -e "$HOME_DIR/.claude/settings.json" ] ||
         install -m 644 -o "$USER_NAME" -g "$USER_NAME" /etc/courseware/claude-settings.json "$HOME_DIR/.claude/settings.json"
       if [ ! -e "$HOME_DIR/work/AGENTS.md" ]; then
